@@ -8,12 +8,6 @@
 @layer base {
   :root {
     --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
-    --bg-canvas: #111317;
-    --bg-shell: #171a21;
-    --bg-elevated: #1d212b;
-    --bg-hover: #232834;
-    --border-hairline: #262b38;
-    --accent: #e8834a;
   }
 
   html,
@@ -23,15 +17,23 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: var(--bg-canvas);
-    color: #eceef2;
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   ::selection {
-    background-color: rgba(232, 131, 74, 0.28);
-    color: #ffffff;
+    background-color: color-mix(in srgb, var(--primary) 28%, transparent);
+    color: var(--foreground);
   }
 
   code,
@@ -42,7 +44,7 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #2f3545 transparent;
+    scrollbar-color: var(--scrollbar) transparent;
     @apply border-border outline-ring/50;
   }
 
@@ -56,12 +58,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #2f3545;
+    background: var(--scrollbar);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #434c63;
+    background: var(--scrollbar-hover);
   }
   body {
     @apply bg-background text-foreground;
@@ -74,7 +76,7 @@
 /* Ultra-thin horizontal scrollbar for editor & terminal tab strips */
 .tabs-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #2f3545 transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 .tabs-scrollbar::-webkit-scrollbar {
@@ -86,12 +88,12 @@
 }
 
 .tabs-scrollbar::-webkit-scrollbar-thumb {
-  background: #2f3545;
+  background: var(--scrollbar);
   border-radius: 9999px;
 }
 
 .tabs-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: #e8834a;
+  background: var(--primary);
 }
 
 /* Tactile button press feedback */
@@ -107,6 +109,20 @@
   --font-heading: var(--font-sans);
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-sunken: var(--sunken);
+  --color-border-strong: var(--border-strong);
+  --color-faint: var(--faint);
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+  --color-success-fg: var(--success-fg);
+  --color-warning: var(--warning);
+  --color-warning-fg: var(--warning-fg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-fg: var(--info-fg);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -147,42 +163,59 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Light theme: the Browcode palette on warm-neutral paper. Copper is darkened for text contrast. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: #fbfbfc;
+  --foreground: #1b1e25;
+  --card: #eef0f3;
+  --card-foreground: #1b1e25;
+  --popover: #ffffff;
+  --popover-foreground: #1b1e25;
+  --primary: #d86a2c;
+  --primary-foreground: #111317;
+  --primary-hover: #c75e23;
+  --secondary: #e7e9ee;
+  --secondary-foreground: #1b1e25;
+  --muted: #eef0f3;
+  --muted-foreground: #565e6d;
+  --faint: #737b8c;
+  --accent: #e7e9ee;
+  --accent-foreground: #1b1e25;
+  --destructive: #cf222e;
+  --border: #e1e4ea;
+  --border-strong: #cdd2db;
+  --input: #d5d9e1;
+  --ring: #d86a2c;
+  --surface: #f4f5f7;
+  --surface-hover: #e7e9ee;
+  --sunken: #f0f1f4;
+  --success: #1a7f37;
+  --success-fg: #116329;
+  --warning: #9a6700;
+  --warning-fg: #7d4e00;
+  --danger-fg: #a40e26;
+  --danger-bg: #ffebe9;
+  --info: #0969da;
+  --info-fg: #0550ae;
+  --scrollbar: #cdd2db;
+  --scrollbar-hover: #b3b9c5;
+  --chart-1: #d86a2c;
+  --chart-2: #0969da;
+  --chart-3: #1a7f37;
+  --chart-4: #9a6700;
+  --chart-5: #cf222e;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #f4f5f7;
+  --sidebar-foreground: #1b1e25;
+  --sidebar-primary: #d86a2c;
+  --sidebar-primary-foreground: #111317;
+  --sidebar-accent: #e7e9ee;
+  --sidebar-accent-foreground: #1b1e25;
+  --sidebar-border: #e1e4ea;
+  --sidebar-ring: #d86a2c;
 }
 
-/* The app is dark-only (<html class="dark">); map shadcn tokens onto the Browcode palette. */
+/* Dark theme: the original Browcode graphite palette. */
 .dark {
   --background: #111317;
   --foreground: #eceef2;
@@ -192,16 +225,32 @@
   --popover-foreground: #eceef2;
   --primary: #e8834a;
   --primary-foreground: #111317;
+  --primary-hover: #f0945f;
   --secondary: #232834;
   --secondary-foreground: #eceef2;
   --muted: #1d212b;
   --muted-foreground: #9da5b4;
+  --faint: #677084;
   --accent: #232834;
   --accent-foreground: #eceef2;
   --destructive: #f85149;
   --border: #262b38;
+  --border-strong: #2f3545;
   --input: #2d3343;
   --ring: #e8834a;
+  --surface: #171a21;
+  --surface-hover: #232834;
+  --sunken: #0b0e14;
+  --success: #3fb950;
+  --success-fg: #7ee787;
+  --warning: #d29922;
+  --warning-fg: #e3b341;
+  --danger-fg: #ffaba8;
+  --danger-bg: #3d2124;
+  --info: #58a6ff;
+  --info-fg: #79b8ff;
+  --scrollbar: #2f3545;
+  --scrollbar-hover: #434c63;
   --chart-1: #e8834a;
   --chart-2: #58a6ff;
   --chart-3: #3fb950;
