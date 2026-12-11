@@ -68,8 +68,25 @@ function resolveBundledOpenCode(): string | null {
   return null;
 }
 
+/** Only npm-style .cmd/.bat shims need a shell on Windows; real executables must not use one. */
+function needsShell(command: string): boolean {
+  return process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
+}
+
 function quoteForShell(command: string): string {
-  return process.platform === "win32" && /\s/.test(command) ? `"${command}"` : command;
+  return needsShell(command) && /\s/.test(command) ? `"${command}"` : command;
+}
+
+function killTree(proc: ChildProcess): void {
+  if (process.platform === "win32" && proc.pid) {
+    try {
+      spawn("taskkill", ["/pid", String(proc.pid), "/T", "/F"], { windowsHide: true });
+      return;
+    } catch {
+      // fall through
+    }
+  }
+  proc.kill();
 }
 
 function parseMajor(version: string): number | null {
@@ -85,13 +102,13 @@ function spawnOpenCodeServer(
     const proc: ChildProcess = spawn(
       quoteForShell(command),
       ["serve", "--hostname=127.0.0.1", "--port=0"],
-      { shell: process.platform === "win32", windowsHide: true, env: process.env },
+      { shell: needsShell(command), windowsHide: true, env: process.env },
     );
     let output = "";
     let settled = false;
     const kill = () => {
       try {
-        proc.kill();
+        killTree(proc);
       } catch {
         // already exited
       }
@@ -178,7 +195,7 @@ export class OpenCodeAdapter implements AgentAdapter {
     }
     try {
       const { stdout } = await execFileAsync(quoteForShell(this.command()), ["--version"], {
-        shell: process.platform === "win32",
+        shell: needsShell(this.command()),
       });
       const version = stdout.trim();
       const major = parseMajor(version);
