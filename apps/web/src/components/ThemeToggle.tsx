@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from "lucide-react";
+﻿import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { toggleTheme, useTheme } from "@/lib/theme";
 

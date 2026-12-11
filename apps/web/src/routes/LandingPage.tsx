@@ -1,6 +1,6 @@
 ﻿import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";

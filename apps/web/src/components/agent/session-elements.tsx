@@ -1,15 +1,4 @@
-import {
-  ChevronRightIcon,
-  CornerDownRightIcon,
-  FileIcon,
-  FlagIcon,
-  FolderIcon,
-  GitCompareIcon,
-  ListChecksIcon,
-  ListTodoIcon,
-  RotateCcwIcon,
-  Undo2Icon,
-} from "lucide-react";
+﻿import { CaretRightIcon as ChevronRightIcon, ArrowElbowDownRightIcon as CornerDownRightIcon, FileIcon, FlagIcon, FolderIcon, GitDiffIcon as GitCompareIcon, ListChecksIcon, ListBulletsIcon as ListTodoIcon, ArrowCounterClockwiseIcon as RotateCcwIcon, ArrowUUpLeftIcon as Undo2Icon } from "@phosphor-icons/react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";

@@ -1,27 +1,5 @@
-import type { AgentMessagePart, AgentToolCallPart } from "@browcode/protocol";
-import {
-  ArrowUpRightIcon,
-  BotIcon,
-  CheckIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  CircleDashedIcon,
-  CircleDotIcon,
-  CircleIcon,
-  CircleXIcon,
-  FileCodeIcon,
-  FilePenIcon,
-  FlaskConicalIcon,
-  FolderSearchIcon,
-  GlobeIcon,
-  LayersIcon,
-  LoaderCircleIcon,
-  RouteIcon,
-  SearchIcon,
-  TerminalIcon,
-  WrenchIcon,
-  XIcon,
-} from "lucide-react";
+﻿import type { AgentMessagePart, AgentToolCallPart } from "@browcode/protocol";
+import { ArrowUpRightIcon, RobotIcon as BotIcon, CheckIcon, WarningCircleIcon as CircleAlertIcon, CheckCircleIcon as CircleCheckIcon, CircleDashedIcon, RadioButtonIcon as CircleDotIcon, CircleIcon, XCircleIcon as CircleXIcon, FileCodeIcon, PencilSimpleLineIcon as FilePenIcon, FlaskIcon as FlaskConicalIcon, MagnifyingGlassIcon as FolderSearchIcon, GlobeIcon, StackIcon as LayersIcon, CircleNotchIcon as LoaderCircleIcon, PathIcon as RouteIcon, MagnifyingGlassIcon as SearchIcon, TerminalWindowIcon as TerminalIcon, WrenchIcon, XIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
   CodeBlock,

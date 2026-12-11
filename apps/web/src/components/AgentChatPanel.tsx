@@ -1,5 +1,5 @@
 ﻿import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
-import { AlertTriangleIcon, BotIcon, LoaderCircleIcon, ShieldAlertIcon } from "lucide-react";
+import { WarningIcon as AlertTriangleIcon, RobotIcon as BotIcon, CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import {

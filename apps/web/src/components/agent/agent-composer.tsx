@@ -1,18 +1,5 @@
-import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
-import {
-  ArrowUpIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  CodeIcon,
-  FileCodeIcon,
-  ImageIcon,
-  PaperclipIcon,
-  PlusIcon,
-  ShieldCheckIcon,
-  SquareIcon,
-  XIcon,
-  ZapIcon,
-} from "lucide-react";
+﻿import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
+import { ArrowUpIcon, CheckIcon, CaretDownIcon as ChevronDownIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, ShieldCheckIcon, SquareIcon, XIcon, LightningIcon as ZapIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
   Attachment,
@@ -286,7 +273,7 @@ export function AgentComposer({
           }}
           onKeyDown={onKeyDown}
           onBlur={() => setMentionOpen(false)}
-          placeholder="Ask OpenCode to change your code…"
+          placeholder="Ask OpenCode to change your codeâ€¦"
           aria-label="Message"
           className="max-h-48 min-h-14 px-3 pt-2.5 text-[13px]"
         />
@@ -483,7 +470,7 @@ function ModelPicker({
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-72 p-0">
         <Command>
-          <CommandInput placeholder="Search models…" />
+          <CommandInput placeholder="Search modelsâ€¦" />
           <CommandList className="max-h-72">
             <CommandEmpty>No models found.</CommandEmpty>
             {byProvider.map(([providerId, list]) => (

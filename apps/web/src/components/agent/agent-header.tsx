@@ -1,12 +1,5 @@
-import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
-import {
-  BotIcon,
-  CheckIcon,
-  ChevronsUpDownIcon,
-  HistoryIcon,
-  MessageSquarePlusIcon,
-  Trash2Icon,
-} from "lucide-react";
+﻿import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
+import { RobotIcon as BotIcon, CheckIcon, CaretUpDownIcon as ChevronsUpDownIcon, ClockCounterClockwiseIcon as HistoryIcon, NotePencilIcon as MessageSquarePlusIcon, TrashIcon as Trash2Icon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -94,7 +87,7 @@ export function AgentHeader({
             <DropdownMenuRadioGroup value={activeAdapterId}>
               {adapters.length === 0 && (
                 <DropdownMenuRadioItem value={activeAdapterId} disabled>
-                  Connecting…
+                  Connectingâ€¦
                 </DropdownMenuRadioItem>
               )}
               {adapters.map((a) => (
@@ -196,7 +189,7 @@ function SessionPicker({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-0">
         <Command>
-          <CommandInput placeholder="Search chats…" />
+          <CommandInput placeholder="Search chatsâ€¦" />
           <CommandList>
             <CommandEmpty>No chats yet.</CommandEmpty>
             <CommandGroup heading="Recent">
