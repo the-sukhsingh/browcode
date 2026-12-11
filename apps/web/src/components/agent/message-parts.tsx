@@ -170,7 +170,7 @@ function renderInline(text: string, onOpenFile: OpenFile) {
             key={idx}
             type="button"
             onClick={() => onOpenFile(filePath, line)}
-            className="rounded-sm bg-secondary px-1 font-mono text-[12px] text-[#79b8ff] underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="rounded-sm bg-secondary px-1 font-mono text-[12px] text-info-fg underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {clean}
           </button>,
@@ -616,7 +616,7 @@ export function TodoLine({ todo, live }: { todo: Todo; live: boolean }) {
     >
       <TraceIcon>
         {todo.status === "completed" ? (
-          <CircleCheckIcon className="text-[#3fb950]" />
+          <CircleCheckIcon className="text-success" />
         ) : todo.status === "in_progress" ? (
           <CircleDotIcon className="text-primary" />
         ) : cancelled ? (
@@ -849,7 +849,7 @@ function DiffStat({ diffs }: { diffs: NonNullable<AgentToolCallPart["diffs"]> })
   if (add + del === 0) return null;
   return (
     <span className="shrink-0 font-mono text-[11px] tabular-nums">
-      <span className="text-[#3fb950]">+{add}</span> <span className="text-destructive">-{del}</span>
+      <span className="text-success">+{add}</span> <span className="text-destructive">-{del}</span>
     </span>
   );
 }
@@ -888,7 +888,7 @@ function DiffBlock({ diff, onOpenFile }: { diff: NonNullable<AgentToolCallPart["
     <CodeBlock size="sm">
       <CodeBlockHeader>
         <CodeBlockTitle>
-          <button type="button" onClick={() => onOpenFile(diff.path)} className="font-mono text-[#58a6ff] underline-offset-2 hover:underline">
+          <button type="button" onClick={() => onOpenFile(diff.path)} className="font-mono text-info underline-offset-2 hover:underline">
             {rel(diff.path)}
           </button>
         </CodeBlockTitle>
@@ -898,7 +898,7 @@ function DiffBlock({ diff, onOpenFile }: { diff: NonNullable<AgentToolCallPart["
           <CodeBlockLine
             key={i}
             variant={l.variant}
-            className={l.variant === "added" ? "bg-[#3fb950]/12 after:text-[#3fb950]" : undefined}
+            className={l.variant === "added" ? "bg-success/12 after:text-success" : undefined}
           >
             {l.text}
           </CodeBlockLine>

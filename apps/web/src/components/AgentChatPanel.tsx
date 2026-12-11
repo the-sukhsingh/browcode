@@ -129,10 +129,10 @@ export function AgentChatPanel() {
         {(adapter && !adapter.available) || agentError ? (
           <div className="flex shrink-0 flex-col gap-2 border-b p-2">
             {adapter && !adapter.available && (
-              <Alert className="border-[#d29922]/40 bg-[#d29922]/10 text-[#e3b341]">
+              <Alert className="border-warning/40 bg-warning/10 text-warning-fg">
                 <AlertTriangleIcon />
                 <AlertTitle>OpenCode is unavailable</AlertTitle>
-                <AlertDescription className="font-mono text-[11px] text-[#e3b341]/85">
+                <AlertDescription className="font-mono text-[11px] text-warning-fg/85">
                   {adapter.reason ?? "opencode not in PATH"}
                 </AlertDescription>
               </Alert>
@@ -373,8 +373,8 @@ function PermissionPrompt({
   // OpenCode often puts the command in both the title and the pattern; show it once.
   const showPattern = pattern && !permission.title.includes(pattern);
   return (
-    <Item variant="outline" size="sm" className="flex-wrap gap-y-2.5 border-[#d29922]/35 bg-[#d29922]/6">
-      <ItemMedia variant="icon" className="text-[#e3b341]">
+    <Item variant="outline" size="sm" className="flex-wrap gap-y-2.5 border-warning/35 bg-warning/6">
+      <ItemMedia variant="icon" className="text-warning-fg">
         <ShieldAlertIcon />
       </ItemMedia>
       <ItemContent className="min-w-0">

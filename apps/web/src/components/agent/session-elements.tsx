@@ -44,7 +44,7 @@ import { TodoLine } from "./message-parts";
 export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
   if (!usage) return null;
   const percent = usage.limit ? Math.min(100, Math.round((usage.used / usage.limit) * 100)) : null;
-  const tone = percent === null ? "" : percent >= 85 ? "text-destructive" : percent >= 65 ? "text-[#e3b341]" : "";
+  const tone = percent === null ? "" : percent >= 85 ? "text-destructive" : percent >= 65 ? "text-warning-fg" : "";
   const rows = [
     { label: "Input", value: usage.input },
     { label: "Output", value: usage.output },
@@ -201,7 +201,7 @@ export function ChangesTree({
             </TraceTitle>
             {add + del > 0 && (
               <TraceDescription className="font-mono text-[11px]">
-                <span className="text-[#3fb950]">+{add}</span> <span className="text-destructive">-{del}</span>
+                <span className="text-success">+{add}</span> <span className="text-destructive">-{del}</span>
               </TraceDescription>
             )}
           </TraceLine>
@@ -255,7 +255,7 @@ function FileTreeNode({ node, onOpenFile }: { node: FileNode; onOpenFile: (path:
       <FileIcon className="text-muted-foreground" />
       <span className="min-w-0 truncate">{node.name}</span>
       <span className="ml-auto shrink-0 font-mono text-[10.5px] tabular-nums">
-        {node.file.additions > 0 && <span className="text-[#3fb950]">+{node.file.additions}</span>}{" "}
+        {node.file.additions > 0 && <span className="text-success">+{node.file.additions}</span>}{" "}
         {node.file.deletions > 0 && <span className="text-destructive">-{node.file.deletions}</span>}
       </span>
     </Button>
@@ -303,7 +303,7 @@ export function CheckpointMarker({
 export function RestoredMarker({ hidden, onUndo }: { hidden: number; onUndo: () => void }) {
   return (
     <Marker variant="separator" className="text-[11px]">
-      <MarkerContent className="inline-flex items-center gap-2 text-[#e3b341]">
+      <MarkerContent className="inline-flex items-center gap-2 text-warning-fg">
         Restored to checkpoint, {hidden} message{hidden === 1 ? "" : "s"} hidden
         <Button size="xs" variant="outline" className="h-5 gap-1 px-1.5 text-[11px]" onClick={onUndo}>
           <Undo2Icon className="size-3" />

@@ -215,7 +215,7 @@ export function AgentComposer({
           ref={listRef}
           role="listbox"
           aria-label="Workspace files"
-          className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
+          className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
         >
           <div className="px-2 py-1 text-[11px] text-muted-foreground">Attach file</div>
           {mentions.map((fp, i) => (
@@ -411,7 +411,7 @@ function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMo
             size="xs"
             variant="ghost"
             aria-label={`Tool approvals: ${mode === "yolo" ? "auto-accept" : "ask"}`}
-            className={cn("ml-auto", mode === "yolo" && "text-[#e3b341] hover:text-[#e3b341]")}
+            className={cn("ml-auto", mode === "yolo" && "text-warning-fg hover:text-warning-fg")}
           />
         }
       >

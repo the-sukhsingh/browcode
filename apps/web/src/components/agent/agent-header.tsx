@@ -36,7 +36,7 @@ function StatusDot({ status }: { status: "ok" | "busy" | "off" }) {
       aria-hidden="true"
       className={cn(
         "size-1.5 shrink-0 rounded-full",
-        status === "ok" && "bg-[#3fb950]",
+        status === "ok" && "bg-success",
         status === "busy" && "animate-pulse bg-primary",
         status === "off" && "bg-muted-foreground/50",
       )}
