@@ -19,10 +19,10 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
       fontFamily:
         '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
       theme: {
-        background: "#09090b",
-        foreground: "#e4e4e7",
+        background: "#090b10",
+        foreground: "#e4e8f0",
         cursor: "#38bdf8",
-        selectionBackground: "rgba(56, 189, 248, 0.22)",
+        selectionBackground: "rgba(56, 189, 248, 0.25)",
       },
     });
     const fitAddon = new FitAddon();
@@ -100,8 +100,8 @@ export function TerminalPanel() {
   }, [ptys.length, spawnPty]);
 
   return (
-    <div className="flex h-full flex-col border-t border-white/[0.06] bg-[#09090b]">
-      <div className="flex h-8 shrink-0 select-none items-center justify-between border-b border-white/[0.06] bg-[#0d0d10] px-2">
+    <div className="flex h-full flex-col border-t border-white/[0.06] bg-[#090b10]">
+      <div className="flex h-8 shrink-0 select-none items-center justify-between border-b border-white/[0.06] bg-[#0d1017] px-2">
         <div className="tabs-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden">
           {ptys.map((p) => {
             const active = p.ptyId === activePtyId;
@@ -111,11 +111,13 @@ export function TerminalPanel() {
                 onClick={() => setActivePty(p.ptyId)}
                 className={`group flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded px-2 py-0.5 text-[11px] transition-colors ${
                   active
-                    ? "bg-white/[0.08] text-zinc-100"
-                    : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-300"
+                    ? "bg-sky-500/12 text-slate-100"
+                    : "text-slate-500 hover:bg-white/[0.04] hover:text-slate-300"
                 }`}
               >
-                <TerminalSquare className="h-3 w-3 text-zinc-400" />
+                <TerminalSquare
+                  className={`h-3 w-3 ${active ? "text-emerald-400" : "text-slate-500"}`}
+                />
                 <span>{p.title}</span>
                 <button
                   type="button"
@@ -123,7 +125,7 @@ export function TerminalPanel() {
                     e.stopPropagation();
                     void closePty(p.ptyId);
                   }}
-                  className="btn-tactile rounded p-0.5 text-zinc-500 hover:bg-white/[0.1] hover:text-zinc-100"
+                  className="btn-tactile rounded p-0.5 text-slate-500 hover:bg-white/[0.1] hover:text-slate-100"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -134,7 +136,7 @@ export function TerminalPanel() {
             type="button"
             title="New Terminal"
             onClick={() => void spawnPty()}
-            className="btn-tactile shrink-0 rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+            className="btn-tactile shrink-0 rounded p-1 text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -144,7 +146,7 @@ export function TerminalPanel() {
           type="button"
           title="Hide Terminal"
           onClick={toggleTerminal}
-          className="btn-tactile ml-2 shrink-0 rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+          className="btn-tactile ml-2 shrink-0 rounded p-1 text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -152,11 +154,11 @@ export function TerminalPanel() {
 
       <div className="relative flex-1 overflow-hidden">
         {ptys.length === 0 ? (
-          <div className="flex h-full select-none items-center justify-center text-xs text-zinc-500">
+          <div className="flex h-full select-none items-center justify-center text-xs text-slate-500">
             <button
               type="button"
               onClick={() => void spawnPty()}
-              className="btn-tactile rounded-md border border-white/10 bg-[#141418] px-3 py-1.5 text-zinc-300 hover:bg-[#1b1b20]"
+              className="btn-tactile rounded-md border border-white/10 bg-[#121621] px-3 py-1.5 text-slate-300 hover:bg-[#191f2e]"
             >
               New Terminal
             </button>
