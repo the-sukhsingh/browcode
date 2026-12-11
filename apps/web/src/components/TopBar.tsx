@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+﻿import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
@@ -90,7 +90,7 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => setQuickOpenVisible(true)}
-        className="btn-tactile hidden w-64 items-center justify-between rounded-md border border-border bg-background px-2.5 py-1 text-[11px] text-faint hover:border-border-strong hover:text-muted-foreground md:flex"
+        className="btn-tactile hidden w-64 items-center justify-between kumo-field rounded-lg px-2.5 py-1 text-xs text-faint hover:text-muted-foreground md:flex"
       >
         <span className="flex items-center gap-2">
           <SearchIcon className="h-3 w-3 text-faint" accentColor="#9da5b4" />
@@ -172,7 +172,7 @@ export function TopBar() {
       </div>
 
       {wsPickerOpen && (
-        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg border border-input bg-surface p-1 shadow-[0_16px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
+        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg bg-surface p-1 kumo-float">
           <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-faint">
             Switch Workspace
           </div>

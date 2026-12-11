@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import {
   CheckIcon,
@@ -76,12 +76,12 @@ export function GitPanel() {
               value={commitMessage}
               onChange={(e) => setCommitMessage(e.target.value)}
               placeholder="Commit message..."
-              className="w-full resize-none rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none placeholder:text-faint focus:border-primary"
+              className="w-full resize-none kumo-field rounded-lg px-2.5 py-1.5 text-sm text-foreground outline-none placeholder:text-faint"
             />
             <button
               type="submit"
               disabled={busy || stagedFiles.length === 0 || !commitMessage.trim()}
-              className="btn-tactile flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground tabular-nums hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-35"
+              className="btn-tactile flex w-full items-center justify-center gap-1.5 kumo-btn-primary h-8 rounded-lg px-2.5 text-sm font-medium tabular-nums disabled:cursor-not-allowed disabled:opacity-35"
             >
               <CheckIcon className="h-3.5 w-3.5" />
               Commit ({stagedFiles.length})

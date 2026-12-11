@@ -1,4 +1,4 @@
-import type { FsGrepMatch } from "@browcode/protocol";
+﻿import type { FsGrepMatch } from "@browcode/protocol";
 import { useMemo, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { baseName } from "../lib/language.js";
@@ -60,7 +60,7 @@ export function SearchPanel() {
         onSubmit={(e) => void runSearch(e)}
         className="space-y-1.5 border-b border-border p-2.5"
       >
-        <div className="flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 focus-within:border-primary">
+        <div className="flex items-center gap-1 kumo-field rounded-lg px-2 py-1">
           <SearchIcon className="h-3.5 w-3.5 shrink-0 text-faint" accentColor="#e8834a" />
           <input
             value={query}
@@ -102,7 +102,7 @@ export function SearchPanel() {
           value={includeGlob}
           onChange={(e) => setIncludeGlob(e.target.value)}
           placeholder="Include glob (e.g. *.ts)"
-          className="w-full rounded-md border border-border bg-background px-2 py-1 text-[11px] text-foreground outline-none placeholder:text-faint focus:border-primary"
+          className="kumo-field w-full rounded-lg px-2 py-1 text-xs text-foreground outline-none placeholder:text-faint"
         />
       </form>
 

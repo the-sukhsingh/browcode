@@ -1,4 +1,4 @@
-import Editor, { DiffEditor, type Monaco } from "@monaco-editor/react";
+﻿import Editor, { DiffEditor, type Monaco } from "@monaco-editor/react";
 import type * as monacoNs from "monaco-editor";
 import { useEffect, useRef } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
@@ -183,7 +183,7 @@ export function EditorArea() {
               <button
                 type="button"
                 onClick={() => void saveTab(activeTab.path)}
-                className="btn-tactile flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover"
+                className="btn-tactile flex items-center gap-1 kumo-btn-primary h-6.5 rounded-md px-2 text-xs font-medium"
               >
                 <SaveIcon className="h-3 w-3" />
                 Save
@@ -264,7 +264,7 @@ export function EditorArea() {
                     className="btn-tactile flex w-full items-center justify-between rounded-md px-2.5 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <span>{item.label}</span>
-                    <kbd className="rounded border border-input bg-surface px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+                    <kbd className="rounded-sm bg-surface ring-1 ring-line px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
                       {item.keys}
                     </kbd>
                   </button>

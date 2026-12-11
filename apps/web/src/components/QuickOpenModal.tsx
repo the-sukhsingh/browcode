@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { baseName } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
@@ -41,15 +41,15 @@ export function QuickOpenModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-20"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-sunken/80 pt-20"
       onClick={() => setQuickOpenVisible(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-input bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
+        className="w-full max-w-lg overflow-hidden rounded-lg bg-surface kumo-float"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
-          <SearchIcon className="h-4 w-4 text-muted-foreground" accentColor="#e8834a" />
+        <div className="flex items-center gap-2.5 bg-card px-4 py-3 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-primary">
+          <SearchIcon className="h-4 w-4 text-muted-foreground"  />
           <input
             autoFocus
             value={query}
@@ -71,7 +71,7 @@ export function QuickOpenModal() {
             placeholder="Open file by name..."
             className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-faint"
           />
-          <kbd className="select-none rounded border border-input bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+          <kbd className="select-none rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[10px] ring-1 ring-line text-muted-foreground">
             ESC
           </kbd>
         </div>

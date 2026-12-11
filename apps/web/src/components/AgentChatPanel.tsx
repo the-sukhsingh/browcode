@@ -1,4 +1,4 @@
-import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
+﻿import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
 import { AlertTriangleIcon, BotIcon, LoaderCircleIcon, ShieldAlertIcon } from "lucide-react";
 import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
@@ -258,7 +258,7 @@ export function AgentChatPanel() {
   );
 }
 
-/** "Checkpoint" or "Checkpoint · 2 files changed" for the turn ending at `index`. */
+/** "Checkpoint" or "Checkpoint Â· 2 files changed" for the turn ending at `index`. */
 function checkpointLabel(messages: AgentMessage[], index: number) {
   const files = new Set<string>();
   for (let i = index; i >= 0; i--) {
@@ -270,7 +270,7 @@ function checkpointLabel(messages: AgentMessage[], index: number) {
       }
     }
   }
-  return files.size > 0 ? `Checkpoint · ${files.size} file${files.size === 1 ? "" : "s"} changed` : "Checkpoint";
+  return files.size > 0 ? `Checkpoint Â· ${files.size} file${files.size === 1 ? "" : "s"} changed` : "Checkpoint";
 }
 
 function WorkingLine() {
@@ -391,7 +391,7 @@ function PermissionPrompt({
         <Button size="sm" variant="outline" onClick={() => onRespond("always")}>
           Always allow
         </Button>
-        <Button size="sm" onClick={() => onRespond("once")}>
+        <Button size="sm" variant="default" onClick={() => onRespond("once")}>
           Allow once
         </Button>
       </ItemActions>

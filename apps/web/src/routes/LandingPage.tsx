@@ -1,4 +1,4 @@
-import { parsePairingFragment } from "@browcode/crypto";
+﻿import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "lucide-react";
 import { useId, useState } from "react";
@@ -97,14 +97,14 @@ export function LandingPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleResume()}
-              className="btn-tactile group flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-left outline-none transition-colors hover:border-input hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+              className="btn-tactile group flex w-full items-center gap-3 rounded-lg bg-card px-3 py-2.5 text-left shadow-xs ring-1 ring-line outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium text-foreground">
                   Resume {savedSession.workspaceName}
                 </span>
                 <span className="block truncate font-mono text-[11px] text-muted-foreground">
-                  {savedSession.roomId.slice(0, 12)}…
+                  {savedSession.roomId.slice(0, 12)}â€¦
                 </span>
               </span>
               <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
@@ -160,12 +160,12 @@ export function LandingPage() {
           <Button
             type="submit"
             disabled={busy || !pairingInput.trim()}
-            className="btn-tactile h-10 w-full text-[13px] font-semibold hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+            variant="default" size="lg" className="btn-tactile w-full"
           >
             {busy ? (
               <>
                 <Spinner className="size-3.5" />
-                Connecting…
+                Connectingâ€¦
               </>
             ) : (
               <>

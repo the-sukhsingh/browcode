@@ -1,4 +1,4 @@
-import { parsePairingFragment } from "@browcode/crypto";
+﻿import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BrowcodeMark } from "../components/BrowcodeLogo.js";
@@ -51,7 +51,7 @@ export function ConnectPage() {
 
   return (
     <div className="flex h-full select-none items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 text-center shadow-[0_20px_56px_rgba(0,0,0,0.12)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
+      <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center kumo-float">
         <BrowcodeMark size={36} className="mx-auto mb-4" />
         {error ? (
           <div className="space-y-3">
@@ -61,14 +61,14 @@ export function ConnectPage() {
             <button
               type="button"
               onClick={() => void navigate({ to: "/" })}
-              className="btn-tactile rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+              className="btn-tactile kumo-btn-primary h-9 rounded-lg px-3 text-base font-medium"
             >
               Back to Connect
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            <SpinnerIcon className="mx-auto h-7 w-7 text-muted-foreground" accentColor="#e8834a" />
+            <SpinnerIcon className="mx-auto h-7 w-7 text-muted-foreground"  />
             <h2 className="text-sm font-semibold text-foreground">
               Connecting...
             </h2>
