@@ -4,33 +4,33 @@ interface FileBadgeSpec {
 }
 
 const EXT_BADGES: Record<string, FileBadgeSpec> = {
-  ts: { label: "TS", colorClass: "text-sky-400" },
-  mts: { label: "TS", colorClass: "text-sky-400" },
-  cts: { label: "TS", colorClass: "text-sky-400" },
-  tsx: { label: "TX", colorClass: "text-cyan-300" },
-  js: { label: "JS", colorClass: "text-amber-300" },
-  mjs: { label: "JS", colorClass: "text-amber-300" },
-  cjs: { label: "JS", colorClass: "text-amber-300" },
-  jsx: { label: "JX", colorClass: "text-amber-400" },
-  json: { label: "{}", colorClass: "text-yellow-300/90" },
-  jsonc: { label: "{}", colorClass: "text-yellow-300/90" },
-  css: { label: "#", colorClass: "text-violet-400" },
-  scss: { label: "#", colorClass: "text-pink-400" },
-  html: { label: "<>", colorClass: "text-orange-400" },
-  svg: { label: "SV", colorClass: "text-emerald-400" },
-  md: { label: "MD", colorClass: "text-indigo-300" },
-  mdx: { label: "MX", colorClass: "text-indigo-300" },
-  py: { label: "PY", colorClass: "text-emerald-300" },
-  rs: { label: "RS", colorClass: "text-orange-400" },
-  go: { label: "GO", colorClass: "text-cyan-400" },
-  yaml: { label: "YM", colorClass: "text-rose-300" },
-  yml: { label: "YM", colorClass: "text-rose-300" },
-  toml: { label: "TM", colorClass: "text-zinc-300" },
-  sh: { label: "$_", colorClass: "text-emerald-400" },
-  bash: { label: "$_", colorClass: "text-emerald-400" },
-  ps1: { label: "PS", colorClass: "text-sky-300" },
-  sql: { label: "DB", colorClass: "text-violet-300" },
-  lock: { label: "LK", colorClass: "text-zinc-500" },
+  ts: { label: "TS", colorClass: "text-[#58a6ff]" },
+  mts: { label: "TS", colorClass: "text-[#58a6ff]" },
+  cts: { label: "TS", colorClass: "text-[#58a6ff]" },
+  tsx: { label: "TX", colorClass: "text-[#79c0ff]" },
+  js: { label: "JS", colorClass: "text-[#e3b341]" },
+  mjs: { label: "JS", colorClass: "text-[#e3b341]" },
+  cjs: { label: "JS", colorClass: "text-[#e3b341]" },
+  jsx: { label: "JX", colorClass: "text-[#e3b341]" },
+  json: { label: "{}", colorClass: "text-[#d29922]" },
+  jsonc: { label: "{}", colorClass: "text-[#d29922]" },
+  css: { label: "#", colorClass: "text-[#d2a8ff]" },
+  scss: { label: "#", colorClass: "text-[#ff7b72]" },
+  html: { label: "<>", colorClass: "text-[#e8834a]" },
+  svg: { label: "SV", colorClass: "text-[#3fb950]" },
+  md: { label: "MD", colorClass: "text-[#a5d6ff]" },
+  mdx: { label: "MX", colorClass: "text-[#a5d6ff]" },
+  py: { label: "PY", colorClass: "text-[#56d364]" },
+  rs: { label: "RS", colorClass: "text-[#e8834a]" },
+  go: { label: "GO", colorClass: "text-[#76e3ea]" },
+  yaml: { label: "YM", colorClass: "text-[#ff7b72]" },
+  yml: { label: "YM", colorClass: "text-[#ff7b72]" },
+  toml: { label: "TM", colorClass: "text-[#9da5b4]" },
+  sh: { label: "$_", colorClass: "text-[#3fb950]" },
+  bash: { label: "$_", colorClass: "text-[#3fb950]" },
+  ps1: { label: "PS", colorClass: "text-[#58a6ff]" },
+  sql: { label: "DB", colorClass: "text-[#d2a8ff]" },
+  lock: { label: "LK", colorClass: "text-[#677084]" },
 };
 
 /** Return a crisp 2-char monospace semantic badge and tint for a filename. */
@@ -39,19 +39,19 @@ export function FileTypeBadge({ fileName }: { fileName: string }) {
   let spec: FileBadgeSpec | undefined;
 
   if (lower === "dockerfile" || lower.startsWith("dockerfile.")) {
-    spec = { label: "DK", colorClass: "text-sky-400" };
+    spec = { label: "DK", colorClass: "text-[#58a6ff]" };
   } else if (lower.startsWith(".env")) {
-    spec = { label: "EV", colorClass: "text-emerald-400" };
+    spec = { label: "EV", colorClass: "text-[#3fb950]" };
   } else if (lower === "package.json") {
-    spec = { label: "PK", colorClass: "text-rose-300" };
+    spec = { label: "PK", colorClass: "text-[#ff7b72]" };
   } else if (lower.startsWith("tsconfig")) {
-    spec = { label: "TC", colorClass: "text-sky-300" };
+    spec = { label: "TC", colorClass: "text-[#79c0ff]" };
   } else if (lower.includes(".")) {
     const ext = lower.split(".").pop() ?? "";
     spec = EXT_BADGES[ext];
   }
 
-  const resolved = spec ?? { label: "··", colorClass: "text-slate-500" };
+  const resolved = spec ?? { label: "--", colorClass: "text-[#677084]" };
 
   return (
     <span
