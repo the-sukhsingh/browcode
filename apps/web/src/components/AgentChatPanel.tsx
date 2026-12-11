@@ -246,7 +246,7 @@ export function AgentChatPanel() {
           selectionContext={selectionContext}
           searchFiles={async (query) => {
             if (!transport) return [];
-            const res = await transport.rpc.call("fs.searchFiles", { query, limit: 8 });
+            const res = await transport.rpc.call("fs.searchFiles", { query, limit: 20 });
             return res.files;
           }}
           onSend={(text, attachments) => sendAgentPrompt(text, attachments)}

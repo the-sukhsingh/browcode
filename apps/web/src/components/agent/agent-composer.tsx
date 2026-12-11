@@ -91,8 +91,16 @@ export function AgentComposer({
   const [mentionOpen, setMentionOpen] = React.useState(false);
   const [mentionIndex, setMentionIndex] = React.useState(0);
   const formRef = React.useRef<HTMLFormElement>(null);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
   const imageInputRef = React.useRef<HTMLInputElement>(null);
   const searchSeq = React.useRef(0);
+
+  React.useEffect(() => {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-index="${mentionIndex}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [mentionIndex]);
 
   const canSend = !disabled && (text.trim().length > 0 || attachments.length > 0);
 
@@ -204,6 +212,7 @@ export function AgentComposer({
 
       {mentionOpen && mentions.length > 0 && (
         <div
+          ref={listRef}
           role="listbox"
           aria-label="Workspace files"
           className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
@@ -214,6 +223,7 @@ export function AgentComposer({
               key={fp}
               type="button"
               role="option"
+              data-index={i}
               aria-selected={i === mentionIndex}
               onMouseEnter={() => setMentionIndex(i)}
               onMouseDown={(e) => e.preventDefault()}
@@ -263,6 +273,7 @@ export function AgentComposer({
         )}
 
         <InputGroupTextarea
+          ref={textareaRef}
           rows={2}
           value={text}
           disabled={disabled}
@@ -317,8 +328,15 @@ export function AgentComposer({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => {
-                    setText((t) => (t && !/\s$/.test(t) ? `${t} @` : `${t}@`));
-                    void updateMentions(`${text} @`);
+                    const next = text && !/\s$/.test(text) ? `${text} @` : `${text}@`;
+                    setText(next);
+                    void updateMentions(next);
+                    // Let the menu close and return focus first, then move it to the text box.
+                    setTimeout(() => {
+                      const el = textareaRef.current;
+                      el?.focus();
+                      el?.setSelectionRange(next.length, next.length);
+                    }, 0);
                   }}
                 >
                   <PaperclipIcon />
