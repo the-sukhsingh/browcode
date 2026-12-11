@@ -1,4 +1,4 @@
-import { FitAddon } from "@xterm/addon-fit";
+﻿import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import type { ITheme } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
@@ -8,17 +8,17 @@ import { CloseIcon, PlusIcon, TerminalIcon } from "./icons/index.js";
 
 const TERMINAL_THEMES: Record<Theme, ITheme> = {
   dark: {
-    background: "#111317",
-    foreground: "#eceef2",
-    cursor: "#e8834a",
-    selectionBackground: "rgba(232, 131, 74, 0.25)",
+    background: "#030303",
+    foreground: "#f5f5f5",
+    cursor: "#2b7fff",
+    selectionBackground: "rgba(43, 127, 255, 0.3)",
   },
   light: {
-    background: "#fbfbfc",
-    foreground: "#1b1e25",
-    cursor: "#d86a2c",
-    cursorAccent: "#fbfbfc",
-    selectionBackground: "rgba(216, 106, 44, 0.22)",
+    background: "#fbfbfb",
+    foreground: "#181818",
+    cursor: "#056dff",
+    cursorAccent: "#fbfbfb",
+    selectionBackground: "rgba(5, 109, 255, 0.2)",
     black: "#24292f",
     red: "#cf222e",
     green: "#116329",
@@ -154,7 +154,7 @@ export function TerminalPanel() {
               >
                 <TerminalIcon
                   className={`h-3 w-3 ${active ? "text-foreground" : "text-faint"}`}
-                  accentColor={active ? "#e8834a" : undefined}
+                  accentColor={active ? "#2b7fff" : undefined}
                 />
                 <span>{p.title}</span>
                 <button
@@ -196,7 +196,7 @@ export function TerminalPanel() {
             <button
               type="button"
               onClick={() => void spawnPty()}
-              className="btn-tactile rounded-md border border-input bg-muted px-3 py-1.5 text-foreground hover:bg-surface-hover"
+              className="btn-tactile rounded-lg bg-card px-3 py-1.5 text-foreground ring-1 ring-line shadow-xs hover:bg-muted"
             >
               New Terminal
             </button>
