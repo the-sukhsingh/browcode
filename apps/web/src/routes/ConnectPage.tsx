@@ -12,7 +12,6 @@ export function ConnectPage() {
 
   useEffect(() => {
     const hash = window.location.hash;
-    // Immediately scrub secret from browser URL bar / history
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
 
     if (!hash || hash.length < 4) {
@@ -50,29 +49,29 @@ export function ConnectPage() {
   }, [connect, navigate]);
 
   return (
-    <div className="flex h-full items-center justify-center bg-[#0b0e14] p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#1e2430] bg-[#10141c] p-6 text-center shadow-2xl">
+    <div className="flex h-full select-none items-center justify-center bg-[#09090b] p-4">
+      <div className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-[#0e0e12] p-6 text-center shadow-2xl">
         {error ? (
           <div className="space-y-3">
-            <ShieldAlert className="mx-auto h-8 w-8 text-rose-400" />
-            <h2 className="text-sm font-semibold text-slate-100">Pairing Failed</h2>
-            <p className="text-xs text-rose-300">{error}</p>
+            <ShieldAlert className="mx-auto h-7 w-7 text-rose-400" />
+            <h2 className="text-sm font-medium text-zinc-100">Pairing Failed</h2>
+            <p className="select-text text-xs text-rose-300">{error}</p>
             <button
               type="button"
               onClick={() => void navigate({ to: "/" })}
-              className="rounded-lg bg-sky-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-sky-500"
+              className="btn-tactile rounded-lg bg-zinc-100 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-white"
             >
               Back to Connect
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-sky-400" />
-            <h2 className="text-sm font-semibold text-slate-100">
-              Establishing E2EE Session...
+            <Loader2 className="mx-auto h-7 w-7 animate-spin text-zinc-300" />
+            <h2 className="text-sm font-medium text-zinc-100">
+              Connecting...
             </h2>
-            <p className="text-xs text-slate-400">
-              Verifying X25519 channel binding & negotiating WebRTC DataChannel
+            <p className="text-xs text-zinc-500">
+              Verifying X25519 keys & opening encrypted channel
             </p>
           </div>
         )}
