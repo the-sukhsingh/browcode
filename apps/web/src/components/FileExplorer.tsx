@@ -112,16 +112,24 @@ export function FileExplorer() {
   const renderEntries = (dirPath: string, depth: number) => {
     const entries = dirEntries[dirPath] ?? [];
     return (
-      <div>
+      <div className={depth > 0 ? "relative" : undefined}>
+        {depth > 0 && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 top-0 w-px bg-white/[0.05]"
+            style={{ left: `${depth * 14 + 6}px` }}
+          />
+        )}
+
         {creating && creating.parent === dirPath && (
           <div
-            className="flex items-center gap-1.5 py-1 pr-2"
+            className="flex select-none items-center gap-1.5 py-1 pr-2"
             style={{ paddingLeft: `${depth * 14 + 10}px` }}
           >
             {creating.type === "dir" ? (
-              <Folder className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+              <Folder className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
             ) : (
-              <File className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <File className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
             )}
             <input
               autoFocus
@@ -133,10 +141,11 @@ export function FileExplorer() {
               }}
               onBlur={() => setCreating(null)}
               placeholder={creating.type === "dir" ? "folder-name" : "file.ts"}
-              className="w-full rounded border border-sky-500/60 bg-[#0b0e14] px-1.5 py-0.5 text-xs text-slate-100 outline-none"
+              className="w-full rounded border border-white/15 bg-[#09090b] px-1.5 py-0.5 text-xs text-zinc-100 outline-none"
             />
           </div>
         )}
+
         {entries.map((entry) => {
           const isDir = entry.type === "dir";
           const isExpanded = Boolean(expandedDirs[entry.path]);
@@ -154,30 +163,30 @@ export function FileExplorer() {
                   }
                 }}
                 style={{ paddingLeft: `${depth * 14 + 8}px` }}
-                className={`group flex cursor-pointer items-center justify-between pr-2 py-1 text-xs transition-colors ${
+                className={`group flex h-7 cursor-pointer select-none items-center justify-between pr-2 text-[12.5px] transition-colors ${
                   isActive
-                    ? "bg-sky-500/15 text-sky-200"
-                    : "text-slate-300 hover:bg-[#1a202c]"
+                    ? "bg-white/[0.07] text-zinc-100 font-medium"
+                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   {isDir ? (
                     <>
                       {isExpanded ? (
-                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
                       )}
                       {isExpanded ? (
-                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
                       ) : (
-                        <Folder className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                        <Folder className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
                       )}
                     </>
                   ) : (
                     <>
                       <span className="w-3.5 shrink-0" />
-                      <File className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <File className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
                     </>
                   )}
 
@@ -192,44 +201,47 @@ export function FileExplorer() {
                         if (e.key === "Escape") setRenamingPath(null);
                       }}
                       onBlur={() => setRenamingPath(null)}
-                      className="w-full rounded border border-sky-500/60 bg-[#0b0e14] px-1 py-0.5 text-xs text-slate-100 outline-none"
+                      className="w-full select-text rounded border border-white/20 bg-[#09090b] px-1 py-0.5 text-xs text-zinc-100 outline-none"
                     />
                   ) : (
-                    <span className="truncate">{entry.name}</span>
+                    <span className="truncate select-none">{entry.name}</span>
                   )}
                 </div>
 
                 <div
-                  className="hidden shrink-0 items-center gap-1 group-hover:flex"
+                  className="hidden shrink-0 items-center gap-0.5 group-hover:flex"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {isDir && (
                     <button
-                      title="New File inside folder"
+                      type="button"
+                      title="New File"
                       onClick={() => {
                         if (!isExpanded) void toggleDir(entry.path);
                         setCreating({ parent: entry.path, type: "file" });
                         setCreateName("");
                       }}
-                      className="rounded p-0.5 text-slate-400 hover:bg-slate-700 hover:text-slate-100"
+                      className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.08] hover:text-zinc-200"
                     >
                       <FilePlus className="h-3 w-3" />
                     </button>
                   )}
                   <button
+                    type="button"
                     title="Rename"
                     onClick={() => {
                       setRenamingPath(entry.path);
                       setRenameValue(entry.name);
                     }}
-                    className="rounded p-0.5 text-slate-400 hover:bg-slate-700 hover:text-slate-100"
+                    className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.08] hover:text-zinc-200"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
                   <button
+                    type="button"
                     title="Delete"
                     onClick={() => void handleDelete(entry)}
-                    className="rounded p-0.5 text-slate-400 hover:bg-rose-900/60 hover:text-rose-300"
+                    className="btn-tactile rounded p-1 text-zinc-500 hover:bg-rose-500/15 hover:text-rose-300"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -245,43 +257,47 @@ export function FileExplorer() {
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#10141c]">
-      <div className="flex items-center justify-between border-b border-[#1e2430] px-3 py-2">
-        <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+    <div className="flex h-full select-none flex-col bg-[#0d0d10]">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.06] px-3">
+        <span className="truncate text-[11px] font-medium tracking-wide text-zinc-400">
           {workspaceName}
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <button
+            type="button"
             title="New File"
             onClick={() => {
               setCreating({ parent: "", type: "file" });
               setCreateName("");
             }}
-            className="rounded p-1 text-slate-400 hover:bg-[#1f2737] hover:text-slate-100"
+            className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
           >
             <FilePlus className="h-3.5 w-3.5" />
           </button>
           <button
+            type="button"
             title="New Folder"
             onClick={() => {
               setCreating({ parent: "", type: "dir" });
               setCreateName("");
             }}
-            className="rounded p-1 text-slate-400 hover:bg-[#1f2737] hover:text-slate-100"
+            className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
           >
             <FolderPlus className="h-3.5 w-3.5" />
           </button>
           <button
-            title="Upload Files to Root"
+            type="button"
+            title="Upload Files"
             onClick={() => uploadInputRef.current?.click()}
-            className="rounded p-1 text-slate-400 hover:bg-[#1f2737] hover:text-slate-100"
+            className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
           >
             <Upload className="h-3.5 w-3.5" />
           </button>
           <button
-            title="Refresh Explorer"
+            type="button"
+            title="Refresh"
             onClick={() => void loadDir("")}
-            className="rounded p-1 text-slate-400 hover:bg-[#1f2737] hover:text-slate-100"
+            className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
           >
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
@@ -299,7 +315,7 @@ export function FileExplorer() {
       </div>
 
       {error && (
-        <div className="border-b border-rose-500/30 bg-rose-950/40 px-3 py-1.5 text-[11px] text-rose-300">
+        <div className="border-b border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-300">
           {error}
         </div>
       )}
