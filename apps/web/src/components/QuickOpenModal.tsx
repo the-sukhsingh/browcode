@@ -45,11 +45,11 @@ export function QuickOpenModal() {
       onClick={() => setQuickOpenVisible(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-[#2d3343] bg-[#171a21] shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
+        className="w-full max-w-lg overflow-hidden rounded-xl border border-input bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-[#262b38] px-3.5 py-2.5">
-          <SearchIcon className="h-4 w-4 text-[#9da5b4]" accentColor="#e8834a" />
+        <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
+          <SearchIcon className="h-4 w-4 text-muted-foreground" accentColor="#e8834a" />
           <input
             autoFocus
             value={query}
@@ -69,16 +69,16 @@ export function QuickOpenModal() {
               }
             }}
             placeholder="Open file by name..."
-            className="w-full bg-transparent text-sm text-[#eceef2] outline-none placeholder:text-[#677084]"
+            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-faint"
           />
-          <kbd className="select-none rounded border border-[#2d3343] bg-[#1d212b] px-1.5 py-0.5 font-mono text-[10px] text-[#9da5b4]">
+          <kbd className="select-none rounded border border-input bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-80 select-none overflow-y-auto p-1.5">
           {files.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-[#677084]">No matching files.</div>
+            <div className="px-3 py-3 text-xs text-faint">No matching files.</div>
           ) : (
             files.map((filePath, idx) => {
               const name = baseName(filePath);
@@ -92,8 +92,8 @@ export function QuickOpenModal() {
                   onClick={() => choose(filePath)}
                   className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs ${
                     idx === selectedIdx
-                      ? "bg-[#232834] text-[#eceef2]"
-                      : "text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                      ? "bg-surface-hover text-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2">
@@ -101,7 +101,7 @@ export function QuickOpenModal() {
                     <span className="truncate font-medium">{name}</span>
                   </div>
                   {dir && (
-                    <span className="truncate font-mono text-[10.5px] text-[#677084]">
+                    <span className="truncate font-mono text-[10.5px] text-faint">
                       {dir}
                     </span>
                   )}

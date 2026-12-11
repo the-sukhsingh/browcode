@@ -51,22 +51,22 @@ export function SearchPanel() {
   }, [matches]);
 
   return (
-    <div className="flex h-full flex-col bg-[#171a21]">
-      <div className="flex h-9 shrink-0 select-none items-center border-b border-[#262b38] px-3 text-[11px] font-semibold uppercase tracking-wider text-[#9da5b4]">
+    <div className="flex h-full flex-col bg-surface">
+      <div className="flex h-9 shrink-0 select-none items-center border-b border-border px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
         Search
       </div>
 
       <form
         onSubmit={(e) => void runSearch(e)}
-        className="space-y-1.5 border-b border-[#262b38] p-2.5"
+        className="space-y-1.5 border-b border-border p-2.5"
       >
-        <div className="flex items-center gap-1 rounded-md border border-[#262b38] bg-[#111317] px-2 py-1 focus-within:border-[#e8834a]">
-          <SearchIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" accentColor="#e8834a" />
+        <div className="flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 focus-within:border-primary">
+          <SearchIcon className="h-3.5 w-3.5 shrink-0 text-faint" accentColor="#e8834a" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search workspace..."
-            className="w-full bg-transparent text-xs text-[#eceef2] outline-none placeholder:text-[#677084]"
+            className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-faint"
           />
           <button
             type="button"
@@ -74,8 +74,8 @@ export function SearchPanel() {
             onClick={() => setCaseSensitive((v) => !v)}
             className={`btn-tactile rounded p-0.5 ${
               caseSensitive
-                ? "bg-[#e8834a]/20 text-[#eceef2]"
-                : "text-[#677084] hover:text-[#eceef2]"
+                ? "bg-primary/20 text-foreground"
+                : "text-faint hover:text-foreground"
             }`}
           >
             <CaseSensitiveIcon
@@ -88,7 +88,7 @@ export function SearchPanel() {
             title="Use Regular Expression"
             onClick={() => setRegex((v) => !v)}
             className={`btn-tactile rounded p-0.5 ${
-              regex ? "bg-[#e8834a]/20 text-[#eceef2]" : "text-[#677084] hover:text-[#eceef2]"
+              regex ? "bg-primary/20 text-foreground" : "text-faint hover:text-foreground"
             }`}
           >
             <RegexIcon
@@ -102,36 +102,36 @@ export function SearchPanel() {
           value={includeGlob}
           onChange={(e) => setIncludeGlob(e.target.value)}
           placeholder="Include glob (e.g. *.ts)"
-          className="w-full rounded-md border border-[#262b38] bg-[#111317] px-2 py-1 text-[11px] text-[#eceef2] outline-none placeholder:text-[#677084] focus:border-[#e8834a]"
+          className="w-full rounded-md border border-border bg-background px-2 py-1 text-[11px] text-foreground outline-none placeholder:text-faint focus:border-primary"
         />
       </form>
 
       {error && (
-        <div className="border-b border-[#f85149]/30 bg-[#3d2124] px-3 py-1.5 text-[11px] text-[#ffaba8]">
+        <div className="border-b border-destructive/30 bg-danger-bg px-3 py-1.5 text-[11px] text-danger-fg">
           {error}
         </div>
       )}
 
       <div className="flex-1 overflow-y-auto py-1">
         {searching && (
-          <div className="select-none px-3 py-2 text-xs text-[#677084]">Searching...</div>
+          <div className="select-none px-3 py-2 text-xs text-faint">Searching...</div>
         )}
         {!searching && matches.length === 0 && query.trim() && (
-          <div className="select-none px-3 py-2 text-xs text-[#677084]">No results found.</div>
+          <div className="select-none px-3 py-2 text-xs text-faint">No results found.</div>
         )}
         {truncated && (
-          <div className="select-none px-3 py-1 text-[11px] text-[#d29922]">
+          <div className="select-none px-3 py-1 text-[11px] text-warning">
             Showing first {matches.length} matches.
           </div>
         )}
         {grouped.map(([filePath, items]) => (
           <div key={filePath} className="mb-1">
-            <div className="flex select-none items-center justify-between px-3 py-1 text-[11px] font-medium text-[#eceef2]">
+            <div className="flex select-none items-center justify-between px-3 py-1 text-[11px] font-medium text-foreground">
               <span className="flex min-w-0 items-center gap-1.5">
                 <FileTypeBadge fileName={baseName(filePath)} />
                 <span className="truncate">{filePath}</span>
               </span>
-              <span className="ml-2 rounded bg-[#232834] px-1.5 font-mono text-[10px] tabular-nums text-[#9da5b4]">
+              <span className="ml-2 rounded bg-surface-hover px-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
                 {items.length}
               </span>
             </div>
@@ -140,9 +140,9 @@ export function SearchPanel() {
                 key={`${filePath}:${m.line}:${m.column}:${idx}`}
                 type="button"
                 onClick={() => void openFile(filePath, { line: m.line, column: m.column })}
-                className="flex w-full select-none items-baseline gap-2 px-4 py-0.5 text-left text-[11px] text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                className="flex w-full select-none items-baseline gap-2 px-4 py-0.5 text-left text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#e8834a]">
+                <span className="shrink-0 font-mono text-[10px] tabular-nums text-primary">
                   {m.line}
                 </span>
                 <span className="truncate font-mono">{m.lineText.trim()}</span>

@@ -117,7 +117,7 @@ export function FileExplorer() {
         {depth > 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 top-0 w-px bg-[#262b38]"
+            className="pointer-events-none absolute bottom-0 top-0 w-px bg-border"
             style={{ left: `${depth * 14 + 6}px` }}
           />
         )}
@@ -128,9 +128,9 @@ export function FileExplorer() {
             style={{ paddingLeft: `${depth * 14 + 10}px` }}
           >
             {creating.type === "dir" ? (
-              <FolderIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#e8834a" />
+              <FolderIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" accentColor="#e8834a" />
             ) : (
-              <FileIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#e8834a" />
+              <FileIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" accentColor="#e8834a" />
             )}
             <input
               autoFocus
@@ -142,7 +142,7 @@ export function FileExplorer() {
               }}
               onBlur={() => setCreating(null)}
               placeholder={creating.type === "dir" ? "folder-name" : "file.ts"}
-              className="w-full rounded border border-[#e8834a] bg-[#111317] px-1.5 py-0.5 text-xs text-[#eceef2] outline-none"
+              className="w-full rounded border border-primary bg-background px-1.5 py-0.5 text-xs text-foreground outline-none"
             />
           </div>
         )}
@@ -166,26 +166,26 @@ export function FileExplorer() {
                 style={{ paddingLeft: `${depth * 14 + 8}px` }}
                 className={`group flex h-7 cursor-pointer select-none items-center justify-between pr-2 text-[12.5px] transition-colors ${
                   isActive
-                    ? "bg-[#232834] text-[#eceef2] font-medium"
-                    : "text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                    ? "bg-surface-hover text-foreground font-medium"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   {isDir ? (
                     <>
                       {isExpanded ? (
-                        <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+                        <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
                       ) : (
-                        <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+                        <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
                       )}
                       {isExpanded ? (
                         <FolderOpenIcon
-                          className="h-3.5 w-3.5 shrink-0 text-[#eceef2]"
+                          className="h-3.5 w-3.5 shrink-0 text-foreground"
                           accentColor="#e8834a"
                         />
                       ) : (
                         <FolderIcon
-                          className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]"
+                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
                           accentColor="#e8834a"
                         />
                       )}
@@ -208,7 +208,7 @@ export function FileExplorer() {
                         if (e.key === "Escape") setRenamingPath(null);
                       }}
                       onBlur={() => setRenamingPath(null)}
-                      className="w-full select-text rounded border border-[#e8834a] bg-[#111317] px-1 py-0.5 text-xs text-[#eceef2] outline-none"
+                      className="w-full select-text rounded border border-primary bg-background px-1 py-0.5 text-xs text-foreground outline-none"
                     />
                   ) : (
                     <span className="truncate select-none">{entry.name}</span>
@@ -228,7 +228,7 @@ export function FileExplorer() {
                         setCreating({ parent: entry.path, type: "file" });
                         setCreateName("");
                       }}
-                      className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#2a3040] hover:text-[#eceef2]"
+                      className="btn-tactile rounded p-1 text-faint hover:bg-border-strong hover:text-foreground"
                     >
                       <FileAddIcon className="h-3 w-3" accentColor="#e8834a" />
                     </button>
@@ -240,7 +240,7 @@ export function FileExplorer() {
                       setRenamingPath(entry.path);
                       setRenameValue(entry.name);
                     }}
-                    className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#2a3040] hover:text-[#eceef2]"
+                    className="btn-tactile rounded p-1 text-faint hover:bg-border-strong hover:text-foreground"
                   >
                     <EditIcon className="h-3 w-3" />
                   </button>
@@ -248,7 +248,7 @@ export function FileExplorer() {
                     type="button"
                     title="Delete"
                     onClick={() => void handleDelete(entry)}
-                    className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#3d2124] hover:text-[#f85149]"
+                    className="btn-tactile rounded p-1 text-faint hover:bg-danger-bg hover:text-destructive"
                   >
                     <TrashIcon className="h-3 w-3" />
                   </button>
@@ -264,9 +264,9 @@ export function FileExplorer() {
   };
 
   return (
-    <div className="flex h-full select-none flex-col bg-[#171a21]">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-[#262b38] px-3">
-        <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#9da5b4]">
+    <div className="flex h-full select-none flex-col bg-surface">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-3">
+        <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           {workspaceName}
         </span>
         <div className="flex items-center gap-0.5">
@@ -277,7 +277,7 @@ export function FileExplorer() {
               setCreating({ parent: "", type: "file" });
               setCreateName("");
             }}
-            className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+            className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
             <FileAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
           </button>
@@ -288,7 +288,7 @@ export function FileExplorer() {
               setCreating({ parent: "", type: "dir" });
               setCreateName("");
             }}
-            className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+            className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
             <FolderAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
           </button>
@@ -296,7 +296,7 @@ export function FileExplorer() {
             type="button"
             title="Upload Files"
             onClick={() => uploadInputRef.current?.click()}
-            className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+            className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
             <UploadIcon className="h-3.5 w-3.5" />
           </button>
@@ -304,7 +304,7 @@ export function FileExplorer() {
             type="button"
             title="Refresh"
             onClick={() => void loadDir("")}
-            className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+            className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
             <RefreshIcon className="h-3.5 w-3.5" />
           </button>
@@ -322,7 +322,7 @@ export function FileExplorer() {
       </div>
 
       {error && (
-        <div className="border-b border-[#f85149]/30 bg-[#3d2124] px-3 py-1.5 text-[11px] text-[#ffaba8]">
+        <div className="border-b border-destructive/30 bg-danger-bg px-3 py-1.5 text-[11px] text-danger-fg">
           {error}
         </div>
       )}
