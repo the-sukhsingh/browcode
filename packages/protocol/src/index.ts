@@ -1,5 +1,6 @@
 export * from "./signaling.js";
 export * from "./envelope.js";
+export * from "./chunking.js";
 export * from "./session.js";
 export * from "./fs.js";
 export * from "./git.js";
