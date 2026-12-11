@@ -182,6 +182,7 @@ describe("OpenCodeAdapter", () => {
         providerId: "anthropic",
         modelId: "claude-sonnet-4",
         displayName: "Anthropic / Claude Sonnet 4",
+        contextLimit: 200000,
       },
     ]);
 

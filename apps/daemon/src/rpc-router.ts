@@ -266,6 +266,18 @@ export class RpcRouter {
         await adapter.deleteSession(String(params.sessionId));
         return { ok: true as const };
       }
+      case "agent.sessions.revert": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(
+          typeof params.adapterId === "string" ? params.adapterId : "opencode",
+        );
+        return adapter.revertSession(String(params.sessionId), String(params.messageId));
+      }
+      case "agent.sessions.unrevert": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(
+          typeof params.adapterId === "string" ? params.adapterId : "opencode",
+        );
+        return adapter.unrevertSession(String(params.sessionId));
+      }
       case "agent.prompt.send": {
         const adapter = await this.opts.agentHost.getReadyAdapter(
           typeof params.adapterId === "string" ? params.adapterId : "opencode",

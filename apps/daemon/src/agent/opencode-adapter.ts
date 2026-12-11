@@ -289,6 +289,7 @@ export class OpenCodeAdapter implements AgentAdapter {
           providerId: provider.id,
           modelId: model.id,
           displayName: `${provider.name} / ${model.name}`,
+          contextLimit: model.limit?.context || undefined,
         });
       }
     }
@@ -342,6 +343,7 @@ export class OpenCodeAdapter implements AgentAdapter {
         sessionId: entry.info.sessionID,
         role: entry.info.role,
         createdAt: entry.info.time.created,
+        ...messageMeta(entry.info),
         parts: entry.parts
           .map((p) => this.mapPart(p))
           .filter((p): p is AgentMessagePart => p !== null),
@@ -361,6 +363,35 @@ export class OpenCodeAdapter implements AgentAdapter {
       query: { directory: this.workspaceRoot },
     });
     this.sessionStatuses.delete(sessionId);
+  }
+
+  async revertSession(sessionId: string, messageId: string): Promise<AgentSessionSummary> {
+    const client = this.requireClient();
+    const res = await client.session.revert({
+      path: { id: sessionId },
+      query: { directory: this.workspaceRoot },
+      body: { messageID: messageId },
+    });
+    if (!res.data) {
+      throw new DaemonServiceError("AGENT_ERROR", "OpenCode failed to restore the checkpoint");
+    }
+    const mapped = this.mapSession(res.data);
+    this.emit({ topic: "agent.session.updated", payload: mapped });
+    return mapped;
+  }
+
+  async unrevertSession(sessionId: string): Promise<AgentSessionSummary> {
+    const client = this.requireClient();
+    const res = await client.session.unrevert({
+      path: { id: sessionId },
+      query: { directory: this.workspaceRoot },
+    });
+    if (!res.data) {
+      throw new DaemonServiceError("AGENT_ERROR", "OpenCode failed to undo the restore");
+    }
+    const mapped = this.mapSession(res.data);
+    this.emit({ topic: "agent.session.updated", payload: mapped });
+    return mapped;
   }
 
   async sendPrompt(input: Omit<AgentPromptSendParams, "adapterId">): Promise<void> {
@@ -505,6 +536,17 @@ export class OpenCodeAdapter implements AgentAdapter {
       case "message.updated": {
         const info: Message = event.properties.info;
         this.messageRoles.set(info.id, info.role);
+        this.emit({
+          topic: "agent.message.updated",
+          payload: {
+            adapterId: this.id,
+            sessionId: info.sessionID,
+            messageId: info.id,
+            role: info.role,
+            createdAt: info.time.created,
+            ...messageMeta(info),
+          },
+        });
         break;
       }
 
@@ -586,6 +628,7 @@ export class OpenCodeAdapter implements AgentAdapter {
       createdAt: session.time.created,
       updatedAt: session.time.updated,
       status: this.sessionStatuses.get(session.id) ?? "idle",
+      revertMessageId: session.revert?.messageID,
     };
   }
 
@@ -617,6 +660,7 @@ export class OpenCodeAdapter implements AgentAdapter {
       error: state.status === "error" ? state.error : undefined,
       diffs: diffs.length > 0 ? diffs : undefined,
       filePaths: filePaths.length > 0 ? filePaths : undefined,
+      ...extractToolExtras(part),
     };
   }
 
@@ -643,6 +687,62 @@ export class OpenCodeAdapter implements AgentAdapter {
     }
     return this.client;
   }
+}
+
+function messageMeta(info: Message): Pick<AgentMessage, "usage" | "providerId" | "modelId"> {
+  if (info.role !== "assistant") return {};
+  const t = info.tokens;
+  return {
+    providerId: info.providerID,
+    modelId: info.modelID,
+    usage: t
+      ? {
+          input: t.input,
+          output: t.output,
+          reasoning: t.reasoning,
+          cacheRead: t.cache?.read ?? 0,
+          cacheWrite: t.cache?.write ?? 0,
+          cost: info.cost,
+        }
+      : undefined,
+  };
+}
+
+const TOOL_STATUSES = new Set(["pending", "running", "completed", "error"]);
+
+function extractToolExtras(
+  part: ToolPart,
+): Pick<AgentToolCallPart, "title" | "exitCode" | "subtasks"> {
+  const state = part.state;
+  const title = state.status === "completed" || state.status === "running" ? state.title : undefined;
+  const metadata = state.status !== "pending" ? state.metadata : undefined;
+
+  const exit = metadata?.exit ?? metadata?.exitCode;
+  const exitCode = typeof exit === "number" ? exit : undefined;
+
+  let subtasks: AgentToolCallPart["subtasks"];
+  if (Array.isArray(metadata?.summary)) {
+    subtasks = [];
+    for (const item of metadata.summary as unknown[]) {
+      if (!item || typeof item !== "object") continue;
+      const rec = item as { tool?: unknown; state?: { status?: unknown; title?: unknown } };
+      if (typeof rec.tool !== "string") continue;
+      const status = typeof rec.state?.status === "string" && TOOL_STATUSES.has(rec.state.status)
+        ? (rec.state.status as "pending" | "running" | "completed" | "error")
+        : "completed";
+      subtasks.push({
+        tool: rec.tool,
+        title: typeof rec.state?.title === "string" ? rec.state.title : undefined,
+        status,
+      });
+    }
+  }
+
+  return {
+    ...(title ? { title } : {}),
+    ...(exitCode !== undefined ? { exitCode } : {}),
+    ...(subtasks && subtasks.length > 0 ? { subtasks } : {}),
+  };
 }
 
 function extractToolDiffs(part: ToolPart): AgentToolDiff[] {

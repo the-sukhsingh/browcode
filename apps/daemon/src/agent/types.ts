@@ -13,6 +13,7 @@ import type {
 export type NormalizedAgentEvent =
   | { topic: "agent.session.updated"; payload: AgentSessionSummary }
   | { topic: "agent.message.delta"; payload: EventPayload<"agent.message.delta"> }
+  | { topic: "agent.message.updated"; payload: EventPayload<"agent.message.updated"> }
   | {
       topic: "agent.tool.updated";
       payload: {
@@ -46,6 +47,10 @@ export interface AgentAdapter {
     messages: AgentMessage[];
   }>;
   deleteSession(sessionId: string): Promise<void>;
+  /** Roll the session (messages and file changes) back to before `messageId`. */
+  revertSession(sessionId: string, messageId: string): Promise<AgentSessionSummary>;
+  /** Undo the last revert. */
+  unrevertSession(sessionId: string): Promise<AgentSessionSummary>;
 
   sendPrompt(input: Omit<AgentPromptSendParams, "adapterId">): Promise<void>;
   abort(sessionId: string): Promise<void>;
