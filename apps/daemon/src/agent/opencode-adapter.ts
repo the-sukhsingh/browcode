@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -15,7 +15,6 @@ import type {
 } from "@browcode/protocol";
 import {
   createOpencodeClient,
-  createOpencodeServer,
   type Event,
   type FilePartInput,
   type Message,
@@ -33,6 +32,73 @@ const execFileAsync = promisify(execFile);
 export interface OpenCodeAdapterOptions {
   /** Connect to an existing OpenCode server instead of spawning `opencode serve`. */
   baseUrl?: string;
+  /** OpenCode executable. Defaults to $BROWCODE_OPENCODE_BIN, then `opencode` from PATH. */
+  command?: string;
+  /** Max time to wait for `opencode serve` to report its URL. Default 30000. */
+  startTimeoutMs?: number;
+}
+
+/** The bundled SDK speaks the OpenCode v1 REST API; v2+ CLIs serve a different API. */
+const SUPPORTED_MAJOR = 1;
+
+function parseMajor(version: string): number | null {
+  const m = version.match(/(\d+)\.\d+\.\d+/);
+  return m ? Number(m[1]) : null;
+}
+
+function spawnOpenCodeServer(
+  command: string,
+  timeoutMs: number,
+): Promise<{ url: string; close(): void }> {
+  return new Promise((resolve, reject) => {
+    const proc: ChildProcess = spawn(
+      command,
+      ["serve", "--hostname=127.0.0.1", "--port=0"],
+      { shell: process.platform === "win32", windowsHide: true, env: process.env },
+    );
+    let output = "";
+    let settled = false;
+    const kill = () => {
+      try {
+        proc.kill();
+      } catch {
+        // already exited
+      }
+    };
+    const fail = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      kill();
+      reject(err);
+    };
+    const timer = setTimeout(
+      () =>
+        fail(
+          new Error(
+            `Timeout waiting for OpenCode server to start after ${timeoutMs}ms.` +
+              (output.trim() ? `\nServer output: ${output.trim()}` : ""),
+          ),
+        ),
+      timeoutMs,
+    );
+    const onData = (chunk: Buffer) => {
+      output += chunk.toString();
+      if (settled) return;
+      const match = output.match(/listening on\s+(https?:\/\/[^\s]+)/);
+      if (match) {
+        settled = true;
+        clearTimeout(timer);
+        resolve({ url: match[1]!, close: kill });
+      }
+    };
+    proc.stdout?.on("data", onData);
+    proc.stderr?.on("data", onData);
+    proc.on("error", fail);
+    proc.on("exit", (code) =>
+      fail(new Error(`OpenCode server exited with code ${code}\nServer output: ${output.trim()}`)),
+    );
+  });
 }
 
 /**
@@ -66,13 +132,28 @@ export class OpenCodeAdapter implements AgentAdapter {
 
   constructor(private readonly options: OpenCodeAdapterOptions = {}) {}
 
+  private command(): string {
+    return this.options.command ?? process.env.BROWCODE_OPENCODE_BIN ?? "opencode";
+  }
+
   async healthCheck(): Promise<{ available: boolean; version?: string; reason?: string }> {
     if (this.options.baseUrl) {
       return { available: true, version: "external" };
     }
     try {
-      const { stdout } = await execFileAsync("opencode", ["--version"]);
-      return { available: true, version: stdout.trim() };
+      const { stdout } = await execFileAsync(this.command(), ["--version"], {
+        shell: process.platform === "win32",
+      });
+      const version = stdout.trim();
+      const major = parseMajor(version);
+      if (major !== null && major !== SUPPORTED_MAJOR) {
+        return {
+          available: false,
+          version,
+          reason: `OpenCode ${version} is not supported (needs ${SUPPORTED_MAJOR}.x). Install it with "npm i -g opencode-ai@1" or set BROWCODE_OPENCODE_BIN to a 1.x binary.`,
+        };
+      }
+      return { available: true, version };
     } catch (err) {
       return {
         available: false,
@@ -87,10 +168,10 @@ export class OpenCodeAdapter implements AgentAdapter {
 
     let baseUrl = this.options.baseUrl;
     if (!baseUrl) {
-      const server = await createOpencodeServer({
-        hostname: "127.0.0.1",
-        port: 0,
-      });
+      const server = await spawnOpenCodeServer(
+        this.command(),
+        this.options.startTimeoutMs ?? 30_000,
+      );
       this.serverHandle = server;
       baseUrl = server.url;
     }
