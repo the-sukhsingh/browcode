@@ -1,8 +1,8 @@
 import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Lock, Terminal } from "lucide-react";
 import { useState } from "react";
 import { BrowcodeMark } from "../components/BrowcodeLogo.js";
+import { ArrowRightIcon, LockIcon, TerminalIcon } from "../components/icons/index.js";
 import { getDefaultRelayUrl, loadReconnectSession } from "../lib/session-storage.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
@@ -69,7 +69,7 @@ export function LandingPage() {
             </div>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full border border-[#3fb950]/30 bg-[#1b3826]/60 px-2 py-0.5 text-[10px] font-medium text-[#7ee787]">
-            <Lock className="h-2.5 w-2.5" />
+            <LockIcon className="h-2.5 w-2.5" accentColor="#3fb950" />
             E2EE
           </span>
         </div>
@@ -91,7 +91,7 @@ export function LandingPage() {
               className="btn-tactile flex shrink-0 items-center gap-1 rounded-md bg-[#e8834a] px-3 py-1.5 text-xs font-semibold text-[#111317] hover:bg-[#f0945f] disabled:opacity-40"
             >
               Resume
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
@@ -133,13 +133,13 @@ export function LandingPage() {
             className="btn-tactile flex w-full items-center justify-center gap-2 rounded-md bg-[#e8834a] px-4 py-2 text-xs font-semibold text-[#111317] hover:bg-[#f0945f] disabled:cursor-not-allowed disabled:opacity-35"
           >
             {busy ? "Establishing E2EE Channel..." : "Connect"}
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRightIcon className="h-3.5 w-3.5" />
           </button>
         </form>
 
         <div className="mt-5 rounded-lg border border-[#262b38] bg-[#111317] p-3">
           <div className="mb-1.5 flex select-none items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#677084]">
-            <Terminal className="h-3 w-3 text-[#e8834a]" />
+            <TerminalIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
             Daemon Command
           </div>
           <pre className="overflow-x-auto font-mono text-[11px] text-[#eceef2]">

@@ -1,16 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
-import {
-  FolderKanban,
-  GitBranch,
-  LogOut,
-  MessageSquare,
-  PanelLeft,
-  Search,
-  TerminalSquare,
-} from "lucide-react";
 import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
+import {
+  ChatIcon,
+  GitBranchIcon,
+  LogOutIcon,
+  PanelLeftIcon,
+  SearchIcon,
+  TerminalIcon,
+  WorkspaceIcon,
+} from "./icons/index.js";
 
 export function TopBar() {
   const navigate = useNavigate();
@@ -72,7 +72,7 @@ export function TopBar() {
           }`}
           title={sessionInfo?.workspace.rootPath}
         >
-          <FolderKanban className="h-3.5 w-3.5 text-[#e8834a]" />
+          <WorkspaceIcon className="h-3.5 w-3.5 text-[#9da5b4]" accentColor="#e8834a" />
           <span className="max-w-[160px] truncate font-medium">
             {sessionInfo?.workspace.name ?? "Connecting..."}
           </span>
@@ -80,7 +80,7 @@ export function TopBar() {
 
         {gitStatus?.isRepo && gitStatus.branch && (
           <div className="hidden items-center gap-1 rounded border border-[#262b38] bg-[#111317] px-1.5 py-0.5 text-[11px] text-[#9da5b4] sm:flex">
-            <GitBranch className="h-3 w-3 text-[#e8834a]" />
+            <GitBranchIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
             <span className="font-mono">{gitStatus.branch}</span>
           </div>
         )}
@@ -92,7 +92,7 @@ export function TopBar() {
         className="btn-tactile hidden w-64 items-center justify-between rounded-md border border-[#262b38] bg-[#111317] px-2.5 py-1 text-[11px] text-[#677084] hover:border-[#3a4254] hover:text-[#9da5b4] md:flex"
       >
         <span className="flex items-center gap-2">
-          <Search className="h-3 w-3 text-[#677084]" />
+          <SearchIcon className="h-3 w-3 text-[#677084]" accentColor="#9da5b4" />
           <span>Search files...</span>
         </span>
         <kbd className="rounded border border-[#262b38] bg-[#171a21] px-1.5 font-mono text-[10px] text-[#9da5b4]">
@@ -119,7 +119,10 @@ export function TopBar() {
               : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
           }`}
         >
-          <PanelLeft className="h-3.5 w-3.5" />
+          <PanelLeftIcon
+            className="h-3.5 w-3.5"
+            accentColor={showLeftPanel ? "#e8834a" : undefined}
+          />
         </button>
         <button
           type="button"
@@ -131,7 +134,10 @@ export function TopBar() {
               : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
           }`}
         >
-          <TerminalSquare className="h-3.5 w-3.5" />
+          <TerminalIcon
+            className="h-3.5 w-3.5"
+            accentColor={showTerminal ? "#e8834a" : undefined}
+          />
         </button>
         <button
           type="button"
@@ -139,11 +145,14 @@ export function TopBar() {
           onClick={toggleChat}
           className={`btn-tactile rounded p-1.5 ${
             showChat
-              ? "bg-[#232834] text-[#e8834a]"
+              ? "bg-[#232834] text-[#eceef2]"
               : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
           }`}
         >
-          <MessageSquare className="h-3.5 w-3.5" />
+          <ChatIcon
+            className="h-3.5 w-3.5"
+            accentColor={showChat ? "#e8834a" : undefined}
+          />
         </button>
 
         <button
@@ -155,7 +164,7 @@ export function TopBar() {
           }}
           className="btn-tactile ml-1 rounded p-1.5 text-[#677084] hover:bg-[#3d2124] hover:text-[#f85149]"
         >
-          <LogOut className="h-3.5 w-3.5" />
+          <LogOutIcon className="h-3.5 w-3.5" />
         </button>
       </div>
 

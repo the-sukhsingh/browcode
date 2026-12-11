@@ -1,8 +1,8 @@
 import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
-import { Loader2, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BrowcodeMark } from "../components/BrowcodeLogo.js";
+import { ShieldAlertIcon, SpinnerIcon } from "../components/icons/index.js";
 import { getDefaultRelayUrl } from "../lib/session-storage.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
@@ -55,7 +55,7 @@ export function ConnectPage() {
         <BrowcodeMark size={36} className="mx-auto mb-4" />
         {error ? (
           <div className="space-y-3">
-            <ShieldAlert className="mx-auto h-7 w-7 text-[#f85149]" />
+            <ShieldAlertIcon className="mx-auto h-7 w-7 text-[#f85149]" accentColor="#ffaba8" />
             <h2 className="text-sm font-semibold text-[#eceef2]">Pairing Failed</h2>
             <p className="select-text text-xs text-[#ffaba8]">{error}</p>
             <button
@@ -68,7 +68,7 @@ export function ConnectPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#e8834a]" />
+            <SpinnerIcon className="mx-auto h-7 w-7 text-[#9da5b4]" accentColor="#e8834a" />
             <h2 className="text-sm font-semibold text-[#eceef2]">
               Connecting...
             </h2>
