@@ -28,24 +28,24 @@ export function StatusBar() {
   const isConnected = connectionState.status === "connected";
 
   return (
-    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-[#262b38] bg-[#171a21] px-2.5 text-[11px] tabular-nums text-[#9da5b4]">
+    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-border bg-surface px-2.5 text-[11px] tabular-nums text-muted-foreground">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5">
           <span
             className={`h-1.5 w-1.5 rounded-full ${
               isConnected
                 ? isWebRtc
-                  ? "bg-[#3fb950]"
-                  : "bg-[#58a6ff]"
-                : "bg-[#d29922] animate-pulse"
+                  ? "bg-success"
+                  : "bg-info"
+                : "bg-warning animate-pulse"
             }`}
           />
-          <span className="font-medium text-[#eceef2]">
+          <span className="font-medium text-foreground">
             {isConnected ? (isWebRtc ? "WebRTC P2P" : "WS Relay") : connectionState.status}
           </span>
         </div>
 
-        <span className="hidden items-center gap-1 text-[#7ee787] sm:inline-flex">
+        <span className="hidden items-center gap-1 text-success-fg sm:inline-flex">
           <LockIcon className="h-2.5 w-2.5" accentColor="#3fb950" />
           E2EE
         </span>
@@ -54,12 +54,12 @@ export function StatusBar() {
           <button
             type="button"
             onClick={() => setLeftPanel("git")}
-            className="btn-tactile flex items-center gap-1 rounded px-1 py-0.5 text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
+            className="btn-tactile flex items-center gap-1 rounded px-1 py-0.5 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           >
-            <GitBranchIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
+            <GitBranchIcon className="h-3 w-3 text-muted-foreground" accentColor="#e8834a" />
             <span className="font-mono">{gitStatus.branch}</span>
             {gitStatus.files.length > 0 && (
-              <span className="font-mono text-[#d29922]">*{gitStatus.files.length}</span>
+              <span className="font-mono text-warning">*{gitStatus.files.length}</span>
             )}
           </button>
         )}
@@ -67,9 +67,9 @@ export function StatusBar() {
 
       <div className="flex items-center gap-3">
         {activeTab && (
-          <div className="hidden items-center gap-2.5 font-mono text-[10.5px] text-[#9da5b4] md:flex">
+          <div className="hidden items-center gap-2.5 font-mono text-[10.5px] text-muted-foreground md:flex">
             <span>{lineCount} lines</span>
-            <span className="uppercase text-[#eceef2]">{language}</span>
+            <span className="uppercase text-foreground">{language}</span>
             <span>UTF-8</span>
           </div>
         )}
@@ -78,20 +78,20 @@ export function StatusBar() {
           <AgentBotIcon
             className={`h-3 w-3 ${
               activeSession?.status === "running"
-                ? "animate-pulse text-[#eceef2]"
-                : "text-[#677084]"
+                ? "animate-pulse text-foreground"
+                : "text-faint"
             }`}
             accentColor={activeSession?.status === "running" ? "#e8834a" : "#9da5b4"}
           />
           <span
             className={
-              activeSession?.status === "running" ? "text-[#e8834a]" : "text-[#9da5b4]"
+              activeSession?.status === "running" ? "text-primary" : "text-muted-foreground"
             }
           >
             {activeSession?.status === "running" ? "OpenCode working" : "OpenCode ready"}
           </span>
           {agentMode === "yolo" && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-[#d29922]/20 px-1 text-[9.5px] font-semibold text-[#e3b341]">
+            <span className="inline-flex items-center gap-0.5 rounded bg-warning/20 px-1 text-[9.5px] font-semibold text-warning-fg">
               <BoltIcon className="h-2.5 w-2.5" accentColor="#e3b341" />
               YOLO
             </span>
@@ -99,7 +99,7 @@ export function StatusBar() {
         </div>
 
         {sessionInfo && (
-          <span className="hidden font-mono text-[10px] text-[#677084] lg:inline">
+          <span className="hidden font-mono text-[10px] text-faint lg:inline">
             {sessionInfo.workspace.hostname}
           </span>
         )}

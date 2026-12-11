@@ -124,8 +124,8 @@ export function IdePage() {
 
   if (restoring) {
     return (
-      <div className="flex h-full select-none items-center justify-center bg-[#111317] text-xs text-[#9da5b4]">
-        <SpinnerIcon className="mr-2 h-4 w-4 text-[#9da5b4]" accentColor="#e8834a" />
+      <div className="flex h-full select-none items-center justify-center bg-background text-xs text-muted-foreground">
+        <SpinnerIcon className="mr-2 h-4 w-4 text-muted-foreground" accentColor="#e8834a" />
         Restoring encrypted session...
       </div>
     );
@@ -133,7 +133,7 @@ export function IdePage() {
 
   return (
     <div
-      className={`flex h-full flex-col bg-[#111317] ${
+      className={`flex h-full flex-col bg-background ${
         dragging ? "select-none" : ""
       }`}
     >
@@ -151,15 +151,15 @@ export function IdePage() {
         )}
 
         {/* Activity Rail */}
-        <aside className="flex w-11 shrink-0 select-none flex-col items-center gap-1 border-r border-[#262b38] bg-[#14171d] py-2">
+        <aside className="flex w-11 shrink-0 select-none flex-col items-center gap-1 border-r border-border bg-sunken py-2">
           <button
             type="button"
             title="Explorer"
             onClick={() => setLeftPanel("files")}
             className={`btn-tactile rounded-md p-2 ${
               showLeftPanel && leftPanel === "files"
-                ? "bg-[#232834] text-[#eceef2]"
-                : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                ? "bg-surface-hover text-foreground"
+                : "text-faint hover:bg-muted hover:text-foreground"
             }`}
           >
             <FilesIcon
@@ -173,8 +173,8 @@ export function IdePage() {
             onClick={() => setLeftPanel("search")}
             className={`btn-tactile rounded-md p-2 ${
               showLeftPanel && leftPanel === "search"
-                ? "bg-[#232834] text-[#eceef2]"
-                : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                ? "bg-surface-hover text-foreground"
+                : "text-faint hover:bg-muted hover:text-foreground"
             }`}
           >
             <SearchIcon
@@ -188,8 +188,8 @@ export function IdePage() {
             onClick={() => setLeftPanel("git")}
             className={`btn-tactile relative rounded-md p-2 ${
               showLeftPanel && leftPanel === "git"
-                ? "bg-[#232834] text-[#eceef2]"
-                : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                ? "bg-surface-hover text-foreground"
+                : "text-faint hover:bg-muted hover:text-foreground"
             }`}
           >
             <GitBranchIcon
@@ -197,7 +197,7 @@ export function IdePage() {
               accentColor={showLeftPanel && leftPanel === "git" ? "#e8834a" : undefined}
             />
             {gitCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e8834a] px-1 text-[9px] font-bold tabular-nums text-[#111317]">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold tabular-nums text-primary-foreground">
                 {gitCount}
               </span>
             )}
@@ -209,7 +209,7 @@ export function IdePage() {
           <>
             <aside
               style={{ width: leftWidth }}
-              className="shrink-0 border-r border-[#262b38]"
+              className="shrink-0 border-r border-border"
             >
               {leftPanel === "files" && <FileExplorer />}
               {leftPanel === "search" && <SearchPanel />}
@@ -217,7 +217,7 @@ export function IdePage() {
             </aside>
             <div
               onMouseDown={(e) => startResize("left", e)}
-              className="-ml-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-[#e8834a]/50"
+              className="-ml-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-primary/50"
             />
           </>
         )}
@@ -231,7 +231,7 @@ export function IdePage() {
             <>
               <div
                 onMouseDown={(e) => startResize("bottom", e)}
-                className="-mt-0.5 h-1 shrink-0 cursor-row-resize bg-transparent transition-colors hover:bg-[#e8834a]/50"
+                className="-mt-0.5 h-1 shrink-0 cursor-row-resize bg-transparent transition-colors hover:bg-primary/50"
               />
               <div style={{ height: terminalHeight }} className="shrink-0">
                 <TerminalPanel />
@@ -245,7 +245,7 @@ export function IdePage() {
           <>
             <div
               onMouseDown={(e) => startResize("right", e)}
-              className="-mr-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-[#e8834a]/50"
+              className="-mr-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-primary/50"
             />
             <aside style={{ width: rightWidth }} className="shrink-0">
               <AgentChatPanel />
@@ -262,7 +262,7 @@ export function IdePage() {
           {mobilePane === "terminal" && <TerminalPanel />}
           {mobilePane === "chat" && <AgentChatPanel />}
         </div>
-        <nav className="flex h-11 shrink-0 select-none items-center justify-around border-t border-[#262b38] bg-[#171a21]">
+        <nav className="flex h-11 shrink-0 select-none items-center justify-around border-t border-border bg-surface">
           {(
             [
               { id: "files", label: "Files", icon: FilesIcon },
@@ -279,7 +279,7 @@ export function IdePage() {
                 type="button"
                 onClick={() => setMobilePane(item.id)}
                 className={`btn-tactile flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] ${
-                  active ? "text-[#eceef2]" : "text-[#677084]"
+                  active ? "text-foreground" : "text-faint"
                 }`}
               >
                 <Icon

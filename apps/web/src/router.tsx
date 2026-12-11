@@ -10,7 +10,7 @@ import { LandingPage } from "./routes/LandingPage.js";
 
 const rootRoute = createRootRoute({
   component: () => (
-    <div className="h-screen w-screen overflow-hidden bg-[#0b0e14] text-[#e6edf3]">
+    <div className="h-screen w-screen overflow-hidden bg-sunken text-foreground">
       <Outlet />
     </div>
   ),

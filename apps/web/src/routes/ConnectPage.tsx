@@ -50,29 +50,29 @@ export function ConnectPage() {
   }, [connect, navigate]);
 
   return (
-    <div className="flex h-full select-none items-center justify-center bg-[#111317] p-4">
-      <div className="w-full max-w-sm rounded-xl border border-[#262b38] bg-[#171a21] p-6 text-center shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
+    <div className="flex h-full select-none items-center justify-center bg-background p-4">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 text-center shadow-[0_20px_56px_rgba(0,0,0,0.12)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
         <BrowcodeMark size={36} className="mx-auto mb-4" />
         {error ? (
           <div className="space-y-3">
-            <ShieldAlertIcon className="mx-auto h-7 w-7 text-[#f85149]" accentColor="#ffaba8" />
-            <h2 className="text-sm font-semibold text-[#eceef2]">Pairing Failed</h2>
-            <p className="select-text text-xs text-[#ffaba8]">{error}</p>
+            <ShieldAlertIcon className="mx-auto h-7 w-7 text-destructive" accentColor="#ffaba8" />
+            <h2 className="text-sm font-semibold text-foreground">Pairing Failed</h2>
+            <p className="select-text text-xs text-danger-fg">{error}</p>
             <button
               type="button"
               onClick={() => void navigate({ to: "/" })}
-              className="btn-tactile rounded-md bg-[#e8834a] px-4 py-1.5 text-xs font-semibold text-[#111317] hover:bg-[#f0945f]"
+              className="btn-tactile rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               Back to Connect
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            <SpinnerIcon className="mx-auto h-7 w-7 text-[#9da5b4]" accentColor="#e8834a" />
-            <h2 className="text-sm font-semibold text-[#eceef2]">
+            <SpinnerIcon className="mx-auto h-7 w-7 text-muted-foreground" accentColor="#e8834a" />
+            <h2 className="text-sm font-semibold text-foreground">
               Connecting...
             </h2>
-            <p className="text-xs text-[#9da5b4]">
+            <p className="text-xs text-muted-foreground">
               Verifying X25519 keys &amp; opening encrypted channel
             </p>
           </div>
