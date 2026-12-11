@@ -2,6 +2,7 @@ import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
+import { BrowcodeMark } from "../components/BrowcodeLogo.js";
 import { getDefaultRelayUrl } from "../lib/session-storage.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
@@ -51,6 +52,7 @@ export function ConnectPage() {
   return (
     <div className="flex h-full select-none items-center justify-center bg-[#111317] p-4">
       <div className="w-full max-w-sm rounded-xl border border-[#262b38] bg-[#171a21] p-6 text-center shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
+        <BrowcodeMark size={36} className="mx-auto mb-4" />
         {error ? (
           <div className="space-y-3">
             <ShieldAlert className="mx-auto h-7 w-7 text-[#f85149]" />

@@ -6,6 +6,7 @@ import { FileTypeBadge } from "../lib/file-icons.js";
 import { detectMonacoLanguage } from "../lib/language.js";
 import { ensureMonacoSetup } from "../lib/monaco-setup.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { BrowcodeMark } from "./BrowcodeLogo.js";
 
 ensureMonacoSetup();
 
@@ -240,13 +241,16 @@ export function EditorArea() {
         ) : (
           <div className="flex h-full select-none flex-col items-center justify-center px-6">
             <div className="w-full max-w-sm space-y-5">
-              <div className="space-y-1 border-b border-[#262b38] pb-4">
-                <h2 className="text-sm font-semibold tracking-[-0.02em] text-[#eceef2]">
-                  {sessionInfo?.workspace.name ?? "Browcode Workspace"}
-                </h2>
-                <p className="truncate font-mono text-[11px] text-[#677084]">
-                  {sessionInfo?.workspace.rootPath ?? "Remote workspace"}
-                </p>
+              <div className="flex items-center gap-3 border-b border-[#262b38] pb-4">
+                <BrowcodeMark size={30} />
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className="truncate text-sm font-semibold tracking-[-0.02em] text-[#eceef2]">
+                    {sessionInfo?.workspace.name ?? "Browcode Workspace"}
+                  </h2>
+                  <p className="truncate font-mono text-[11px] text-[#677084]">
+                    {sessionInfo?.workspace.rootPath ?? "Remote workspace"}
+                  </p>
+                </div>
               </div>
 
               <div className="space-y-1">
