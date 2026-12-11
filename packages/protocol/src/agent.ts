@@ -25,6 +25,8 @@ export const AgentModelInfoSchema = z.object({
   providerId: z.string(),
   modelId: z.string(),
   displayName: z.string(),
+  /** Context window size in tokens, when the provider reports it. */
+  contextLimit: z.number().optional(),
 });
 export type AgentModelInfo = z.infer<typeof AgentModelInfoSchema>;
 
@@ -35,6 +37,8 @@ export const AgentSessionSummarySchema = z.object({
   createdAt: z.number(),
   updatedAt: z.number(),
   status: z.enum(["idle", "running", "waiting_permission", "error"]),
+  /** Set when the session was rolled back to before this message (checkpoint restore). */
+  revertMessageId: z.string().optional(),
 });
 export type AgentSessionSummary = z.infer<typeof AgentSessionSummarySchema>;
 
@@ -56,6 +60,20 @@ export const AgentToolCallPartSchema = z.object({
   error: z.string().optional(),
   diffs: z.array(AgentToolDiffSchema).optional(),
   filePaths: z.array(z.string()).optional(),
+  /** Human-readable title the agent gave this call, e.g. "Read package.json". */
+  title: z.string().optional(),
+  /** Exit code for shell commands, when known. */
+  exitCode: z.number().optional(),
+  /** Steps run by a subagent spawned from this call. */
+  subtasks: z
+    .array(
+      z.object({
+        tool: z.string(),
+        title: z.string().optional(),
+        status: z.enum(["pending", "running", "completed", "error"]),
+      }),
+    )
+    .optional(),
 });
 export type AgentToolCallPart = z.infer<typeof AgentToolCallPartSchema>;
 
@@ -78,12 +96,25 @@ export const AgentMessagePartSchema = z.discriminatedUnion("partType", [
 ]);
 export type AgentMessagePart = z.infer<typeof AgentMessagePartSchema>;
 
+export const AgentTokenUsageSchema = z.object({
+  input: z.number(),
+  output: z.number(),
+  reasoning: z.number(),
+  cacheRead: z.number(),
+  cacheWrite: z.number(),
+  cost: z.number().optional(),
+});
+export type AgentTokenUsage = z.infer<typeof AgentTokenUsageSchema>;
+
 export const AgentMessageSchema = z.object({
   id: z.string(),
   sessionId: z.string(),
   role: z.enum(["user", "assistant", "system"]),
   createdAt: z.number(),
   parts: z.array(AgentMessagePartSchema),
+  usage: AgentTokenUsageSchema.optional(),
+  providerId: z.string().optional(),
+  modelId: z.string().optional(),
 });
 export type AgentMessage = z.infer<typeof AgentMessageSchema>;
 
@@ -171,6 +202,23 @@ export const AgentMessageDeltaEventSchema = z.object({
   partType: z.enum(["text", "reasoning"]),
   delta: z.string(),
   fullText: z.string().optional(),
+});
+
+export const AgentMessageUpdatedEventSchema = z.object({
+  adapterId: z.string(),
+  sessionId: z.string(),
+  messageId: z.string(),
+  role: z.enum(["user", "assistant", "system"]),
+  createdAt: z.number(),
+  usage: AgentTokenUsageSchema.optional(),
+  providerId: z.string().optional(),
+  modelId: z.string().optional(),
+});
+
+export const AgentSessionRevertParamsSchema = z.object({
+  adapterId: z.string().default("opencode"),
+  sessionId: z.string(),
+  messageId: z.string(),
 });
 
 export const AgentToolUpdatedEventSchema = z.object({

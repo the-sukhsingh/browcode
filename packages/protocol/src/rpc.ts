@@ -14,6 +14,8 @@ import {
   AgentSetModeParamsSchema,
   AgentStatusEventSchema,
   AgentToolUpdatedEventSchema,
+  AgentMessageUpdatedEventSchema,
+  AgentSessionRevertParamsSchema,
 } from "./agent.js";
 import {
   FsCreateParamsSchema,
@@ -120,6 +122,14 @@ export const RpcMethodSchemas = {
     params: AgentSessionIdParamsSchema,
     result: OkResultSchema,
   },
+  "agent.sessions.revert": {
+    params: AgentSessionRevertParamsSchema,
+    result: AgentSessionSummarySchema,
+  },
+  "agent.sessions.unrevert": {
+    params: AgentSessionIdParamsSchema,
+    result: AgentSessionSummarySchema,
+  },
   "agent.prompt.send": {
     params: AgentPromptSendParamsSchema,
     result: OkResultSchema,
@@ -150,6 +160,7 @@ export const EventTopicSchemas = {
   "pty.exit": PtyExitEventSchema,
   "agent.session.updated": AgentSessionSummarySchema,
   "agent.message.delta": AgentMessageDeltaEventSchema,
+  "agent.message.updated": AgentMessageUpdatedEventSchema,
   "agent.tool.updated": AgentToolUpdatedEventSchema,
   "agent.permission.requested": AgentPermissionRequestSchema,
   "agent.status": AgentStatusEventSchema,
