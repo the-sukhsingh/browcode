@@ -45,43 +45,43 @@ export function TopBar() {
   const connDot =
     connectionState.status === "connected"
       ? connectionState.mode === "webrtc"
-        ? { label: "P2P", dot: "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]" }
-        : { label: "Relay", dot: "bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.7)]" }
-      : { label: connectionState.status, dot: "bg-amber-400" };
+        ? { label: "P2P", dot: "bg-[#3fb950]" }
+        : { label: "Relay", dot: "bg-[#58a6ff]" }
+      : { label: connectionState.status, dot: "bg-[#d29922]" };
 
   return (
-    <header className="relative flex h-9 shrink-0 select-none items-center justify-between border-b border-white/[0.06] bg-[#0d1017] px-3">
+    <header className="relative flex h-9 shrink-0 select-none items-center justify-between border-b border-[#262b38] bg-[#171a21] px-3">
       <div className="flex items-center gap-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-sky-400 to-indigo-500 font-mono text-[11px] font-bold text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.28)]">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#e8834a] font-mono text-[11px] font-bold text-[#111317]">
             B
           </span>
-          <span className="text-xs font-semibold tracking-tight text-slate-100">
+          <span className="text-xs font-semibold tracking-tight text-[#eceef2]">
             Browcode
           </span>
         </div>
 
-        <span className="text-slate-700">/</span>
+        <span className="text-[#3a4254]">/</span>
 
         <button
           type="button"
           onClick={() => void openWorkspacePicker()}
-          className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-slate-200 ${
+          className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-[#eceef2] ${
             sessionInfo?.workspace.allowWorkspaceSwitch
-              ? "btn-tactile hover:bg-white/[0.06]"
+              ? "btn-tactile hover:bg-[#232834]"
               : "cursor-default"
           }`}
           title={sessionInfo?.workspace.rootPath}
         >
-          <FolderKanban className="h-3.5 w-3.5 text-sky-400/80" />
+          <FolderKanban className="h-3.5 w-3.5 text-[#e8834a]" />
           <span className="max-w-[160px] truncate font-medium">
             {sessionInfo?.workspace.name ?? "Connecting..."}
           </span>
         </button>
 
         {gitStatus?.isRepo && gitStatus.branch && (
-          <div className="hidden items-center gap-1 rounded-md border border-white/[0.06] bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-slate-400 sm:flex">
-            <GitBranch className="h-3 w-3 text-indigo-400/90" />
+          <div className="hidden items-center gap-1 rounded border border-[#262b38] bg-[#111317] px-1.5 py-0.5 text-[11px] text-[#9da5b4] sm:flex">
+            <GitBranch className="h-3 w-3 text-[#e8834a]" />
             <span className="font-mono">{gitStatus.branch}</span>
           </div>
         )}
@@ -90,13 +90,13 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => setQuickOpenVisible(true)}
-        className="btn-tactile hidden w-64 items-center justify-between rounded-md border border-white/[0.07] bg-[#090b10] px-2.5 py-1 text-[11px] text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] hover:border-sky-400/30 hover:text-slate-300 md:flex"
+        className="btn-tactile hidden w-64 items-center justify-between rounded-md border border-[#262b38] bg-[#111317] px-2.5 py-1 text-[11px] text-[#677084] hover:border-[#3a4254] hover:text-[#9da5b4] md:flex"
       >
         <span className="flex items-center gap-2">
-          <Search className="h-3 w-3 text-slate-500" />
+          <Search className="h-3 w-3 text-[#677084]" />
           <span>Search files...</span>
         </span>
-        <kbd className="rounded bg-white/[0.05] px-1.5 py-0.2 font-mono text-[10px] text-slate-500">
+        <kbd className="rounded border border-[#262b38] bg-[#171a21] px-1.5 font-mono text-[10px] text-[#9da5b4]">
           Ctrl+P
         </kbd>
       </button>
@@ -104,7 +104,7 @@ export function TopBar() {
       <div className="flex items-center gap-1">
         <span
           title={`Transport: ${connDot.label}`}
-          className="mr-1 hidden items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-slate-300 sm:inline-flex"
+          className="mr-1 hidden items-center gap-1.5 rounded-full border border-[#262b38] bg-[#111317] px-2 py-0.5 text-[10px] font-medium text-[#9da5b4] sm:inline-flex"
         >
           <span className={`h-1.5 w-1.5 rounded-full ${connDot.dot}`} />
           {connDot.label}
@@ -116,8 +116,8 @@ export function TopBar() {
           onClick={toggleLeftPanel}
           className={`btn-tactile rounded p-1.5 ${
             showLeftPanel
-              ? "bg-sky-500/15 text-sky-300"
-              : "text-slate-500 hover:bg-white/[0.05] hover:text-slate-300"
+              ? "bg-[#232834] text-[#eceef2]"
+              : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
           }`}
         >
           <PanelLeft className="h-3.5 w-3.5" />
@@ -128,8 +128,8 @@ export function TopBar() {
           onClick={toggleTerminal}
           className={`btn-tactile rounded p-1.5 ${
             showTerminal
-              ? "bg-sky-500/15 text-sky-300"
-              : "text-slate-500 hover:bg-white/[0.05] hover:text-slate-300"
+              ? "bg-[#232834] text-[#eceef2]"
+              : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
           }`}
         >
           <TerminalSquare className="h-3.5 w-3.5" />
@@ -140,8 +140,8 @@ export function TopBar() {
           onClick={toggleChat}
           className={`btn-tactile rounded p-1.5 ${
             showChat
-              ? "bg-indigo-500/15 text-indigo-300"
-              : "text-slate-500 hover:bg-white/[0.05] hover:text-slate-300"
+              ? "bg-[#232834] text-[#e8834a]"
+              : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
           }`}
         >
           <MessageSquare className="h-3.5 w-3.5" />
@@ -154,15 +154,15 @@ export function TopBar() {
             disconnect();
             void navigate({ to: "/" });
           }}
-          className="btn-tactile ml-1 rounded p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300"
+          className="btn-tactile ml-1 rounded p-1.5 text-[#677084] hover:bg-[#3d2124] hover:text-[#f85149]"
         >
           <LogOut className="h-3.5 w-3.5" />
         </button>
       </div>
 
       {wsPickerOpen && (
-        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg border border-white/10 bg-[#0f1219] p-1 shadow-2xl">
-          <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg border border-[#2d3343] bg-[#171a21] p-1 shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
+          <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-[#677084]">
             Switch Workspace
           </div>
           <div className="max-h-60 overflow-y-auto">
@@ -171,11 +171,11 @@ export function TopBar() {
                 key={d.path}
                 type="button"
                 onClick={() => void switchWorkspace(d.path)}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs text-slate-300 hover:bg-sky-500/15 hover:text-white"
+                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs text-[#eceef2] hover:bg-[#232834]"
               >
                 <span className="truncate">{d.name}</span>
                 {d.isGitRepo && (
-                  <span className="rounded bg-white/[0.06] px-1 text-[10px] text-sky-400">
+                  <span className="rounded border border-[#262b38] bg-[#111317] px-1 text-[10px] text-[#e8834a]">
                     git
                   </span>
                 )}

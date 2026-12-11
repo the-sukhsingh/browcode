@@ -38,43 +38,43 @@ export function GitPanel() {
   };
 
   return (
-    <div className="flex h-full select-none flex-col bg-[#0d0d10]">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.06] px-3">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-zinc-400">
-          <GitBranch className="h-3.5 w-3.5 text-zinc-400" />
+    <div className="flex h-full select-none flex-col bg-[#171a21]">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-[#262b38] px-3">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9da5b4]">
+          <GitBranch className="h-3.5 w-3.5 text-[#e8834a]" />
           <span className="truncate">{gitStatus?.branch ?? "Source Control"}</span>
         </div>
         <button
           type="button"
           title="Refresh Git Status"
           onClick={() => void refreshGitStatus()}
-          className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+          className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </button>
       </div>
 
       {!gitStatus?.isRepo ? (
-        <div className="p-3 text-xs text-zinc-500">
+        <div className="p-3 text-xs text-[#677084]">
           Active workspace is not a Git repository.
         </div>
       ) : (
         <>
           <form
             onSubmit={(e) => void handleCommit(e)}
-            className="space-y-2 border-b border-white/[0.06] p-2.5"
+            className="space-y-2 border-b border-[#262b38] p-2.5"
           >
             <textarea
               rows={2}
               value={commitMessage}
               onChange={(e) => setCommitMessage(e.target.value)}
               placeholder="Commit message..."
-              className="w-full resize-none rounded-md border border-white/[0.08] bg-[#09090b] px-2.5 py-1.5 text-xs text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-white/25"
+              className="w-full resize-none rounded-md border border-[#262b38] bg-[#111317] px-2.5 py-1.5 text-xs text-[#eceef2] outline-none placeholder:text-[#677084] focus:border-[#e8834a]"
             />
             <button
               type="submit"
               disabled={busy || stagedFiles.length === 0 || !commitMessage.trim()}
-              className="btn-tactile flex w-full items-center justify-center gap-1.5 rounded-md bg-zinc-100 px-2.5 py-1.5 text-xs font-medium text-zinc-950 hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
+              className="btn-tactile flex w-full items-center justify-center gap-1.5 rounded-md bg-[#e8834a] px-2.5 py-1.5 text-xs font-semibold text-[#111317] tabular-nums hover:bg-[#f0945f] disabled:cursor-not-allowed disabled:opacity-35"
             >
               <Check className="h-3.5 w-3.5" />
               Commit ({stagedFiles.length})
@@ -82,7 +82,7 @@ export function GitPanel() {
           </form>
 
           {error && (
-            <div className="border-b border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-300">
+            <div className="border-b border-[#f85149]/30 bg-[#3d2124] px-3 py-1.5 text-[11px] text-[#ffaba8]">
               {error}
             </div>
           )}
@@ -90,8 +90,8 @@ export function GitPanel() {
           <div className="flex-1 overflow-y-auto py-1">
             {stagedFiles.length > 0 && (
               <div className="mb-2">
-                <div className="flex items-center justify-between px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-emerald-400/90">
-                  <span>Staged ({stagedFiles.length})</span>
+                <div className="flex items-center justify-between px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#3fb950]">
+                  <span className="tabular-nums">Staged ({stagedFiles.length})</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -102,7 +102,7 @@ export function GitPanel() {
                           .then(() => undefined),
                       )
                     }
-                    className="rounded px-1.5 py-0.5 text-[10px] text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+                    className="rounded px-1.5 py-0.5 text-[10px] text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
                   >
                     Unstage all
                   </button>
@@ -111,11 +111,11 @@ export function GitPanel() {
                   <div
                     key={`staged:${file.path}`}
                     onClick={() => void openGitDiff(file.path, true)}
-                    className="group flex h-7 cursor-pointer items-center justify-between px-3 text-xs text-zinc-300 hover:bg-white/[0.04]"
+                    className="group flex h-7 cursor-pointer items-center justify-between px-3 text-xs text-[#eceef2] hover:bg-[#1d212b]"
                   >
                     <span className="truncate font-mono text-[11.5px]">{file.path}</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] uppercase text-emerald-400">
+                      <span className="text-[10px] font-semibold uppercase text-[#3fb950]">
                         {file.staged?.[0]}
                       </span>
                       <button
@@ -130,7 +130,7 @@ export function GitPanel() {
                               .then(() => undefined),
                           );
                         }}
-                        className="hidden rounded p-0.5 text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100 group-hover:block"
+                        className="hidden rounded p-0.5 text-[#9da5b4] hover:bg-[#2a3040] hover:text-[#eceef2] group-hover:block"
                       >
                         <Minus className="h-3 w-3" />
                       </button>
@@ -141,8 +141,8 @@ export function GitPanel() {
             )}
 
             <div>
-              <div className="flex items-center justify-between px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-                <span>Changes ({unstagedFiles.length})</span>
+              <div className="flex items-center justify-between px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#9da5b4]">
+                <span className="tabular-nums">Changes ({unstagedFiles.length})</span>
                 {unstagedFiles.length > 0 && (
                   <button
                     type="button"
@@ -154,24 +154,24 @@ export function GitPanel() {
                           .then(() => undefined),
                       )
                     }
-                    className="rounded px-1.5 py-0.5 text-[10px] text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+                    className="rounded px-1.5 py-0.5 text-[10px] text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
                   >
                     Stage all
                   </button>
                 )}
               </div>
               {unstagedFiles.length === 0 && (
-                <div className="px-3 py-2 text-xs text-zinc-600">Working tree clean.</div>
+                <div className="px-3 py-2 text-xs text-[#677084]">Working tree clean.</div>
               )}
               {unstagedFiles.map((file) => (
                 <div
                   key={`unstaged:${file.path}`}
                   onClick={() => void openGitDiff(file.path, false)}
-                  className="group flex h-7 cursor-pointer items-center justify-between px-3 text-xs text-zinc-300 hover:bg-white/[0.04]"
+                  className="group flex h-7 cursor-pointer items-center justify-between px-3 text-xs text-[#eceef2] hover:bg-[#1d212b]"
                 >
                   <span className="truncate font-mono text-[11.5px]">{file.path}</span>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] uppercase text-amber-400/90">
+                    <span className="text-[10px] font-semibold uppercase text-[#d29922]">
                       {file.unstaged === "untracked" ? "U" : file.unstaged?.[0]}
                     </span>
                     {file.unstaged !== "untracked" && (
@@ -187,7 +187,7 @@ export function GitPanel() {
                               .then(() => undefined),
                           );
                         }}
-                        className="hidden rounded p-0.5 text-zinc-400 hover:bg-rose-500/20 hover:text-rose-300 group-hover:block"
+                        className="hidden rounded p-0.5 text-[#9da5b4] hover:bg-[#3d2124] hover:text-[#f85149] group-hover:block"
                       >
                         <Undo2 className="h-3 w-3" />
                       </button>
@@ -204,7 +204,7 @@ export function GitPanel() {
                             .then(() => undefined),
                         );
                       }}
-                      className="hidden rounded p-0.5 text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100 group-hover:block"
+                      className="hidden rounded p-0.5 text-[#9da5b4] hover:bg-[#2a3040] hover:text-[#eceef2] group-hover:block"
                     >
                       <Plus className="h-3 w-3" />
                     </button>
