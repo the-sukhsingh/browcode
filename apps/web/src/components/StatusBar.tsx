@@ -23,24 +23,24 @@ export function StatusBar() {
   const isConnected = connectionState.status === "connected";
 
   return (
-    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-white/[0.06] bg-[#0b0e15] px-2.5 text-[11px] text-slate-400">
+    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-[#262b38] bg-[#171a21] px-2.5 text-[11px] tabular-nums text-[#9da5b4]">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5">
           <span
             className={`h-1.5 w-1.5 rounded-full ${
               isConnected
                 ? isWebRtc
-                  ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]"
-                  : "bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.7)]"
-                : "bg-amber-400 animate-pulse"
+                  ? "bg-[#3fb950]"
+                  : "bg-[#58a6ff]"
+                : "bg-[#d29922] animate-pulse"
             }`}
           />
-          <span className="font-medium text-slate-300">
+          <span className="font-medium text-[#eceef2]">
             {isConnected ? (isWebRtc ? "WebRTC P2P" : "WS Relay") : connectionState.status}
           </span>
         </div>
 
-        <span className="hidden items-center gap-1 text-emerald-400/80 sm:inline-flex">
+        <span className="hidden items-center gap-1 text-[#3fb950] sm:inline-flex">
           <Lock className="h-2.5 w-2.5" />
           E2EE
         </span>
@@ -49,12 +49,12 @@ export function StatusBar() {
           <button
             type="button"
             onClick={() => setLeftPanel("git")}
-            className="btn-tactile flex items-center gap-1 rounded px-1 py-0.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"
+            className="btn-tactile flex items-center gap-1 rounded px-1 py-0.5 text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <GitBranch className="h-3 w-3 text-sky-400/80" />
+            <GitBranch className="h-3 w-3 text-[#e8834a]" />
             <span className="font-mono">{gitStatus.branch}</span>
             {gitStatus.files.length > 0 && (
-              <span className="text-amber-300/90">*{gitStatus.files.length}</span>
+              <span className="font-mono text-[#d29922]">*{gitStatus.files.length}</span>
             )}
           </button>
         )}
@@ -62,9 +62,9 @@ export function StatusBar() {
 
       <div className="flex items-center gap-3">
         {activeTab && (
-          <div className="hidden items-center gap-2.5 font-mono text-[10.5px] text-slate-400 md:flex">
+          <div className="hidden items-center gap-2.5 font-mono text-[10.5px] text-[#9da5b4] md:flex">
             <span>{lineCount} lines</span>
-            <span className="uppercase text-sky-300/80">{language}</span>
+            <span className="uppercase text-[#eceef2]">{language}</span>
             <span>UTF-8</span>
           </div>
         )}
@@ -73,21 +73,19 @@ export function StatusBar() {
           <Bot
             className={`h-3 w-3 ${
               activeSession?.status === "running"
-                ? "animate-pulse text-indigo-400"
-                : "text-slate-500"
+                ? "animate-pulse text-[#e8834a]"
+                : "text-[#677084]"
             }`}
           />
           <span
             className={
-              activeSession?.status === "running"
-                ? "text-indigo-300"
-                : "text-slate-400"
+              activeSession?.status === "running" ? "text-[#e8834a]" : "text-[#9da5b4]"
             }
           >
             {activeSession?.status === "running" ? "OpenCode working" : "OpenCode ready"}
           </span>
           {agentMode === "yolo" && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1 text-[9.5px] font-semibold text-amber-300">
+            <span className="inline-flex items-center gap-0.5 rounded bg-[#d29922]/20 px-1 text-[9.5px] font-semibold text-[#e3b341]">
               <Zap className="h-2.5 w-2.5" />
               YOLO
             </span>
@@ -95,7 +93,7 @@ export function StatusBar() {
         </div>
 
         {sessionInfo && (
-          <span className="hidden font-mono text-[10px] text-slate-500 lg:inline">
+          <span className="hidden font-mono text-[10px] text-[#677084] lg:inline">
             {sessionInfo.workspace.hostname}
           </span>
         )}
