@@ -1,0 +1,807 @@
+import type {
+  AgentAdapterInfo,
+  AgentContextAttachment,
+  AgentMessage,
+  AgentMode,
+  AgentModelInfo,
+  AgentPermissionRequest,
+  AgentSessionSummary,
+  FileEntry,
+  GitStatusResult,
+  PtyInfo,
+  SessionInfoResult,
+} from "@browcode/protocol";
+import {
+  BrowcodeClientTransport,
+  type TransportConnectionState,
+} from "@browcode/transport-client";
+import { create } from "zustand";
+import { baseName } from "../lib/language.js";
+import {
+  clearReconnectSession,
+  loadReconnectSession,
+  saveReconnectSession,
+  saveRelayUrlPreference,
+} from "../lib/session-storage.js";
+
+export interface EditorTab {
+  path: string;
+  name: string;
+  content: string;
+  savedContent: string;
+  mtimeMs: number;
+  isBinary: boolean;
+  truncated: boolean;
+  dirty: boolean;
+  revealLine?: number;
+  revealColumn?: number;
+}
+
+export interface DiffTab {
+  path: string;
+  staged: boolean;
+  originalContent: string;
+  modifiedContent: string;
+}
+
+export interface EditorSelectionContext {
+  path: string;
+  startLine: number;
+  endLine: number;
+  text: string;
+}
+
+export type LeftPanelTab = "files" | "search" | "git";
+
+type PtyDataListener = (data: string) => void;
+const ptyListeners = new Map<string, Set<PtyDataListener>>();
+
+/** Subscribe directly to high-throughput PTY byte output without re-rendering React trees. */
+export function subscribePtyData(ptyId: string, listener: PtyDataListener): () => void {
+  let set = ptyListeners.get(ptyId);
+  if (!set) {
+    set = new Set();
+    ptyListeners.set(ptyId, set);
+  }
+  set.add(listener);
+  return () => {
+    set?.delete(listener);
+    if (set && set.size === 0) ptyListeners.delete(ptyId);
+  };
+}
+
+interface BrowcodeState {
+  transport: BrowcodeClientTransport | null;
+  relayUrl: string;
+  connectionState: TransportConnectionState;
+  sessionInfo: SessionInfoResult | null;
+  connectError: string | null;
+
+  // Layout
+  leftPanel: LeftPanelTab;
+  showLeftPanel: boolean;
+  showTerminal: boolean;
+  showChat: boolean;
+  quickOpenVisible: boolean;
+
+  // Workspace FS
+  dirEntries: Record<string, FileEntry[]>;
+  expandedDirs: Record<string, boolean>;
+  tabs: EditorTab[];
+  activeTabPath: string | null;
+  diffTab: DiffTab | null;
+  selectionContext: EditorSelectionContext | null;
+
+  // Git
+  gitStatus: GitStatusResult | null;
+
+  // Terminals
+  ptys: PtyInfo[];
+  activePtyId: string | null;
+
+  // Agent / OpenCode
+  adapters: AgentAdapterInfo[];
+  agentMode: AgentMode;
+  models: AgentModelInfo[];
+  selectedModel: { providerId: string; modelId: string } | null;
+  agentSessions: AgentSessionSummary[];
+  activeAgentSessionId: string | null;
+  messagesBySession: Record<string, AgentMessage[]>;
+  pendingPermissions: AgentPermissionRequest[];
+  agentError: string | null;
+
+  // Actions
+  connect: (params: {
+    relayUrl: string;
+    roomId: string;
+    secret: string;
+    mode: "pair" | "reconnect";
+  }) => Promise<void>;
+  restoreSession: () => Promise<boolean>;
+  disconnect: () => void;
+
+  setLeftPanel: (tab: LeftPanelTab) => void;
+  toggleLeftPanel: () => void;
+  toggleTerminal: () => void;
+  toggleChat: () => void;
+  setQuickOpenVisible: (visible: boolean) => void;
+
+  loadDir: (dirPath: string) => Promise<void>;
+  toggleDir: (dirPath: string) => Promise<void>;
+  openFile: (filePath: string, opts?: { line?: number; column?: number }) => Promise<void>;
+  updateTabContent: (filePath: string, content: string) => void;
+  saveTab: (filePath: string) => Promise<void>;
+  closeTab: (filePath: string) => void;
+  setActiveTab: (filePath: string) => void;
+  setSelectionContext: (ctx: EditorSelectionContext | null) => void;
+
+  refreshGitStatus: () => Promise<void>;
+  openGitDiff: (filePath: string, staged: boolean) => Promise<void>;
+  closeDiffTab: () => void;
+
+  spawnPty: () => Promise<void>;
+  closePty: (ptyId: string) => Promise<void>;
+  setActivePty: (ptyId: string) => void;
+
+  refreshAgentState: () => Promise<void>;
+  createAgentSession: (title?: string) => Promise<string | null>;
+  selectAgentSession: (sessionId: string) => Promise<void>;
+  deleteAgentSession: (sessionId: string) => Promise<void>;
+  sendAgentPrompt: (text: string, attachments: AgentContextAttachment[]) => Promise<void>;
+  abortAgentPrompt: () => Promise<void>;
+  respondPermission: (permissionId: string, decision: "once" | "always" | "reject") => Promise<void>;
+  setAgentMode: (mode: AgentMode) => Promise<void>;
+  setSelectedModel: (model: { providerId: string; modelId: string } | null) => void;
+}
+
+export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
+  transport: null,
+  relayUrl: "",
+  connectionState: { status: "idle" },
+  sessionInfo: null,
+  connectError: null,
+
+  leftPanel: "files",
+  showLeftPanel: true,
+  showTerminal: true,
+  showChat: true,
+  quickOpenVisible: false,
+
+  dirEntries: {},
+  expandedDirs: { "": true },
+  tabs: [],
+  activeTabPath: null,
+  diffTab: null,
+  selectionContext: null,
+
+  gitStatus: null,
+  ptys: [],
+  activePtyId: null,
+
+  adapters: [],
+  agentMode: "ask",
+  models: [],
+  selectedModel: null,
+  agentSessions: [],
+  activeAgentSessionId: null,
+  messagesBySession: {},
+  pendingPermissions: [],
+  agentError: null,
+
+  async connect({ relayUrl, roomId, secret, mode }) {
+    const prev = get().transport;
+    if (prev) prev.close("Replacing transport");
+
+    saveRelayUrlPreference(relayUrl);
+    set({ connectError: null, relayUrl });
+
+    const transport = new BrowcodeClientTransport({
+      relayUrl,
+      roomId,
+      secret,
+      mode,
+    });
+
+    transport.onStateChange((connectionState) => {
+      set({ connectionState });
+    });
+
+    bindTransportEvents(transport, get, set);
+
+    set({ transport });
+
+    try {
+      await transport.connect();
+      const info = await transport.rpc.call("session.info", {});
+      set({ sessionInfo: info });
+      saveReconnectSession({
+        relayUrl,
+        roomId,
+        reconnectToken: info.reconnectToken,
+        reconnectExpiresAt: info.reconnectExpiresAt,
+        workspaceName: info.workspace.name,
+      });
+
+      await Promise.all([
+        get().loadDir(""),
+        get().refreshGitStatus(),
+        get().refreshAgentState(),
+      ]);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      transport.close(msg);
+      set({ connectError: msg, transport: null });
+      throw err;
+    }
+  },
+
+  async restoreSession() {
+    if (get().transport && get().connectionState.status === "connected") {
+      return true;
+    }
+    const saved = loadReconnectSession();
+    if (!saved) return false;
+
+    try {
+      await get().connect({
+        relayUrl: saved.relayUrl,
+        roomId: saved.roomId,
+        secret: saved.reconnectToken,
+        mode: "reconnect",
+      });
+      return true;
+    } catch {
+      clearReconnectSession();
+      return false;
+    }
+  },
+
+  disconnect() {
+    get().transport?.close("User disconnected");
+    clearReconnectSession();
+    set({
+      transport: null,
+      connectionState: { status: "idle" },
+      sessionInfo: null,
+      dirEntries: {},
+      tabs: [],
+      activeTabPath: null,
+      diffTab: null,
+      gitStatus: null,
+      ptys: [],
+      activePtyId: null,
+      agentSessions: [],
+      activeAgentSessionId: null,
+      messagesBySession: {},
+      pendingPermissions: [],
+    });
+  },
+
+  setLeftPanel: (leftPanel) => set({ leftPanel, showLeftPanel: true }),
+  toggleLeftPanel: () => set((s) => ({ showLeftPanel: !s.showLeftPanel })),
+  toggleTerminal: () => set((s) => ({ showTerminal: !s.showTerminal })),
+  toggleChat: () => set((s) => ({ showChat: !s.showChat })),
+  setQuickOpenVisible: (quickOpenVisible) => set({ quickOpenVisible }),
+
+  async loadDir(dirPath) {
+    const transport = get().transport;
+    if (!transport) return;
+    const res = await transport.rpc.call("fs.listDir", { path: dirPath });
+    set((s) => ({
+      dirEntries: { ...s.dirEntries, [dirPath]: res.entries },
+    }));
+  },
+
+  async toggleDir(dirPath) {
+    const isExpanded = Boolean(get().expandedDirs[dirPath]);
+    if (isExpanded) {
+      set((s) => ({
+        expandedDirs: { ...s.expandedDirs, [dirPath]: false },
+      }));
+      return;
+    }
+    set((s) => ({
+      expandedDirs: { ...s.expandedDirs, [dirPath]: true },
+    }));
+    if (!get().dirEntries[dirPath]) {
+      await get().loadDir(dirPath);
+    }
+  },
+
+  async openFile(filePath, opts) {
+    const transport = get().transport;
+    if (!transport) return;
+
+    const existing = get().tabs.find((t) => t.path === filePath);
+    if (existing) {
+      set((s) => ({
+        diffTab: null,
+        activeTabPath: filePath,
+        tabs: s.tabs.map((t) =>
+          t.path === filePath
+            ? { ...t, revealLine: opts?.line, revealColumn: opts?.column }
+            : t,
+        ),
+      }));
+      return;
+    }
+
+    const res = await transport.rpc.call("fs.readFile", { path: filePath });
+    const tab: EditorTab = {
+      path: res.path,
+      name: baseName(res.path),
+      content: res.content,
+      savedContent: res.content,
+      mtimeMs: res.mtimeMs,
+      isBinary: res.isBinary,
+      truncated: res.truncated,
+      dirty: false,
+      revealLine: opts?.line,
+      revealColumn: opts?.column,
+    };
+
+    set((s) => ({
+      diffTab: null,
+      tabs: [...s.tabs, tab],
+      activeTabPath: res.path,
+    }));
+  },
+
+  updateTabContent(filePath, content) {
+    set((s) => ({
+      tabs: s.tabs.map((t) =>
+        t.path === filePath
+          ? { ...t, content, dirty: content !== t.savedContent }
+          : t,
+      ),
+    }));
+  },
+
+  async saveTab(filePath) {
+    const transport = get().transport;
+    const tab = get().tabs.find((t) => t.path === filePath);
+    if (!transport || !tab) return;
+
+    const res = await transport.rpc.call("fs.writeFile", {
+      path: tab.path,
+      content: tab.content,
+      expectedMtimeMs: tab.mtimeMs,
+    });
+
+    set((s) => ({
+      tabs: s.tabs.map((t) =>
+        t.path === filePath
+          ? { ...t, savedContent: t.content, mtimeMs: res.mtimeMs, dirty: false }
+          : t,
+      ),
+    }));
+  },
+
+  closeTab(filePath) {
+    set((s) => {
+      const next = s.tabs.filter((t) => t.path !== filePath);
+      const nextActive =
+        s.activeTabPath === filePath
+          ? next[next.length - 1]?.path ?? null
+          : s.activeTabPath;
+      return { tabs: next, activeTabPath: nextActive };
+    });
+  },
+
+  setActiveTab: (activeTabPath) => set({ activeTabPath, diffTab: null }),
+  setSelectionContext: (selectionContext) => set({ selectionContext }),
+
+  async refreshGitStatus() {
+    const transport = get().transport;
+    if (!transport) return;
+    const gitStatus = await transport.rpc.call("git.status", {});
+    set({ gitStatus });
+  },
+
+  async openGitDiff(filePath, staged) {
+    const transport = get().transport;
+    if (!transport) return;
+    const diff = await transport.rpc.call("git.diff", { path: filePath, staged });
+    set({
+      diffTab: {
+        path: diff.path,
+        staged,
+        originalContent: diff.originalContent,
+        modifiedContent: diff.modifiedContent,
+      },
+    });
+  },
+
+  closeDiffTab: () => set({ diffTab: null }),
+
+  async spawnPty() {
+    const transport = get().transport;
+    if (!transport) return;
+    const info = await transport.rpc.call("pty.spawn", { cols: 100, rows: 24 });
+    set((s) => ({
+      ptys: [...s.ptys, info],
+      activePtyId: info.ptyId,
+      showTerminal: true,
+    }));
+  },
+
+  async closePty(ptyId) {
+    const transport = get().transport;
+    if (transport) {
+      await transport.rpc.call("pty.kill", { ptyId }).catch(() => {});
+    }
+    set((s) => {
+      const next = s.ptys.filter((p) => p.ptyId !== ptyId);
+      const nextActive =
+        s.activePtyId === ptyId ? next[next.length - 1]?.ptyId ?? null : s.activePtyId;
+      return { ptys: next, activePtyId: nextActive };
+    });
+  },
+
+  setActivePty: (activePtyId) => set({ activePtyId }),
+
+  async refreshAgentState() {
+    const transport = get().transport;
+    if (!transport) return;
+
+    const adapterRes = await transport.rpc.call("agent.adapters.list", {});
+    set({
+      adapters: adapterRes.adapters,
+      agentMode: adapterRes.mode,
+      agentError: null,
+    });
+
+    const openCodeReady = adapterRes.adapters.some((a) => a.id === "opencode" && a.available);
+    if (!openCodeReady) return;
+
+    try {
+      const [modelsRes, sessionsRes] = await Promise.all([
+        transport.rpc.call("agent.models.list", { adapterId: "opencode" }),
+        transport.rpc.call("agent.sessions.list", { adapterId: "opencode" }),
+      ]);
+      const sessions = [...sessionsRes.sessions].sort((a, b) => b.updatedAt - a.updatedAt);
+      const currentId = get().activeAgentSessionId;
+      const nextActiveId =
+        currentId && sessions.some((s) => s.id === currentId)
+          ? currentId
+          : sessions[0]?.id ?? null;
+
+      set((s) => ({
+        models: modelsRes.models,
+        selectedModel:
+          s.selectedModel ??
+          (modelsRes.models[0]
+            ? {
+                providerId: modelsRes.models[0].providerId,
+                modelId: modelsRes.models[0].modelId,
+              }
+            : null),
+        agentSessions: sessions,
+        activeAgentSessionId: nextActiveId,
+      }));
+
+      if (nextActiveId) {
+        await get().selectAgentSession(nextActiveId);
+      }
+    } catch (err) {
+      set({ agentError: err instanceof Error ? err.message : String(err) });
+    }
+  },
+
+  async createAgentSession(title) {
+    const transport = get().transport;
+    if (!transport) return null;
+    const session = await transport.rpc.call("agent.sessions.create", {
+      adapterId: "opencode",
+      title,
+    });
+    set((s) => ({
+      agentSessions: [session, ...s.agentSessions.filter((x) => x.id !== session.id)],
+      activeAgentSessionId: session.id,
+      messagesBySession: { ...s.messagesBySession, [session.id]: [] },
+      agentError: null,
+    }));
+    return session.id;
+  },
+
+  async selectAgentSession(sessionId) {
+    const transport = get().transport;
+    if (!transport) return;
+    set({ activeAgentSessionId: sessionId });
+    const history = await transport.rpc.call("agent.sessions.get", {
+      adapterId: "opencode",
+      sessionId,
+    });
+    set((s) => ({
+      messagesBySession: { ...s.messagesBySession, [sessionId]: history.messages },
+    }));
+  },
+
+  async deleteAgentSession(sessionId) {
+    const transport = get().transport;
+    if (!transport) return;
+    await transport.rpc.call("agent.sessions.delete", {
+      adapterId: "opencode",
+      sessionId,
+    });
+    set((s) => {
+      const next = s.agentSessions.filter((x) => x.id !== sessionId);
+      const nextActive =
+        s.activeAgentSessionId === sessionId ? next[0]?.id ?? null : s.activeAgentSessionId;
+      return { agentSessions: next, activeAgentSessionId: nextActive };
+    });
+  },
+
+  async sendAgentPrompt(text, attachments) {
+    const transport = get().transport;
+    if (!transport) return;
+
+    let sessionId = get().activeAgentSessionId;
+    if (!sessionId) {
+      sessionId = await get().createAgentSession("New Chat");
+    }
+    if (!sessionId) return;
+
+    // Optimistic local user message until SSE stream reconciles
+    const optimisticId = `local_${Date.now()}`;
+    const userMsg: AgentMessage = {
+      id: optimisticId,
+      sessionId,
+      role: "user",
+      createdAt: Date.now(),
+      parts: [{ partType: "text", partId: `${optimisticId}_text`, text }],
+    };
+
+    set((s) => ({
+      agentError: null,
+      messagesBySession: {
+        ...s.messagesBySession,
+        [sessionId]: [...(s.messagesBySession[sessionId] ?? []), userMsg],
+      },
+    }));
+
+    try {
+      await transport.rpc.call("agent.prompt.send", {
+        adapterId: "opencode",
+        sessionId,
+        text,
+        model: get().selectedModel ?? undefined,
+        attachments,
+      });
+    } catch (err) {
+      set({ agentError: err instanceof Error ? err.message : String(err) });
+    }
+  },
+
+  async abortAgentPrompt() {
+    const transport = get().transport;
+    const sessionId = get().activeAgentSessionId;
+    if (!transport || !sessionId) return;
+    await transport.rpc.call("agent.prompt.abort", {
+      adapterId: "opencode",
+      sessionId,
+    });
+  },
+
+  async respondPermission(permissionId, decision) {
+    const transport = get().transport;
+    const perm = get().pendingPermissions.find((p) => p.permissionId === permissionId);
+    if (!transport || !perm) return;
+
+    await transport.rpc.call("agent.permission.respond", {
+      adapterId: perm.adapterId,
+      sessionId: perm.sessionId,
+      permissionId,
+      decision,
+    });
+    set((s) => ({
+      pendingPermissions: s.pendingPermissions.filter((p) => p.permissionId !== permissionId),
+    }));
+  },
+
+  async setAgentMode(mode) {
+    const transport = get().transport;
+    if (!transport) return;
+    const res = await transport.rpc.call("agent.config.setMode", {
+      adapterId: "opencode",
+      mode,
+    });
+    set({ agentMode: res.mode });
+  },
+
+  setSelectedModel: (selectedModel) => set({ selectedModel }),
+}));
+
+function bindTransportEvents(
+  transport: BrowcodeClientTransport,
+  get: () => BrowcodeState,
+  set: (fn: Partial<BrowcodeState> | ((s: BrowcodeState) => Partial<BrowcodeState>)) => void,
+) {
+  transport.rpc.onEvent("fs.watchEvents", ({ events }) => {
+    const parentDirs = new Set<string>();
+    const openTabPaths = new Set(get().tabs.filter((t) => !t.dirty).map((t) => t.path));
+    const changedOpenPaths = new Set<string>();
+
+    for (const ev of events) {
+      const idx = ev.path.lastIndexOf("/");
+      parentDirs.add(idx >= 0 ? ev.path.slice(0, idx) : "");
+      if (ev.kind === "change" && openTabPaths.has(ev.path)) {
+        changedOpenPaths.add(ev.path);
+      }
+    }
+
+    for (const dir of parentDirs) {
+      if (get().expandedDirs[dir]) {
+        void get().loadDir(dir);
+      }
+    }
+    for (const filePath of changedOpenPaths) {
+      void transport.rpc
+        .call("fs.readFile", { path: filePath })
+        .then((res) => {
+          set((s) => ({
+            tabs: s.tabs.map((t) =>
+              t.path === filePath && !t.dirty
+                ? { ...t, content: res.content, savedContent: res.content, mtimeMs: res.mtimeMs }
+                : t,
+            ),
+          }));
+        })
+        .catch(() => {});
+    }
+  });
+
+  transport.rpc.onEvent("git.statusChanged", (gitStatus) => {
+    set({ gitStatus });
+  });
+
+  transport.rpc.onEvent("session.stateChanged", (workspace) => {
+    set((s) => ({
+      sessionInfo: s.sessionInfo ? { ...s.sessionInfo, workspace } : s.sessionInfo,
+      dirEntries: {},
+      expandedDirs: { "": true },
+      tabs: [],
+      activeTabPath: null,
+      diffTab: null,
+    }));
+    void get().loadDir("");
+    void get().refreshGitStatus();
+    void get().refreshAgentState();
+  });
+
+  transport.rpc.onEvent("pty.data", ({ ptyId, data }) => {
+    const setForPty = ptyListeners.get(ptyId);
+    if (setForPty) {
+      for (const listener of setForPty) listener(data);
+    }
+  });
+
+  transport.rpc.onEvent("pty.exit", ({ ptyId }) => {
+    set((s) => ({
+      ptys: s.ptys.filter((p) => p.ptyId !== ptyId),
+      activePtyId:
+        s.activePtyId === ptyId
+          ? s.ptys.filter((p) => p.ptyId !== ptyId).at(-1)?.ptyId ?? null
+          : s.activePtyId,
+    }));
+  });
+
+  transport.rpc.onEvent("agent.session.updated", (session) => {
+    set((s) => ({
+      agentSessions: [session, ...s.agentSessions.filter((x) => x.id !== session.id)].sort(
+        (a, b) => b.updatedAt - a.updatedAt,
+      ),
+    }));
+  });
+
+  transport.rpc.onEvent("agent.status", ({ sessionId, status, error }) => {
+    set((s) => ({
+      agentError: error ?? s.agentError,
+      agentSessions: s.agentSessions.map((sess) =>
+        sess.id === sessionId ? { ...sess, status } : sess,
+      ),
+    }));
+  });
+
+  transport.rpc.onEvent("agent.mode.changed", ({ mode }) => {
+    set({ agentMode: mode });
+  });
+
+  transport.rpc.onEvent("agent.permission.requested", (perm) => {
+    set((s) => ({
+      pendingPermissions: [
+        ...s.pendingPermissions.filter((p) => p.permissionId !== perm.permissionId),
+        perm,
+      ],
+    }));
+  });
+
+  transport.rpc.onEvent("agent.message.delta", (ev) => {
+    set((s) => {
+      const existing = s.messagesBySession[ev.sessionId] ?? [];
+      // Remove optimistic user message if OpenCode echoes user prompt back
+      const filtered =
+        ev.role === "user"
+          ? existing.filter((m) => !m.id.startsWith("local_"))
+          : existing;
+      const msgIdx = filtered.findIndex((m) => m.id === ev.messageId);
+      const nextMsgs = [...filtered];
+
+      if (msgIdx < 0) {
+        nextMsgs.push({
+          id: ev.messageId,
+          sessionId: ev.sessionId,
+          role: ev.role,
+          createdAt: Date.now(),
+          parts: [
+            {
+              partType: ev.partType,
+              partId: ev.partId,
+              text: ev.fullText ?? ev.delta,
+            },
+          ],
+        });
+      } else {
+        const msg = nextMsgs[msgIdx]!;
+        const partIdx = msg.parts.findIndex(
+          (p) => (p.partType === "text" || p.partType === "reasoning") && p.partId === ev.partId,
+        );
+        const nextParts = [...msg.parts];
+        if (partIdx < 0) {
+          nextParts.push({
+            partType: ev.partType,
+            partId: ev.partId,
+            text: ev.fullText ?? ev.delta,
+          });
+        } else {
+          const prevPart = nextParts[partIdx]!;
+          if (prevPart.partType === "text" || prevPart.partType === "reasoning") {
+            nextParts[partIdx] = {
+              ...prevPart,
+              text: ev.fullText ?? prevPart.text + ev.delta,
+            };
+          }
+        }
+        nextMsgs[msgIdx] = { ...msg, parts: nextParts };
+      }
+
+      return {
+        messagesBySession: { ...s.messagesBySession, [ev.sessionId]: nextMsgs },
+      };
+    });
+  });
+
+  transport.rpc.onEvent("agent.tool.updated", (ev) => {
+    set((s) => {
+      const existing = s.messagesBySession[ev.sessionId] ?? [];
+      const msgIdx = existing.findIndex((m) => m.id === ev.messageId);
+      const nextMsgs = [...existing];
+
+      if (msgIdx < 0) {
+        nextMsgs.push({
+          id: ev.messageId,
+          sessionId: ev.sessionId,
+          role: "assistant",
+          createdAt: Date.now(),
+          parts: [ev.part],
+        });
+      } else {
+        const msg = nextMsgs[msgIdx]!;
+        const partIdx = msg.parts.findIndex(
+          (p) => p.partType === "tool" && p.callId === ev.part.callId,
+        );
+        const nextParts = [...msg.parts];
+        if (partIdx < 0) {
+          nextParts.push(ev.part);
+        } else {
+          nextParts[partIdx] = ev.part;
+        }
+        nextMsgs[msgIdx] = { ...msg, parts: nextParts };
+      }
+
+      return {
+        messagesBySession: { ...s.messagesBySession, [ev.sessionId]: nextMsgs },
+      };
+    });
+  });
+}
