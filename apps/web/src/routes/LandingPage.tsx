@@ -53,35 +53,35 @@ export function LandingPage() {
   };
 
   return (
-    <div className="flex h-full items-center justify-center overflow-y-auto bg-[#09090b] p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#0e0e12] p-6 shadow-2xl">
+    <div className="flex h-full items-center justify-center overflow-y-auto bg-[#111317] p-4">
+      <div className="w-full max-w-md rounded-xl border border-[#262b38] bg-[#171a21] p-6 shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
         <div className="mb-6 flex select-none items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] font-mono text-sm font-semibold text-zinc-100">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#e8834a] font-mono text-sm font-bold text-[#111317]">
               B
             </span>
             <div>
-              <h1 className="text-sm font-semibold tracking-tight text-zinc-100">
+              <h1 className="text-sm font-semibold tracking-[-0.02em] text-[#eceef2]">
                 Browcode
               </h1>
-              <p className="text-[11.5px] text-zinc-500">
-                Encrypted remote IDE & OpenCode bridge
+              <p className="text-[11.5px] text-[#9da5b4]">
+                Encrypted browser IDE &amp; OpenCode bridge
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#3fb950]/30 bg-[#1b3826]/60 px-2 py-0.5 text-[10px] font-medium text-[#7ee787]">
             <Lock className="h-2.5 w-2.5" />
             E2EE
           </span>
         </div>
 
         {savedSession && (
-          <div className="mb-5 flex select-none items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+          <div className="mb-5 flex select-none items-center justify-between rounded-lg border border-[#262b38] bg-[#1d212b] p-3">
             <div className="min-w-0">
-              <div className="truncate text-xs font-medium text-zinc-200">
+              <div className="truncate text-xs font-medium text-[#eceef2]">
                 Resume {savedSession.workspaceName}
               </div>
-              <div className="font-mono text-[10.5px] text-zinc-500">
+              <div className="font-mono text-[10.5px] text-[#677084]">
                 {savedSession.roomId.slice(0, 12)}...
               </div>
             </div>
@@ -89,7 +89,7 @@ export function LandingPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleResume()}
-              className="btn-tactile flex shrink-0 items-center gap-1 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-white disabled:opacity-40"
+              className="btn-tactile flex shrink-0 items-center gap-1 rounded-md bg-[#e8834a] px-3 py-1.5 text-xs font-semibold text-[#111317] hover:bg-[#f0945f] disabled:opacity-40"
             >
               Resume
               <ArrowRight className="h-3.5 w-3.5" />
@@ -99,31 +99,31 @@ export function LandingPage() {
 
         <form onSubmit={(e) => void handleConnect(e)} className="space-y-3.5">
           <div>
-            <label className="mb-1.5 block select-none text-[11.5px] font-medium text-zinc-400">
+            <label className="mb-1.5 block select-none text-[11.5px] font-medium text-[#9da5b4]">
               Pairing URL or Code
             </label>
             <input
               value={pairingInput}
               onChange={(e) => setPairingInput(e.target.value)}
               placeholder="http://.../connect#room.secret or room.secret"
-              className="w-full rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-white/25"
+              className="w-full rounded-md border border-[#262b38] bg-[#111317] px-3 py-2 font-mono text-xs text-[#eceef2] outline-none placeholder:text-[#677084] focus:border-[#e8834a]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block select-none text-[11.5px] font-medium text-zinc-400">
+            <label className="mb-1.5 block select-none text-[11.5px] font-medium text-[#9da5b4]">
               Relay Server
             </label>
             <input
               value={relayUrl}
               onChange={(e) => setRelayUrl(e.target.value)}
               placeholder="ws://127.0.0.1:8787/ws"
-              className="w-full rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-white/25"
+              className="w-full rounded-md border border-[#262b38] bg-[#111317] px-3 py-2 font-mono text-xs text-[#eceef2] outline-none placeholder:text-[#677084] focus:border-[#e8834a]"
             />
           </div>
 
           {error && (
-            <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-md border border-[#f85149]/35 bg-[#3d2124] px-3 py-2 text-xs text-[#ffaba8]">
               {error}
             </div>
           )}
@@ -131,19 +131,19 @@ export function LandingPage() {
           <button
             type="submit"
             disabled={busy || !pairingInput.trim()}
-            className="btn-tactile flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
+            className="btn-tactile flex w-full items-center justify-center gap-2 rounded-md bg-[#e8834a] px-4 py-2 text-xs font-semibold text-[#111317] hover:bg-[#f0945f] disabled:cursor-not-allowed disabled:opacity-35"
           >
             {busy ? "Establishing E2EE Channel..." : "Connect"}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </form>
 
-        <div className="mt-5 rounded-xl border border-white/[0.06] bg-[#09090b] p-3">
-          <div className="mb-1.5 flex select-none items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-            <Terminal className="h-3 w-3" />
+        <div className="mt-5 rounded-lg border border-[#262b38] bg-[#111317] p-3">
+          <div className="mb-1.5 flex select-none items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#677084]">
+            <Terminal className="h-3 w-3 text-[#e8834a]" />
             Daemon Command
           </div>
-          <pre className="overflow-x-auto font-mono text-[11px] text-zinc-300">
+          <pre className="overflow-x-auto font-mono text-[11px] text-[#eceef2]">
             npx browcode ./project --relay {relayUrl}
           </pre>
         </div>
