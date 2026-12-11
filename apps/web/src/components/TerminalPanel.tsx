@@ -19,10 +19,10 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
       fontFamily:
         '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
       theme: {
-        background: "#0b0e14",
-        foreground: "#e6edf3",
+        background: "#09090b",
+        foreground: "#e4e4e7",
         cursor: "#38bdf8",
-        selectionBackground: "rgba(56, 189, 248, 0.25)",
+        selectionBackground: "rgba(56, 189, 248, 0.22)",
       },
     });
     const fitAddon = new FitAddon();
@@ -78,7 +78,7 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
   return (
     <div
       ref={containerRef}
-      className={`h-full w-full px-2 py-1 ${active ? "block" : "hidden"}`}
+      className={`h-full w-full px-2.5 py-1.5 ${active ? "block" : "hidden"}`}
     />
   );
 }
@@ -100,29 +100,30 @@ export function TerminalPanel() {
   }, [ptys.length, spawnPty]);
 
   return (
-    <div className="flex h-full flex-col border-t border-[#1e2430] bg-[#0b0e14]">
-      <div className="flex h-8 shrink-0 items-center justify-between border-b border-[#1e2430] bg-[#10141c] px-2">
-        <div className="flex items-center gap-1 overflow-x-auto">
+    <div className="flex h-full flex-col border-t border-white/[0.06] bg-[#09090b]">
+      <div className="flex h-8 shrink-0 select-none items-center justify-between border-b border-white/[0.06] bg-[#0d0d10] px-2">
+        <div className="tabs-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden">
           {ptys.map((p) => {
             const active = p.ptyId === activePtyId;
             return (
               <div
                 key={p.ptyId}
                 onClick={() => setActivePty(p.ptyId)}
-                className={`flex cursor-pointer items-center gap-1.5 rounded px-2 py-0.5 text-[11px] ${
+                className={`group flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded px-2 py-0.5 text-[11px] transition-colors ${
                   active
-                    ? "bg-[#1a2230] text-slate-100"
-                    : "text-slate-400 hover:bg-[#161b26] hover:text-slate-200"
+                    ? "bg-white/[0.08] text-zinc-100"
+                    : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-300"
                 }`}
               >
-                <TerminalSquare className="h-3 w-3 text-sky-400" />
+                <TerminalSquare className="h-3 w-3 text-zinc-400" />
                 <span>{p.title}</span>
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     void closePty(p.ptyId);
                   }}
-                  className="rounded p-0.5 text-slate-500 hover:bg-slate-700 hover:text-slate-100"
+                  className="btn-tactile rounded p-0.5 text-zinc-500 hover:bg-white/[0.1] hover:text-zinc-100"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -130,18 +131,20 @@ export function TerminalPanel() {
             );
           })}
           <button
+            type="button"
             title="New Terminal"
             onClick={() => void spawnPty()}
-            className="rounded p-1 text-slate-400 hover:bg-[#1f2737] hover:text-slate-100"
+            className="btn-tactile shrink-0 rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <button
+          type="button"
           title="Hide Terminal"
           onClick={toggleTerminal}
-          className="rounded p-1 text-slate-400 hover:bg-[#1f2737] hover:text-slate-100"
+          className="btn-tactile ml-2 shrink-0 rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -149,12 +152,13 @@ export function TerminalPanel() {
 
       <div className="relative flex-1 overflow-hidden">
         {ptys.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-xs text-slate-500">
+          <div className="flex h-full select-none items-center justify-center text-xs text-zinc-500">
             <button
+              type="button"
               onClick={() => void spawnPty()}
-              className="rounded border border-[#283142] bg-[#161b26] px-3 py-1.5 text-slate-300 hover:bg-[#1f2737]"
+              className="btn-tactile rounded-md border border-white/10 bg-[#141418] px-3 py-1.5 text-zinc-300 hover:bg-[#1b1b20]"
             >
-              Start Terminal Session
+              New Terminal
             </button>
           </div>
         ) : (
