@@ -1,8 +1,8 @@
-import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { baseName } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { SearchIcon } from "./icons/index.js";
 
 export function QuickOpenModal() {
   const visible = useBrowcodeStore((s) => s.quickOpenVisible);
@@ -49,7 +49,7 @@ export function QuickOpenModal() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-[#262b38] px-3.5 py-2.5">
-          <Search className="h-4 w-4 text-[#e8834a]" />
+          <SearchIcon className="h-4 w-4 text-[#9da5b4]" accentColor="#e8834a" />
           <input
             autoFocus
             value={query}

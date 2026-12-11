@@ -1,8 +1,8 @@
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
-import { Plus, TerminalSquare, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
+import { CloseIcon, PlusIcon, TerminalIcon } from "./icons/index.js";
 
 function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
   const transport = useBrowcodeStore((s) => s.transport);
@@ -115,8 +115,9 @@ export function TerminalPanel() {
                     : "text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
                 }`}
               >
-                <TerminalSquare
-                  className={`h-3 w-3 ${active ? "text-[#e8834a]" : "text-[#677084]"}`}
+                <TerminalIcon
+                  className={`h-3 w-3 ${active ? "text-[#eceef2]" : "text-[#677084]"}`}
+                  accentColor={active ? "#e8834a" : undefined}
                 />
                 <span>{p.title}</span>
                 <button
@@ -127,7 +128,7 @@ export function TerminalPanel() {
                   }}
                   className="btn-tactile rounded p-0.5 text-[#677084] hover:bg-[#2f3545] hover:text-[#eceef2]"
                 >
-                  <X className="h-2.5 w-2.5" />
+                  <CloseIcon className="h-2.5 w-2.5" />
                 </button>
               </div>
             );
@@ -138,7 +139,7 @@ export function TerminalPanel() {
             onClick={() => void spawnPty()}
             className="btn-tactile shrink-0 rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <PlusIcon className="h-3.5 w-3.5" />
           </button>
         </div>
 
@@ -148,7 +149,7 @@ export function TerminalPanel() {
           onClick={toggleTerminal}
           className="btn-tactile ml-2 shrink-0 rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
         >
-          <X className="h-3.5 w-3.5" />
+          <CloseIcon className="h-3.5 w-3.5" />
         </button>
       </div>
 

@@ -2,26 +2,26 @@ import type {
   AgentContextAttachment,
   AgentToolCallPart,
 } from "@browcode/protocol";
-import {
-  Bot,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Code2,
-  FileCode2,
-  ImagePlus,
-  Loader2,
-  Plus,
-  Send,
-  ShieldAlert,
-  Square,
-  Trash2,
-  Wrench,
-  X,
-  Zap,
-} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import {
+  AgentBotIcon,
+  BoltIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  CodeIcon,
+  FileCodeIcon,
+  ImageAddIcon,
+  PlusIcon,
+  SendIcon,
+  ShieldAlertIcon,
+  SpinnerIcon,
+  StopIcon,
+  TrashIcon,
+  WrenchIcon,
+} from "./icons/index.js";
 
 function ToolCallCard({
   part,
@@ -48,11 +48,11 @@ function ToolCallCard({
       >
         <div className="flex min-w-0 items-center gap-1.5">
           {expanded ? (
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+            <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+            <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
           )}
-          <Wrench className="h-3 w-3 shrink-0 text-[#9da5b4]" />
+          <WrenchIcon className="h-3 w-3 shrink-0 text-[#9da5b4]" accentColor="#e8834a" />
           <span className="truncate font-mono text-[11px] font-medium text-[#eceef2]">
             {part.toolName}
           </span>
@@ -72,7 +72,7 @@ function ToolCallCard({
               onClick={() => onOpenFile(fp)}
               className="btn-tactile flex items-center gap-1 rounded border border-[#262b38] bg-[#111317] px-1.5 py-0.5 font-mono text-[10px] text-[#58a6ff] hover:border-[#3a4254]"
             >
-              <FileCode2 className="h-3 w-3" />
+              <FileCodeIcon className="h-3 w-3" accentColor="#58a6ff" />
               {fp}
             </button>
           ))}
@@ -343,7 +343,7 @@ export function AgentChatPanel() {
       {/* Header */}
       <div className="flex h-9 shrink-0 select-none items-center justify-between border-b border-[#262b38] px-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-3.5 w-3.5 text-[#e8834a]" />
+          <AgentBotIcon className="h-3.5 w-3.5 text-[#eceef2]" accentColor="#e8834a" />
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#eceef2]">
             OpenCode
           </span>
@@ -369,7 +369,10 @@ export function AgentChatPanel() {
                 : "border-[#262b38] bg-[#111317] text-[#9da5b4] hover:text-[#eceef2]"
             }`}
           >
-            <Zap className="h-2.5 w-2.5" />
+            <BoltIcon
+              className="h-2.5 w-2.5"
+              accentColor={agentMode === "yolo" ? "#e3b341" : undefined}
+            />
             {agentMode === "yolo" ? "YOLO" : "Ask"}
           </button>
           <button
@@ -378,7 +381,7 @@ export function AgentChatPanel() {
             onClick={() => void createAgentSession("New Chat")}
             className="btn-tactile rounded p-1 text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <PlusIcon className="h-3.5 w-3.5" />
           </button>
           {activeSessionId && (
             <button
@@ -387,7 +390,7 @@ export function AgentChatPanel() {
               onClick={() => void deleteAgentSession(activeSessionId)}
               className="btn-tactile rounded p-1 text-[#9da5b4] hover:bg-[#3d2124] hover:text-[#f85149]"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <TrashIcon className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -510,7 +513,7 @@ export function AgentChatPanel() {
             className="select-none rounded-lg border border-[#d29922]/45 bg-[#262014] p-3 text-xs"
           >
             <div className="mb-1.5 flex items-center gap-1.5 font-medium text-[#e3b341]">
-              <ShieldAlert className="h-3.5 w-3.5" />
+              <ShieldAlertIcon className="h-3.5 w-3.5" accentColor="#e3b341" />
               <span>Approval required: {perm.title}</span>
             </div>
             {perm.pattern && (
@@ -524,7 +527,7 @@ export function AgentChatPanel() {
                 onClick={() => void respondPermission(perm.permissionId, "once")}
                 className="btn-tactile flex items-center gap-1 rounded bg-[#e8834a] px-2.5 py-1 text-[11px] font-semibold text-[#111317] hover:bg-[#f0945f]"
               >
-                <Check className="h-3 w-3" />
+                <CheckIcon className="h-3 w-3" />
                 Allow Once
               </button>
               <button
@@ -547,7 +550,7 @@ export function AgentChatPanel() {
 
         {isRunning && (
           <div className="flex select-none items-center gap-1.5 text-[11px] text-[#e8834a]">
-            <Loader2 className="h-3 w-3 animate-spin" />
+            <SpinnerIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
             <span>Running...</span>
           </div>
         )}
@@ -565,7 +568,7 @@ export function AgentChatPanel() {
                 onClick={() => applyMention(filePath)}
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono text-[11px] text-[#eceef2] hover:bg-[#232834]"
               >
-                <FileCode2 className="h-3.5 w-3.5 shrink-0 text-[#e8834a]" />
+                <FileCodeIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#e8834a" />
                 <span className="truncate">{filePath}</span>
               </button>
             ))}
@@ -591,7 +594,7 @@ export function AgentChatPanel() {
                 }
                 className="btn-tactile flex items-center gap-1 rounded border border-[#2d3343] bg-[#1d212b] px-1.5 py-0.5 text-[10px] text-[#eceef2] hover:border-[#e8834a]"
               >
-                <Code2 className="h-3 w-3 text-[#e8834a]" />
+                <CodeIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
                 + {selectionContext.path}:{selectionContext.startLine}-
                 {selectionContext.endLine}
               </button>
@@ -613,7 +616,7 @@ export function AgentChatPanel() {
                   }
                   className="text-[#677084] hover:text-[#eceef2]"
                 >
-                  <X className="h-2.5 w-2.5" />
+                  <CloseIcon className="h-2.5 w-2.5" />
                 </button>
               </span>
             ))}
@@ -647,7 +650,7 @@ export function AgentChatPanel() {
               onClick={() => imageInputRef.current?.click()}
               className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
             >
-              <ImagePlus className="h-3.5 w-3.5" />
+              <ImageAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
             </button>
             <input
               ref={imageInputRef}
@@ -667,7 +670,7 @@ export function AgentChatPanel() {
                 onClick={() => void abortAgentPrompt()}
                 className="btn-tactile flex items-center gap-1 rounded-md bg-[#f85149] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#ff6a63]"
               >
-                <Square className="h-3 w-3" />
+                <StopIcon className="h-3 w-3" />
                 Stop
               </button>
             ) : (
@@ -677,7 +680,7 @@ export function AgentChatPanel() {
                 onClick={() => void handleSend()}
                 className="btn-tactile flex items-center gap-1 rounded-md bg-[#e8834a] px-2.5 py-1 text-[11px] font-semibold text-[#111317] hover:bg-[#f0945f] disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <Send className="h-3 w-3" />
+                <SendIcon className="h-3 w-3" />
                 Send
               </button>
             )}
