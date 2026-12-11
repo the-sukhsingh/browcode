@@ -139,7 +139,7 @@ export const RpcMethodSchemas = {
 } as const;
 
 export type RpcMethod = keyof typeof RpcMethodSchemas;
-export type RpcParams<M extends RpcMethod> = z.infer<(typeof RpcMethodSchemas)[M]["params"]>;
+export type RpcParams<M extends RpcMethod> = z.input<(typeof RpcMethodSchemas)[M]["params"]>;
 export type RpcResult<M extends RpcMethod> = z.infer<(typeof RpcMethodSchemas)[M]["result"]>;
 
 export const EventTopicSchemas = {

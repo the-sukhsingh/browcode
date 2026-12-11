@@ -124,6 +124,33 @@ function buildTranscript(
   );
 }
 
+/** Compute a pre-ECDH join proof from the shared pairing/reconnect secret. */
+export function computeInitialJoinProof(params: {
+  sharedSecretToken: string;
+  roomId: string;
+  clientPublicKey: Uint8Array;
+}): string {
+  const key = sha256(utf8ToBytes(`browcode-v1-join:${params.roomId}:${params.sharedSecretToken}`));
+  return toBase64Url(hmac(sha256, key, params.clientPublicKey));
+}
+
+/** Verify a pre-ECDH join proof in constant time. */
+export function verifyInitialJoinProof(params: {
+  sharedSecretToken: string;
+  roomId: string;
+  clientPublicKey: Uint8Array;
+  proof: string;
+}): boolean {
+  try {
+    const key = sha256(utf8ToBytes(`browcode-v1-join:${params.roomId}:${params.sharedSecretToken}`));
+    const expected = hmac(sha256, key, params.clientPublicKey);
+    const actual = fromBase64Url(params.proof);
+    return constantTimeEqual(expected, actual);
+  } catch {
+    return false;
+  }
+}
+
 /** Compute an authenticated channel-binding proof encoded as base64url. */
 export function computeAuthProof(params: {
   authKey: Uint8Array;

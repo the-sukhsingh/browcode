@@ -3,6 +3,7 @@ import {
   SessionCipher,
   bytesToUtf8,
   computeAuthProof,
+  computeInitialJoinProof,
   deriveSessionKeys,
   formatPairingFragment,
   generatePairingSecret,
@@ -11,6 +12,7 @@ import {
   parsePairingFragment,
   utf8ToBytes,
   verifyAuthProof,
+  verifyInitialJoinProof,
 } from "./index.js";
 
 describe("@browcode/crypto", () => {
@@ -30,6 +32,28 @@ describe("@browcode/crypto", () => {
     const secret = generatePairingSecret();
     const daemonKeys = generateX25519KeyPair();
     const browserKeys = generateX25519KeyPair();
+
+    const joinProof = computeInitialJoinProof({
+      sharedSecretToken: secret,
+      roomId,
+      clientPublicKey: browserKeys.publicKey,
+    });
+    expect(
+      verifyInitialJoinProof({
+        sharedSecretToken: secret,
+        roomId,
+        clientPublicKey: browserKeys.publicKey,
+        proof: joinProof,
+      }),
+    ).toBe(true);
+    expect(
+      verifyInitialJoinProof({
+        sharedSecretToken: "wrong-secret-1234567890",
+        roomId,
+        clientPublicKey: browserKeys.publicKey,
+        proof: joinProof,
+      }),
+    ).toBe(false);
 
     const daemonSession = deriveSessionKeys({
       mySecretKey: daemonKeys.secretKey,
