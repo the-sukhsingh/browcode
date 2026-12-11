@@ -113,7 +113,7 @@ export function AgentChatPanel() {
   return (
     <WorkspaceRootContext.Provider value={rootPath}>
     <TooltipProvider delay={400}>
-      <div className="flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground">
+      <div className="flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground [&_[data-slot=trace-line]]:text-[13px]">
         <AgentHeader
           adapters={adapters}
           activeAdapterId={ADAPTER_ID}
@@ -229,7 +229,7 @@ export function AgentChatPanel() {
         </MessageScrollerProvider>
 
         {showDock && (
-          <div className="mx-2 flex max-h-[40%] shrink-0 flex-col gap-2 overflow-y-auto rounded-t-xl border border-b-0 bg-background/40 px-3 py-2">
+          <div className="flex max-h-[40%] shrink-0 flex-col gap-1.5 overflow-y-auto overscroll-contain border-t px-3 pt-2.5 pb-1">
             <TodoQueue todos={todos} live={isRunning} />
             <ChangesTree files={files} root={rootPath} onOpenFile={(p) => handleOpenFile(p)} />
           </div>
@@ -370,17 +370,22 @@ function PermissionPrompt({
   onRespond: (decision: "once" | "always" | "reject") => void;
 }) {
   const pattern = Array.isArray(permission.pattern) ? permission.pattern.join(", ") : permission.pattern;
+  // OpenCode often puts the command in both the title and the pattern; show it once.
+  const showPattern = pattern && !permission.title.includes(pattern);
   return (
-    <Item variant="outline" size="sm" className="flex-wrap border-[#d29922]/40 bg-[#d29922]/8">
+    <Item variant="outline" size="sm" className="flex-wrap gap-y-2.5 border-[#d29922]/35 bg-[#d29922]/6">
       <ItemMedia variant="icon" className="text-[#e3b341]">
         <ShieldAlertIcon />
       </ItemMedia>
       <ItemContent className="min-w-0">
-        <ItemTitle className="text-[13px]">{permission.title}</ItemTitle>
-        {pattern && <ItemDescription className="font-mono text-[11px] break-all">{pattern}</ItemDescription>}
+        <ItemTitle className="text-[13px] font-medium">Allow this action?</ItemTitle>
+        <ItemDescription className="font-mono text-[11.5px] break-all text-foreground/85">
+          {permission.title}
+          {showPattern && <span className="block text-muted-foreground">{pattern}</span>}
+        </ItemDescription>
       </ItemContent>
-      <ItemActions className="w-full justify-end">
-        <Button size="sm" variant="ghost" onClick={() => onRespond("reject")}>
+      <ItemActions className="w-full justify-end gap-1.5">
+        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => onRespond("reject")}>
           Deny
         </Button>
         <Button size="sm" variant="outline" onClick={() => onRespond("always")}>

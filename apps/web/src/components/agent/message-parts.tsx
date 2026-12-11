@@ -122,7 +122,7 @@ function HighlightedCode({ code, language }: { code: string; language: string })
     <CodeBlock size="sm">
       {language ? (
         <CodeBlockHeader>
-          <CodeBlockTitle className="font-mono">{language}</CodeBlockTitle>
+          <CodeBlockTitle className="font-mono text-[11px] font-normal text-muted-foreground">{language}</CodeBlockTitle>
           <CodeBlockActions>
             <CodeBlockCopyButton value={code} />
           </CodeBlockActions>
@@ -170,14 +170,14 @@ function renderInline(text: string, onOpenFile: OpenFile) {
             key={idx}
             type="button"
             onClick={() => onOpenFile(filePath, line)}
-            className="rounded bg-secondary px-1 font-mono text-[12px] text-[#58a6ff] underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="rounded-sm bg-secondary px-1 font-mono text-[12px] text-[#79b8ff] underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {clean}
           </button>,
         );
       } else if (token.startsWith("`")) {
         out.push(
-          <code key={idx} className="rounded bg-secondary px-1 font-mono text-[12px]">
+          <code key={idx} className="rounded-sm bg-secondary px-1 font-mono text-[12px]">
             {clean}
           </code>,
         );
@@ -202,10 +202,10 @@ function InlineCitation({ url, label, index }: { url: string; label?: string; in
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="mx-0.5 inline-flex items-baseline gap-1 rounded-md bg-secondary px-1.5 align-baseline text-[11px] text-muted-foreground no-underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="rounded-sm text-foreground underline decoration-muted-foreground/40 underline-offset-3 hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
-        {label ? <span className="text-[12px] text-foreground">{label}</span> : null}
-        <span className="tabular-nums">{label ? host : `${host} [${index}]`}</span>
+        {label ?? host}
+        <sup className="ml-0.5 text-[10px] text-muted-foreground tabular-nums">{index}</sup>
       </HoverCardTrigger>
       <HoverCardContent className="flex w-72 flex-col gap-1 text-[12px]">
         <span className="flex items-center gap-1.5 font-medium">
