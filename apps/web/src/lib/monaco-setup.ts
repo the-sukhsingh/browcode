@@ -8,7 +8,7 @@ import tsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?worker"
 
 let initialized = false;
 
-/** Configure Monaco Editor with Vite-bundled workers and the warm graphite `browcode-dark` theme. */
+/** Configure Monaco Editor with Vite-bundled workers and the `browcode-dark` and `browcode-light` themes. */
 export function ensureMonacoSetup(): void {
   if (initialized || typeof self === "undefined") return;
   initialized = true;
@@ -46,6 +46,32 @@ export function ensureMonacoSetup(): void {
       "scrollbarSlider.background": "#2f354580",
       "scrollbarSlider.hoverBackground": "#434c63a0",
       "scrollbarSlider.activeBackground": "#e8834a90",
+    },
+  });
+
+  monaco.editor.defineTheme("browcode-light", {
+    base: "vs",
+    inherit: true,
+    rules: [],
+    colors: {
+      "editor.background": "#fbfbfc",
+      "editor.foreground": "#1b1e25",
+      "editor.lineHighlightBackground": "#f2f3f6",
+      "editor.selectionBackground": "#f3d3bf",
+      "editor.inactiveSelectionBackground": "#ebe2dc",
+      "editorLineNumber.foreground": "#a2a9b6",
+      "editorLineNumber.activeForeground": "#3b414d",
+      "editorGutter.background": "#fbfbfc",
+      "editorIndentGuide.background1": "#e7e9ee",
+      "editorIndentGuide.activeBackground1": "#cdd2db",
+      "editorCursor.foreground": "#d86a2c",
+      "editorWidget.background": "#ffffff",
+      "editorWidget.border": "#e1e4ea",
+      "diffEditor.insertedTextBackground": "#1a7f3722",
+      "diffEditor.removedTextBackground": "#cf222e22",
+      "scrollbarSlider.background": "#cdd2db80",
+      "scrollbarSlider.hoverBackground": "#b3b9c5a0",
+      "scrollbarSlider.activeBackground": "#d86a2c90",
     },
   });
 

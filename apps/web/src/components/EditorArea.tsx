@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { detectMonacoLanguage } from "../lib/language.js";
 import { ensureMonacoSetup } from "../lib/monaco-setup.js";
+import { useTheme } from "../lib/theme.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
 import { CloseIcon, GitDiffIcon, SaveIcon } from "./icons/index.js";
@@ -11,6 +12,7 @@ import { CloseIcon, GitDiffIcon, SaveIcon } from "./icons/index.js";
 ensureMonacoSetup();
 
 export function EditorArea() {
+  const monacoTheme = useTheme() === "dark" ? "browcode-dark" : "browcode-light";
   const tabs = useBrowcodeStore((s) => s.tabs);
   const activeTabPath = useBrowcodeStore((s) => s.activeTabPath);
   const diffTab = useBrowcodeStore((s) => s.diffTab);
@@ -103,25 +105,25 @@ export function EditorArea() {
   ];
 
   return (
-    <div className="flex h-full flex-col bg-[#111317]">
+    <div className="flex h-full flex-col bg-background">
       {/* Tab Bar */}
-      <div className="flex h-9 shrink-0 select-none items-center justify-between border-b border-[#262b38] bg-[#171a21]">
+      <div className="flex h-9 shrink-0 select-none items-center justify-between border-b border-border bg-surface">
         <div
           ref={tabStripRef}
           onWheel={handleTabWheel}
           className="tabs-scrollbar flex h-full min-w-0 flex-1 items-center overflow-x-auto overflow-y-hidden"
         >
           {diffTab && (
-            <div className="relative flex h-full shrink-0 items-center gap-2 border-r border-[#262b38] bg-[#111317] px-3 text-xs text-[#d29922]">
-              <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#d29922]" />
-              <GitDiffIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#d29922" />
+            <div className="relative flex h-full shrink-0 items-center gap-2 border-r border-border bg-background px-3 text-xs text-warning">
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-warning" />
+              <GitDiffIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" accentColor="#d29922" />
               <span className="font-mono text-[11.5px]">
                 {diffTab.path} ({diffTab.staged ? "staged" : "diff"})
               </span>
               <button
                 type="button"
                 onClick={closeDiffTab}
-                className="btn-tactile rounded p-0.5 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+                className="btn-tactile rounded p-0.5 text-faint hover:bg-surface-hover hover:text-foreground"
               >
                 <CloseIcon className="h-3 w-3" />
               </button>
@@ -135,20 +137,20 @@ export function EditorArea() {
                 key={tab.path}
                 onClick={() => setActiveTab(tab.path)}
                 title={tab.path}
-                className={`group relative flex h-full shrink-0 cursor-pointer select-none items-center gap-2 border-r border-[#262b38] px-3 text-xs transition-colors ${
+                className={`group relative flex h-full shrink-0 cursor-pointer select-none items-center gap-2 border-r border-border px-3 text-xs transition-colors ${
                   isActive
-                    ? "bg-[#111317] text-[#eceef2]"
-                    : "text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                    ? "bg-background text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {isActive && (
-                  <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#e8834a]" />
+                  <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-primary" />
                 )}
                 <FileTypeBadge fileName={tab.name} />
                 <span className="max-w-[160px] truncate">{tab.name}</span>
                 <div className="flex h-4 w-4 shrink-0 items-center justify-center">
                   {tab.dirty && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#e8834a] group-hover:hidden" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary group-hover:hidden" />
                   )}
                   <button
                     type="button"
@@ -156,7 +158,7 @@ export function EditorArea() {
                       e.stopPropagation();
                       closeTab(tab.path);
                     }}
-                    className={`btn-tactile rounded p-0.5 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2] ${
+                    className={`btn-tactile rounded p-0.5 text-faint hover:bg-surface-hover hover:text-foreground ${
                       tab.dirty
                         ? "hidden group-hover:flex"
                         : isActive
@@ -173,15 +175,15 @@ export function EditorArea() {
         </div>
 
         {activeTab && !diffTab && (
-          <div className="flex shrink-0 items-center gap-2 border-l border-[#262b38] px-2.5">
-            <span className="hidden max-w-[240px] truncate font-mono text-[11px] text-[#677084] md:inline">
+          <div className="flex shrink-0 items-center gap-2 border-l border-border px-2.5">
+            <span className="hidden max-w-[240px] truncate font-mono text-[11px] text-faint md:inline">
               {activeTab.path}
             </span>
             {activeTab.dirty && (
               <button
                 type="button"
                 onClick={() => void saveTab(activeTab.path)}
-                className="btn-tactile flex items-center gap-1 rounded bg-[#e8834a] px-2 py-0.5 text-[11px] font-semibold text-[#111317] hover:bg-[#f0945f]"
+                className="btn-tactile flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover"
               >
                 <SaveIcon className="h-3 w-3" />
                 Save
@@ -196,7 +198,7 @@ export function EditorArea() {
         {diffTab ? (
           <DiffEditor
             height="100%"
-            theme="browcode-dark"
+            theme={monacoTheme}
             language={detectMonacoLanguage(diffTab.path)}
             original={diffTab.originalContent}
             modified={diffTab.modifiedContent}
@@ -210,13 +212,13 @@ export function EditorArea() {
           />
         ) : activeTab ? (
           activeTab.isBinary ? (
-            <div className="flex h-full select-none items-center justify-center text-xs text-[#677084]">
+            <div className="flex h-full select-none items-center justify-center text-xs text-faint">
               Binary file ({activeTab.path}) cannot be displayed in the text editor.
             </div>
           ) : (
             <Editor
               height="100%"
-              theme="browcode-dark"
+              theme={monacoTheme}
               path={activeTab.path}
               language={detectMonacoLanguage(activeTab.path)}
               value={activeTab.content}
@@ -241,13 +243,13 @@ export function EditorArea() {
         ) : (
           <div className="flex h-full select-none flex-col items-center justify-center px-6">
             <div className="w-full max-w-sm space-y-5">
-              <div className="flex items-center gap-3 border-b border-[#262b38] pb-4">
+              <div className="flex items-center gap-3 border-b border-border pb-4">
                 <BrowcodeMark size={30} />
                 <div className="min-w-0 space-y-0.5">
-                  <h2 className="truncate text-sm font-semibold tracking-[-0.02em] text-[#eceef2]">
+                  <h2 className="truncate text-sm font-semibold tracking-[-0.02em] text-foreground">
                     {sessionInfo?.workspace.name ?? "Browcode Workspace"}
                   </h2>
-                  <p className="truncate font-mono text-[11px] text-[#677084]">
+                  <p className="truncate font-mono text-[11px] text-faint">
                     {sessionInfo?.workspace.rootPath ?? "Remote workspace"}
                   </p>
                 </div>
@@ -259,10 +261,10 @@ export function EditorArea() {
                     key={item.label}
                     type="button"
                     onClick={item.onClick}
-                    className="btn-tactile flex w-full items-center justify-between rounded-md px-2.5 py-2 text-xs text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                    className="btn-tactile flex w-full items-center justify-between rounded-md px-2.5 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <span>{item.label}</span>
-                    <kbd className="rounded border border-[#2d3343] bg-[#171a21] px-1.5 py-0.5 font-mono text-[10.5px] text-[#9da5b4]">
+                    <kbd className="rounded border border-input bg-surface px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
                       {item.keys}
                     </kbd>
                   </button>

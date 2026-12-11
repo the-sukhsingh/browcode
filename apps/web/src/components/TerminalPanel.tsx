@@ -1,13 +1,49 @@
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
+import type { ITheme } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
+import { getTheme, useTheme, type Theme } from "../lib/theme.js";
 import { subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
 import { CloseIcon, PlusIcon, TerminalIcon } from "./icons/index.js";
+
+const TERMINAL_THEMES: Record<Theme, ITheme> = {
+  dark: {
+    background: "#111317",
+    foreground: "#eceef2",
+    cursor: "#e8834a",
+    selectionBackground: "rgba(232, 131, 74, 0.25)",
+  },
+  light: {
+    background: "#fbfbfc",
+    foreground: "#1b1e25",
+    cursor: "#d86a2c",
+    cursorAccent: "#fbfbfc",
+    selectionBackground: "rgba(216, 106, 44, 0.22)",
+    black: "#24292f",
+    red: "#cf222e",
+    green: "#116329",
+    yellow: "#7d4e00",
+    blue: "#0969da",
+    magenta: "#8250df",
+    cyan: "#1b7c83",
+    white: "#6e7781",
+    brightBlack: "#57606a",
+    brightRed: "#a40e26",
+    brightGreen: "#1a7f37",
+    brightYellow: "#633c01",
+    brightBlue: "#218bff",
+    brightMagenta: "#a475f9",
+    brightCyan: "#3192aa",
+    brightWhite: "#8c959f",
+  },
+};
 
 function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
   const transport = useBrowcodeStore((s) => s.transport);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
+  const termRef = useRef<Terminal | null>(null);
+  const theme = useTheme();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -18,13 +54,9 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
       fontSize: 12.5,
       fontFamily:
         '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
-      theme: {
-        background: "#111317",
-        foreground: "#eceef2",
-        cursor: "#e8834a",
-        selectionBackground: "rgba(232, 131, 74, 0.25)",
-      },
+      theme: TERMINAL_THEMES[getTheme()],
     });
+    termRef.current = term;
     const fitAddon = new FitAddon();
     fitAddonRef.current = fitAddon;
     term.loadAddon(fitAddon);
@@ -60,8 +92,13 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
       unsubPty();
       dataDisp.dispose();
       term.dispose();
+      termRef.current = null;
     };
   }, [ptyId, transport]);
+
+  useEffect(() => {
+    if (termRef.current) termRef.current.options.theme = TERMINAL_THEMES[theme];
+  }, [theme]);
 
   useEffect(() => {
     if (active) {
@@ -100,8 +137,8 @@ export function TerminalPanel() {
   }, [ptys.length, spawnPty]);
 
   return (
-    <div className="flex h-full flex-col border-t border-[#262b38] bg-[#111317]">
-      <div className="flex h-8 shrink-0 select-none items-center justify-between border-b border-[#262b38] bg-[#171a21] px-2">
+    <div className="flex h-full flex-col border-t border-border bg-background">
+      <div className="flex h-8 shrink-0 select-none items-center justify-between border-b border-border bg-surface px-2">
         <div className="tabs-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden">
           {ptys.map((p) => {
             const active = p.ptyId === activePtyId;
@@ -111,12 +148,12 @@ export function TerminalPanel() {
                 onClick={() => setActivePty(p.ptyId)}
                 className={`group flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded px-2 py-0.5 text-[11px] transition-colors ${
                   active
-                    ? "bg-[#232834] text-[#eceef2]"
-                    : "text-[#9da5b4] hover:bg-[#1d212b] hover:text-[#eceef2]"
+                    ? "bg-surface-hover text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 <TerminalIcon
-                  className={`h-3 w-3 ${active ? "text-[#eceef2]" : "text-[#677084]"}`}
+                  className={`h-3 w-3 ${active ? "text-foreground" : "text-faint"}`}
                   accentColor={active ? "#e8834a" : undefined}
                 />
                 <span>{p.title}</span>
@@ -126,7 +163,7 @@ export function TerminalPanel() {
                     e.stopPropagation();
                     void closePty(p.ptyId);
                   }}
-                  className="btn-tactile rounded p-0.5 text-[#677084] hover:bg-[#2f3545] hover:text-[#eceef2]"
+                  className="btn-tactile rounded p-0.5 text-faint hover:bg-border-strong hover:text-foreground"
                 >
                   <CloseIcon className="h-2.5 w-2.5" />
                 </button>
@@ -137,7 +174,7 @@ export function TerminalPanel() {
             type="button"
             title="New Terminal"
             onClick={() => void spawnPty()}
-            className="btn-tactile shrink-0 rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+            className="btn-tactile shrink-0 rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
             <PlusIcon className="h-3.5 w-3.5" />
           </button>
@@ -147,7 +184,7 @@ export function TerminalPanel() {
           type="button"
           title="Hide Terminal"
           onClick={toggleTerminal}
-          className="btn-tactile ml-2 shrink-0 rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
+          className="btn-tactile ml-2 shrink-0 rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
         >
           <CloseIcon className="h-3.5 w-3.5" />
         </button>
@@ -155,11 +192,11 @@ export function TerminalPanel() {
 
       <div className="relative flex-1 overflow-hidden">
         {ptys.length === 0 ? (
-          <div className="flex h-full select-none items-center justify-center text-xs text-[#677084]">
+          <div className="flex h-full select-none items-center justify-center text-xs text-faint">
             <button
               type="button"
               onClick={() => void spawnPty()}
-              className="btn-tactile rounded-md border border-[#2d3343] bg-[#1d212b] px-3 py-1.5 text-[#eceef2] hover:bg-[#232834]"
+              className="btn-tactile rounded-md border border-input bg-muted px-3 py-1.5 text-foreground hover:bg-surface-hover"
             >
               New Terminal
             </button>
