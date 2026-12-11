@@ -1,20 +1,20 @@
 import type { FileEntry } from "@browcode/protocol";
-import {
-  ChevronDown,
-  ChevronRight,
-  File,
-  FilePlus,
-  Folder,
-  FolderOpen,
-  FolderPlus,
-  Pencil,
-  RefreshCw,
-  Trash2,
-  Upload,
-} from "lucide-react";
 import { useRef, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  EditIcon,
+  FileAddIcon,
+  FileIcon,
+  FolderAddIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  RefreshIcon,
+  TrashIcon,
+  UploadIcon,
+} from "./icons/index.js";
 
 export function FileExplorer() {
   const transport = useBrowcodeStore((s) => s.transport);
@@ -128,9 +128,9 @@ export function FileExplorer() {
             style={{ paddingLeft: `${depth * 14 + 10}px` }}
           >
             {creating.type === "dir" ? (
-              <Folder className="h-3.5 w-3.5 shrink-0 text-[#e8834a]" />
+              <FolderIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#e8834a" />
             ) : (
-              <File className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" />
+              <FileIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#e8834a" />
             )}
             <input
               autoFocus
@@ -174,14 +174,20 @@ export function FileExplorer() {
                   {isDir ? (
                     <>
                       {isExpanded ? (
-                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+                        <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+                        <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
                       )}
                       {isExpanded ? (
-                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#e8834a]" />
+                        <FolderOpenIcon
+                          className="h-3.5 w-3.5 shrink-0 text-[#eceef2]"
+                          accentColor="#e8834a"
+                        />
                       ) : (
-                        <Folder className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" />
+                        <FolderIcon
+                          className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]"
+                          accentColor="#e8834a"
+                        />
                       )}
                     </>
                   ) : (
@@ -224,7 +230,7 @@ export function FileExplorer() {
                       }}
                       className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#2a3040] hover:text-[#eceef2]"
                     >
-                      <FilePlus className="h-3 w-3" />
+                      <FileAddIcon className="h-3 w-3" accentColor="#e8834a" />
                     </button>
                   )}
                   <button
@@ -236,7 +242,7 @@ export function FileExplorer() {
                     }}
                     className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#2a3040] hover:text-[#eceef2]"
                   >
-                    <Pencil className="h-3 w-3" />
+                    <EditIcon className="h-3 w-3" />
                   </button>
                   <button
                     type="button"
@@ -244,7 +250,7 @@ export function FileExplorer() {
                     onClick={() => void handleDelete(entry)}
                     className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#3d2124] hover:text-[#f85149]"
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <TrashIcon className="h-3 w-3" />
                   </button>
                 </div>
               </div>
@@ -273,7 +279,7 @@ export function FileExplorer() {
             }}
             className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <FilePlus className="h-3.5 w-3.5" />
+            <FileAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
           </button>
           <button
             type="button"
@@ -284,7 +290,7 @@ export function FileExplorer() {
             }}
             className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <FolderPlus className="h-3.5 w-3.5" />
+            <FolderAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
           </button>
           <button
             type="button"
@@ -292,7 +298,7 @@ export function FileExplorer() {
             onClick={() => uploadInputRef.current?.click()}
             className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <UploadIcon className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
@@ -300,7 +306,7 @@ export function FileExplorer() {
             onClick={() => void loadDir("")}
             className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshIcon className="h-3.5 w-3.5" />
           </button>
           <input
             ref={uploadInputRef}

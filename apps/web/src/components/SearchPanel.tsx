@@ -1,9 +1,9 @@
 import type { FsGrepMatch } from "@browcode/protocol";
-import { CaseSensitive, Regex, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { baseName } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { CaseSensitiveIcon, RegexIcon, SearchIcon } from "./icons/index.js";
 
 export function SearchPanel() {
   const transport = useBrowcodeStore((s) => s.transport);
@@ -61,7 +61,7 @@ export function SearchPanel() {
         className="space-y-1.5 border-b border-[#262b38] p-2.5"
       >
         <div className="flex items-center gap-1 rounded-md border border-[#262b38] bg-[#111317] px-2 py-1 focus-within:border-[#e8834a]">
-          <Search className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
+          <SearchIcon className="h-3.5 w-3.5 shrink-0 text-[#677084]" accentColor="#e8834a" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -74,21 +74,27 @@ export function SearchPanel() {
             onClick={() => setCaseSensitive((v) => !v)}
             className={`btn-tactile rounded p-0.5 ${
               caseSensitive
-                ? "bg-[#e8834a]/20 text-[#e8834a]"
+                ? "bg-[#e8834a]/20 text-[#eceef2]"
                 : "text-[#677084] hover:text-[#eceef2]"
             }`}
           >
-            <CaseSensitive className="h-3.5 w-3.5" />
+            <CaseSensitiveIcon
+              className="h-3.5 w-3.5"
+              accentColor={caseSensitive ? "#e8834a" : undefined}
+            />
           </button>
           <button
             type="button"
             title="Use Regular Expression"
             onClick={() => setRegex((v) => !v)}
             className={`btn-tactile rounded p-0.5 ${
-              regex ? "bg-[#e8834a]/20 text-[#e8834a]" : "text-[#677084] hover:text-[#eceef2]"
+              regex ? "bg-[#e8834a]/20 text-[#eceef2]" : "text-[#677084] hover:text-[#eceef2]"
             }`}
           >
-            <Regex className="h-3.5 w-3.5" />
+            <RegexIcon
+              className="h-3.5 w-3.5"
+              accentColor={regex ? "#e8834a" : undefined}
+            />
           </button>
         </div>
 
