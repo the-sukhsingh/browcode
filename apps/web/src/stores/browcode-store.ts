@@ -147,6 +147,10 @@ interface BrowcodeState {
   createAgentSession: (title?: string) => Promise<string | null>;
   selectAgentSession: (sessionId: string) => Promise<void>;
   deleteAgentSession: (sessionId: string) => Promise<void>;
+  /** Roll the active session (messages and file edits) back to before `messageId`. */
+  revertAgentSession: (messageId: string) => Promise<void>;
+  /** Undo the last checkpoint restore on the active session. */
+  unrevertAgentSession: () => Promise<void>;
   sendAgentPrompt: (text: string, attachments: AgentContextAttachment[]) => Promise<void>;
   abortAgentPrompt: () => Promise<void>;
   respondPermission: (permissionId: string, decision: "once" | "always" | "reject") => Promise<void>;
@@ -514,7 +518,45 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     });
     set((s) => ({
       messagesBySession: { ...s.messagesBySession, [sessionId]: history.messages },
+      agentSessions: s.agentSessions.map((x) => (x.id === sessionId ? history.session : x)),
     }));
+  },
+
+  async revertAgentSession(messageId) {
+    const transport = get().transport;
+    const sessionId = get().activeAgentSessionId;
+    if (!transport || !sessionId) return;
+    try {
+      const session = await transport.rpc.call("agent.sessions.revert", {
+        adapterId: "opencode",
+        sessionId,
+        messageId,
+      });
+      set((s) => ({
+        agentError: null,
+        agentSessions: s.agentSessions.map((x) => (x.id === session.id ? session : x)),
+      }));
+    } catch (err) {
+      set({ agentError: err instanceof Error ? err.message : String(err) });
+    }
+  },
+
+  async unrevertAgentSession() {
+    const transport = get().transport;
+    const sessionId = get().activeAgentSessionId;
+    if (!transport || !sessionId) return;
+    try {
+      const session = await transport.rpc.call("agent.sessions.unrevert", {
+        adapterId: "opencode",
+        sessionId,
+      });
+      set((s) => ({
+        agentError: null,
+        agentSessions: s.agentSessions.map((x) => (x.id === session.id ? session : x)),
+      }));
+    } catch (err) {
+      set({ agentError: err instanceof Error ? err.message : String(err) });
+    }
   },
 
   async deleteAgentSession(sessionId) {
@@ -552,13 +594,22 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       parts: [{ partType: "text", partId: `${optimisticId}_text`, text }],
     };
 
-    set((s) => ({
-      agentError: null,
-      messagesBySession: {
-        ...s.messagesBySession,
-        [sessionId]: [...(s.messagesBySession[sessionId] ?? []), userMsg],
-      },
-    }));
+    set((s) => {
+      // A new prompt after a checkpoint restore discards the reverted messages.
+      let current = s.messagesBySession[sessionId] ?? [];
+      const revertId = s.agentSessions.find((x) => x.id === sessionId)?.revertMessageId;
+      if (revertId) {
+        const cut = current.findIndex((m) => m.id === revertId);
+        if (cut >= 0) current = current.slice(0, cut);
+      }
+      return {
+        agentError: null,
+        agentSessions: s.agentSessions.map((x) =>
+          x.id === sessionId ? { ...x, revertMessageId: undefined } : x,
+        ),
+        messagesBySession: { ...s.messagesBySession, [sessionId]: [...current, userMsg] },
+      };
+    });
 
     try {
       await transport.rpc.call("agent.prompt.send", {
@@ -768,6 +819,32 @@ function bindTransportEvents(
       return {
         messagesBySession: { ...s.messagesBySession, [ev.sessionId]: nextMsgs },
       };
+    });
+  });
+
+  transport.rpc.onEvent("agent.message.updated", (ev) => {
+    set((s) => {
+      const existing = s.messagesBySession[ev.sessionId] ?? [];
+      const idx = existing.findIndex((m) => m.id === ev.messageId);
+      const meta = {
+        createdAt: ev.createdAt,
+        ...(ev.usage ? { usage: ev.usage } : {}),
+        ...(ev.providerId ? { providerId: ev.providerId } : {}),
+        ...(ev.modelId ? { modelId: ev.modelId } : {}),
+      };
+      let next: AgentMessage[];
+      if (idx >= 0) {
+        next = [...existing];
+        next[idx] = { ...existing[idx]!, ...meta };
+      } else if (ev.role === "assistant") {
+        next = [
+          ...existing,
+          { id: ev.messageId, sessionId: ev.sessionId, role: ev.role, parts: [], ...meta },
+        ];
+      } else {
+        return {};
+      }
+      return { messagesBySession: { ...s.messagesBySession, [ev.sessionId]: next } };
     });
   });
 
