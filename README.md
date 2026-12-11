@@ -54,7 +54,7 @@ pnpm --filter @browcode/web dev
 node apps/daemon/dist/cli.js /path/to/project
 ```
 
-Open the URL the daemon prints, or scan the QR code with a phone.
+Open the URL the daemon prints. To pair from another device, start the web IDE and relay on addresses that device can reach and pass them with `--web` and `--relay`, then scan the QR code.
 
 The daemon runs from `dist`, so run `pnpm --filter @browcode/daemon build` after changing daemon code. To run the daemon from source with reload on save, use `pnpm --filter @browcode/daemon dev`.
 
