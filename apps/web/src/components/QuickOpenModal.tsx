@@ -1,5 +1,7 @@
-import { FileCode2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { FileTypeBadge } from "../lib/file-icons.js";
+import { baseName } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
 export function QuickOpenModal() {
@@ -39,15 +41,15 @@ export function QuickOpenModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-20"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-20 backdrop-blur-[2px]"
       onClick={() => setQuickOpenVisible(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-white/10 bg-[#111115] shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-xl border border-white/10 bg-[#0f1219] shadow-[0_20px_70px_rgba(0,0,0,0.75)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-white/[0.06] px-3.5 py-2.5">
-          <Search className="h-4 w-4 text-zinc-500" />
+          <Search className="h-4 w-4 text-sky-400" />
           <input
             autoFocus
             value={query}
@@ -67,32 +69,45 @@ export function QuickOpenModal() {
               }
             }}
             placeholder="Open file by name..."
-            className="w-full bg-transparent text-sm text-zinc-100 outline-none placeholder:text-zinc-600"
+            className="w-full bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-600"
           />
-          <kbd className="select-none rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
+          <kbd className="select-none rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-80 select-none overflow-y-auto p-1">
           {files.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-zinc-500">No matching files.</div>
+            <div className="px-3 py-3 text-xs text-slate-500">No matching files.</div>
           ) : (
-            files.map((filePath, idx) => (
-              <button
-                key={filePath}
-                type="button"
-                onClick={() => choose(filePath)}
-                className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left font-mono text-xs ${
-                  idx === selectedIdx
-                    ? "bg-white/[0.09] text-zinc-100"
-                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
-                }`}
-              >
-                <FileCode2 className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-                <span className="truncate">{filePath}</span>
-              </button>
-            ))
+            files.map((filePath, idx) => {
+              const name = baseName(filePath);
+              const dir = filePath.includes("/")
+                ? filePath.slice(0, filePath.lastIndexOf("/"))
+                : "";
+              return (
+                <button
+                  key={filePath}
+                  type="button"
+                  onClick={() => choose(filePath)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs ${
+                    idx === selectedIdx
+                      ? "bg-sky-500/15 text-slate-100"
+                      : "text-slate-300 hover:bg-white/[0.04]"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <FileTypeBadge fileName={name} />
+                    <span className="truncate font-medium">{name}</span>
+                  </div>
+                  {dir && (
+                    <span className="truncate font-mono text-[10.5px] text-slate-500">
+                      {dir}
+                    </span>
+                  )}
+                </button>
+              );
+            })
           )}
         </div>
       </div>
