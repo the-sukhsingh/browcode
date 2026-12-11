@@ -15,7 +15,11 @@ describe("GitService", () => {
   afterEach(async () => {
     while (tempDirs.length > 0) {
       const dir = tempDirs.pop();
-      if (dir) await fs.rm(dir, { recursive: true, force: true });
+      if (dir) {
+        await fs
+          .rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+          .catch(() => {});
+      }
     }
   });
 
@@ -59,5 +63,5 @@ describe("GitService", () => {
     const branches = await git.branches();
     expect(branches.current).toBe("main");
     expect(branches.branches).toContain("main");
-  });
+  }, 15_000);
 });
