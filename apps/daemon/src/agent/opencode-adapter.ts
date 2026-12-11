@@ -1,4 +1,6 @@
+import { existsSync } from "node:fs";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -32,7 +34,7 @@ const execFileAsync = promisify(execFile);
 export interface OpenCodeAdapterOptions {
   /** Connect to an existing OpenCode server instead of spawning `opencode serve`. */
   baseUrl?: string;
-  /** OpenCode executable. Defaults to $BROWCODE_OPENCODE_BIN, then `opencode` from PATH. */
+  /** OpenCode executable. Defaults to $BROWCODE_OPENCODE_BIN, then the bundled `opencode-ai` binary, then PATH. */
   command?: string;
   /** Max time to wait for `opencode serve` to report its URL. Default 30000. */
   startTimeoutMs?: number;
@@ -40,6 +42,35 @@ export interface OpenCodeAdapterOptions {
 
 /** The bundled SDK speaks the OpenCode v1 REST API; v2+ CLIs serve a different API. */
 const SUPPORTED_MAJOR = 1;
+
+/**
+ * Locate the OpenCode binary shipped by the pinned `opencode-ai` dependency, so the
+ * daemon does not depend on whatever `opencode` happens to be first on PATH.
+ */
+function resolveBundledOpenCode(): string | null {
+  try {
+    const req = createRequire(import.meta.url);
+    const fromPkg = createRequire(req.resolve("opencode-ai/package.json"));
+    const platform = process.platform === "win32" ? "windows" : process.platform;
+    const exe = process.platform === "win32" ? "opencode.exe" : "opencode";
+    for (const suffix of ["", "-baseline"]) {
+      try {
+        const pkg = fromPkg.resolve(`opencode-${platform}-${process.arch}${suffix}/package.json`);
+        const bin = path.join(path.dirname(pkg), "bin", exe);
+        if (existsSync(bin)) return bin;
+      } catch {
+        // try next variant
+      }
+    }
+  } catch {
+    // opencode-ai not installed
+  }
+  return null;
+}
+
+function quoteForShell(command: string): string {
+  return process.platform === "win32" && /\s/.test(command) ? `"${command}"` : command;
+}
 
 function parseMajor(version: string): number | null {
   const m = version.match(/(\d+)\.\d+\.\d+/);
@@ -52,7 +83,7 @@ function spawnOpenCodeServer(
 ): Promise<{ url: string; close(): void }> {
   return new Promise((resolve, reject) => {
     const proc: ChildProcess = spawn(
-      command,
+      quoteForShell(command),
       ["serve", "--hostname=127.0.0.1", "--port=0"],
       { shell: process.platform === "win32", windowsHide: true, env: process.env },
     );
@@ -133,7 +164,12 @@ export class OpenCodeAdapter implements AgentAdapter {
   constructor(private readonly options: OpenCodeAdapterOptions = {}) {}
 
   private command(): string {
-    return this.options.command ?? process.env.BROWCODE_OPENCODE_BIN ?? "opencode";
+    return (
+      this.options.command ??
+      process.env.BROWCODE_OPENCODE_BIN ??
+      resolveBundledOpenCode() ??
+      "opencode"
+    );
   }
 
   async healthCheck(): Promise<{ available: boolean; version?: string; reason?: string }> {
@@ -141,7 +177,7 @@ export class OpenCodeAdapter implements AgentAdapter {
       return { available: true, version: "external" };
     }
     try {
-      const { stdout } = await execFileAsync(this.command(), ["--version"], {
+      const { stdout } = await execFileAsync(quoteForShell(this.command()), ["--version"], {
         shell: process.platform === "win32",
       });
       const version = stdout.trim();
@@ -150,7 +186,7 @@ export class OpenCodeAdapter implements AgentAdapter {
         return {
           available: false,
           version,
-          reason: `OpenCode ${version} is not supported (needs ${SUPPORTED_MAJOR}.x). Install it with "npm i -g opencode-ai@1" or set BROWCODE_OPENCODE_BIN to a 1.x binary.`,
+          reason: `OpenCode ${version} is not supported (needs ${SUPPORTED_MAJOR}.x). Run "pnpm install" to get the bundled 1.x CLI, or set BROWCODE_OPENCODE_BIN to a 1.x binary.`,
         };
       }
       return { available: true, version };
