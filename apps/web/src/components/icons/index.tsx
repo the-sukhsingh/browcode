@@ -45,13 +45,12 @@ import type { IconProps } from "./icon-base.js";
 
 export type { IconProps } from "./icon-base.js";
 
-/** Wrap a Phosphor icon (Kumo's icon set, regular weight) behind the app's IconProps. */
+/** Wrap a Phosphor icon (Kumo's icon set, the app-wide weight from IconContext) behind the app's IconProps. */
 function wrap(Glyph: PhosphorIcon, defaultClass = "h-4 w-4", extra = "") {
   return function BrowcodeIcon({ className = defaultClass, accentColor: _accent, ...rest }: IconProps) {
     return (
       <Glyph
         aria-hidden="true"
-        weight="regular"
         className={`shrink-0 ${extra} ${className}`.trim()}
         {...(rest as object)}
       />

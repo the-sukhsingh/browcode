@@ -337,3 +337,8 @@
 .kumo-field:focus-within {
   box-shadow: 0 0 0 1.5px color-mix(in oklch, var(--ring) 50%, transparent);
 }
+
+/* Crisper icon strokes at small sizes: bold Phosphor weight (set in IconContext) with geometric precision. */
+svg {
+  shape-rendering: geometricPrecision;
+}

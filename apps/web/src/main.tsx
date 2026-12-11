@@ -1,3 +1,4 @@
+﻿import { IconContext } from "@phosphor-icons/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,6 +12,8 @@ if (!rootEl) {
 
 createRoot(rootEl).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <IconContext.Provider value={{ weight: "bold" }}>
+      <RouterProvider router={router} />
+    </IconContext.Provider>
   </StrictMode>,
 );
