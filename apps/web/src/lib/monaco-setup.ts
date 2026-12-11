@@ -8,7 +8,7 @@ import tsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?worker"
 
 let initialized = false;
 
-/** Configure Monaco Editor with Vite-bundled workers and the `browcode-dark` theme. */
+/** Configure Monaco Editor with Vite-bundled workers and the warm graphite `browcode-dark` theme. */
 export function ensureMonacoSetup(): void {
   if (initialized || typeof self === "undefined") return;
   initialized = true;
@@ -28,24 +28,24 @@ export function ensureMonacoSetup(): void {
     inherit: true,
     rules: [],
     colors: {
-      "editor.background": "#090b10",
-      "editor.foreground": "#e4e8f0",
-      "editor.lineHighlightBackground": "#111520",
-      "editor.selectionBackground": "#1e293b",
-      "editor.inactiveSelectionBackground": "#161d2b",
-      "editorLineNumber.foreground": "#3c4558",
-      "editorLineNumber.activeForeground": "#94a3b8",
-      "editorGutter.background": "#090b10",
-      "editorIndentGuide.background1": "#151924",
-      "editorIndentGuide.activeBackground1": "#293246",
-      "editorCursor.foreground": "#38bdf8",
-      "editorWidget.background": "#0f1219",
-      "editorWidget.border": "#1e2536",
-      "diffEditor.insertedTextBackground": "#10b98122",
-      "diffEditor.removedTextBackground": "#f43f5e22",
-      "scrollbarSlider.background": "#94a3b81f",
-      "scrollbarSlider.hoverBackground": "#94a3b838",
-      "scrollbarSlider.activeBackground": "#38bdf855",
+      "editor.background": "#111317",
+      "editor.foreground": "#eceef2",
+      "editor.lineHighlightBackground": "#171a21",
+      "editor.selectionBackground": "#2a3140",
+      "editor.inactiveSelectionBackground": "#1f2430",
+      "editorLineNumber.foreground": "#475063",
+      "editorLineNumber.activeForeground": "#cbd5e1",
+      "editorGutter.background": "#111317",
+      "editorIndentGuide.background1": "#1d212b",
+      "editorIndentGuide.activeBackground1": "#2f3545",
+      "editorCursor.foreground": "#e8834a",
+      "editorWidget.background": "#171a21",
+      "editorWidget.border": "#262b38",
+      "diffEditor.insertedTextBackground": "#3fb95022",
+      "diffEditor.removedTextBackground": "#f8514922",
+      "scrollbarSlider.background": "#2f354580",
+      "scrollbarSlider.hoverBackground": "#434c63a0",
+      "scrollbarSlider.activeBackground": "#e8834a90",
     },
   });
 
