@@ -17,6 +17,7 @@
     "@browcode/protocol": "workspace:*",
     "@browcode/transport-client": "workspace:*",
     "@monaco-editor/react": "^4.7.0",
+    "@phosphor-icons/react": "^2.1.10",
     "@shadcn/react": "^0.3.1",
     "@tailwindcss/vite": "^4.1.4",
     "@tanstack/react-router": "^1.120.0",
