@@ -1,0 +1,59 @@
+import type {
+  AgentCapabilities,
+  AgentMessage,
+  AgentMode,
+  AgentModelInfo,
+  AgentPermissionRequest,
+  AgentPromptSendParams,
+  AgentSessionSummary,
+  AgentToolCallPart,
+  EventPayload,
+} from "@browcode/protocol";
+
+export type NormalizedAgentEvent =
+  | { topic: "agent.session.updated"; payload: AgentSessionSummary }
+  | { topic: "agent.message.delta"; payload: EventPayload<"agent.message.delta"> }
+  | {
+      topic: "agent.tool.updated";
+      payload: {
+        adapterId: string;
+        sessionId: string;
+        messageId: string;
+        part: AgentToolCallPart;
+      };
+    }
+  | { topic: "agent.permission.requested"; payload: AgentPermissionRequest }
+  | { topic: "agent.status"; payload: EventPayload<"agent.status"> }
+  | { topic: "agent.mode.changed"; payload: { adapterId: string; mode: AgentMode } };
+
+export interface AgentAdapter {
+  readonly id: string;
+  readonly displayName: string;
+  readonly capabilities: AgentCapabilities;
+
+  start(workspaceRoot: string): Promise<void>;
+  stop(): Promise<void>;
+  healthCheck(): Promise<{ available: boolean; version?: string; reason?: string }>;
+
+  getMode(): AgentMode;
+  setMode(mode: AgentMode): void;
+
+  listModels(): Promise<AgentModelInfo[]>;
+  listSessions(): Promise<AgentSessionSummary[]>;
+  createSession(opts?: { title?: string }): Promise<AgentSessionSummary>;
+  getSessionHistory(sessionId: string): Promise<{
+    session: AgentSessionSummary;
+    messages: AgentMessage[];
+  }>;
+  deleteSession(sessionId: string): Promise<void>;
+
+  sendPrompt(input: Omit<AgentPromptSendParams, "adapterId">): Promise<void>;
+  abort(sessionId: string): Promise<void>;
+  respondPermission(req: {
+    sessionId: string;
+    permissionId: string;
+    decision: "once" | "always" | "reject";
+  }): Promise<void>;
+
+  onEvent(listener: (event: NormalizedAgentEvent) => void): () => void;
+}
