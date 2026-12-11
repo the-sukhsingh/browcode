@@ -15,6 +15,7 @@ import { FileExplorer } from "../components/FileExplorer.js";
 import { GitPanel } from "../components/GitPanel.js";
 import { QuickOpenModal } from "../components/QuickOpenModal.js";
 import { SearchPanel } from "../components/SearchPanel.js";
+import { StatusBar } from "../components/StatusBar.js";
 import { TerminalPanel } from "../components/TerminalPanel.js";
 import { TopBar } from "../components/TopBar.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
@@ -42,9 +43,9 @@ export function IdePage() {
   const [restoring, setRestoring] = useState(connectionState.status !== "connected");
   const [mobilePane, setMobilePane] = useState<MobilePane>("editor");
 
-  const [leftWidth, setLeftWidth] = useState(248);
-  const [rightWidth, setRightWidth] = useState(360);
-  const [terminalHeight, setTerminalHeight] = useState(216);
+  const [leftWidth, setLeftWidth] = useState(252);
+  const [rightWidth, setRightWidth] = useState(372);
+  const [terminalHeight, setTerminalHeight] = useState(220);
   const [dragging, setDragging] = useState<"left" | "right" | "bottom" | null>(null);
 
   useEffect(() => {
@@ -123,8 +124,8 @@ export function IdePage() {
 
   if (restoring) {
     return (
-      <div className="flex h-full select-none items-center justify-center bg-[#09090b] text-xs text-zinc-400">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin text-zinc-300" />
+      <div className="flex h-full select-none items-center justify-center bg-[#111317] text-xs text-[#9da5b4]">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#e8834a]" />
         Restoring encrypted session...
       </div>
     );
@@ -132,7 +133,7 @@ export function IdePage() {
 
   return (
     <div
-      className={`flex h-full flex-col bg-[#09090b] ${
+      className={`flex h-full flex-col bg-[#111317] ${
         dragging ? "select-none" : ""
       }`}
     >
@@ -150,15 +151,15 @@ export function IdePage() {
         )}
 
         {/* Activity Rail */}
-        <aside className="flex w-11 shrink-0 select-none flex-col items-center gap-1 border-r border-white/[0.06] bg-[#0a0a0d] py-2">
+        <aside className="flex w-11 shrink-0 select-none flex-col items-center gap-1 border-r border-[#262b38] bg-[#14171d] py-2">
           <button
             type="button"
             title="Explorer"
             onClick={() => setLeftPanel("files")}
             className={`btn-tactile rounded-md p-2 ${
               showLeftPanel && leftPanel === "files"
-                ? "bg-white/[0.08] text-zinc-100"
-                : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-300"
+                ? "bg-[#232834] text-[#e8834a]"
+                : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
             }`}
           >
             <Files className="h-4 w-4" />
@@ -169,8 +170,8 @@ export function IdePage() {
             onClick={() => setLeftPanel("search")}
             className={`btn-tactile rounded-md p-2 ${
               showLeftPanel && leftPanel === "search"
-                ? "bg-white/[0.08] text-zinc-100"
-                : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-300"
+                ? "bg-[#232834] text-[#e8834a]"
+                : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
             }`}
           >
             <Search className="h-4 w-4" />
@@ -181,13 +182,13 @@ export function IdePage() {
             onClick={() => setLeftPanel("git")}
             className={`btn-tactile relative rounded-md p-2 ${
               showLeftPanel && leftPanel === "git"
-                ? "bg-white/[0.08] text-zinc-100"
-                : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-300"
+                ? "bg-[#232834] text-[#e8834a]"
+                : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
             }`}
           >
             <GitBranch className="h-4 w-4" />
             {gitCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-zinc-200 px-1 text-[9px] font-bold text-zinc-950">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e8834a] px-1 text-[9px] font-bold tabular-nums text-[#111317]">
                 {gitCount}
               </span>
             )}
@@ -199,7 +200,7 @@ export function IdePage() {
           <>
             <aside
               style={{ width: leftWidth }}
-              className="shrink-0 border-r border-white/[0.06]"
+              className="shrink-0 border-r border-[#262b38]"
             >
               {leftPanel === "files" && <FileExplorer />}
               {leftPanel === "search" && <SearchPanel />}
@@ -207,7 +208,7 @@ export function IdePage() {
             </aside>
             <div
               onMouseDown={(e) => startResize("left", e)}
-              className="w-1 -ml-0.5 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-sky-400/40"
+              className="-ml-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-[#e8834a]/50"
             />
           </>
         )}
@@ -221,7 +222,7 @@ export function IdePage() {
             <>
               <div
                 onMouseDown={(e) => startResize("bottom", e)}
-                className="h-1 -mt-0.5 shrink-0 cursor-row-resize bg-transparent transition-colors hover:bg-sky-400/40"
+                className="-mt-0.5 h-1 shrink-0 cursor-row-resize bg-transparent transition-colors hover:bg-[#e8834a]/50"
               />
               <div style={{ height: terminalHeight }} className="shrink-0">
                 <TerminalPanel />
@@ -235,7 +236,7 @@ export function IdePage() {
           <>
             <div
               onMouseDown={(e) => startResize("right", e)}
-              className="w-1 -mr-0.5 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-sky-400/40"
+              className="-mr-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-[#e8834a]/50"
             />
             <aside style={{ width: rightWidth }} className="shrink-0">
               <AgentChatPanel />
@@ -252,7 +253,7 @@ export function IdePage() {
           {mobilePane === "terminal" && <TerminalPanel />}
           {mobilePane === "chat" && <AgentChatPanel />}
         </div>
-        <nav className="flex h-11 shrink-0 select-none items-center justify-around border-t border-white/[0.06] bg-[#0d0d10]">
+        <nav className="flex h-11 shrink-0 select-none items-center justify-around border-t border-[#262b38] bg-[#171a21]">
           {(
             [
               { id: "files", label: "Files", icon: Files },
@@ -268,7 +269,7 @@ export function IdePage() {
                 type="button"
                 onClick={() => setMobilePane(item.id)}
                 className={`btn-tactile flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] ${
-                  mobilePane === item.id ? "text-zinc-100" : "text-zinc-500"
+                  mobilePane === item.id ? "text-[#e8834a]" : "text-[#677084]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -278,6 +279,8 @@ export function IdePage() {
           })}
         </nav>
       </div>
+
+      <StatusBar />
     </div>
   );
 }

@@ -34,45 +34,45 @@ function ToolCallCard({
 
   const statusDot =
     part.status === "completed"
-      ? "bg-emerald-400"
+      ? "bg-[#3fb950]"
       : part.status === "error"
-        ? "bg-rose-400"
-        : "bg-sky-400 animate-pulse";
+        ? "bg-[#f85149]"
+        : "bg-[#e8834a] animate-pulse";
 
   return (
-    <div className="my-1.5 overflow-hidden rounded-md border border-white/[0.06] bg-[#111115] text-xs">
+    <div className="my-1.5 overflow-hidden rounded-md border border-[#262b38] bg-[#14171f] text-xs">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full select-none items-center justify-between px-2.5 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+        className="flex w-full select-none items-center justify-between px-2.5 py-1.5 text-left transition-colors hover:bg-[#1d212b]"
       >
         <div className="flex min-w-0 items-center gap-1.5">
           {expanded ? (
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#677084]" />
           )}
-          <Wrench className="h-3 w-3 shrink-0 text-zinc-500" />
-          <span className="truncate font-mono text-[11px] text-zinc-200">
+          <Wrench className="h-3 w-3 shrink-0 text-[#9da5b4]" />
+          <span className="truncate font-mono text-[11px] font-medium text-[#eceef2]">
             {part.toolName}
           </span>
         </div>
-        <span className="ml-2 flex shrink-0 items-center gap-1.5 text-[10px] text-zinc-500">
+        <span className="ml-2 flex shrink-0 items-center gap-1.5 text-[10px] text-[#9da5b4]">
           <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
           {part.status}
         </span>
       </button>
 
       {part.filePaths && part.filePaths.length > 0 && (
-        <div className="flex select-none flex-wrap gap-1 border-t border-white/[0.05] px-2.5 py-1">
+        <div className="flex select-none flex-wrap gap-1 border-t border-[#262b38] px-2.5 py-1">
           {part.filePaths.map((fp) => (
             <button
               key={fp}
               type="button"
               onClick={() => onOpenFile(fp)}
-              className="btn-tactile flex items-center gap-1 rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-300 hover:bg-white/[0.1] hover:text-white"
+              className="btn-tactile flex items-center gap-1 rounded border border-[#262b38] bg-[#111317] px-1.5 py-0.5 font-mono text-[10px] text-[#58a6ff] hover:border-[#3a4254]"
             >
-              <FileCode2 className="h-3 w-3 text-zinc-400" />
+              <FileCode2 className="h-3 w-3" />
               {fp}
             </button>
           ))}
@@ -80,67 +80,67 @@ function ToolCallCard({
       )}
 
       {expanded && (
-        <div className="space-y-2 border-t border-white/[0.05] p-2.5 font-mono text-[11px]">
+        <div className="space-y-2 border-t border-[#262b38] p-2.5 font-mono text-[11px]">
           {part.input !== undefined && (
             <div>
-              <div className="mb-0.5 select-none text-[10px] uppercase tracking-wider text-zinc-500">
+              <div className="mb-0.5 select-none text-[10px] uppercase tracking-wider text-[#677084]">
                 Input
               </div>
-              <pre className="max-h-36 overflow-auto rounded border border-white/[0.05] bg-[#09090b] p-2 text-zinc-300">
+              <pre className="max-h-36 overflow-auto rounded border border-[#262b38] bg-[#111317] p-2 text-[#eceef2]">
                 {JSON.stringify(part.input, null, 2)}
               </pre>
             </div>
           )}
           {part.output && (
             <div>
-              <div className="mb-0.5 select-none text-[10px] uppercase tracking-wider text-zinc-500">
+              <div className="mb-0.5 select-none text-[10px] uppercase tracking-wider text-[#677084]">
                 Output
               </div>
-              <pre className="max-h-44 overflow-auto whitespace-pre-wrap rounded border border-white/[0.05] bg-[#09090b] p-2 text-zinc-300">
+              <pre className="max-h-44 overflow-auto whitespace-pre-wrap rounded border border-[#262b38] bg-[#111317] p-2 text-[#eceef2]">
                 {part.output}
               </pre>
             </div>
           )}
           {part.error && (
             <div>
-              <div className="mb-0.5 select-none text-[10px] uppercase tracking-wider text-rose-400">
+              <div className="mb-0.5 select-none text-[10px] uppercase tracking-wider text-[#f85149]">
                 Error
               </div>
-              <pre className="max-h-36 overflow-auto whitespace-pre-wrap rounded border border-rose-500/20 bg-rose-500/10 p-2 text-rose-300">
+              <pre className="max-h-36 overflow-auto whitespace-pre-wrap rounded border border-[#f85149]/30 bg-[#3d2124] p-2 text-[#ffaba8]">
                 {part.error}
               </pre>
             </div>
           )}
           {part.diffs && part.diffs.length > 0 && (
             <div className="space-y-1">
-              <div className="select-none text-[10px] uppercase tracking-wider text-zinc-400">
+              <div className="select-none text-[10px] uppercase tracking-wider text-[#9da5b4]">
                 Diff
               </div>
               {part.diffs.map((d, i) => (
                 <div
                   key={`${d.path}:${i}`}
-                  className="rounded border border-white/[0.05] bg-[#09090b] p-2"
+                  className="rounded border border-[#262b38] bg-[#111317] p-2"
                 >
                   <button
                     type="button"
                     onClick={() => onOpenFile(d.path)}
-                    className="mb-1 select-none text-[10px] text-sky-400 hover:underline"
+                    className="mb-1 select-none text-[10px] text-[#58a6ff] hover:underline"
                   >
                     {d.path}
                   </button>
                   {d.patch ? (
-                    <pre className="max-h-40 overflow-auto whitespace-pre-wrap text-[11px] text-zinc-300">
+                    <pre className="max-h-40 overflow-auto whitespace-pre-wrap text-[11px] text-[#eceef2]">
                       {d.patch}
                     </pre>
                   ) : (
                     <div className="grid gap-1 text-[11px]">
                       {d.before !== undefined && (
-                        <pre className="max-h-24 overflow-auto bg-rose-500/10 p-1 text-rose-300">
+                        <pre className="max-h-24 overflow-auto bg-[#3d2124]/60 p-1 text-[#ffaba8]">
                           - {d.before.slice(0, 600)}
                         </pre>
                       )}
                       {d.after !== undefined && (
-                        <pre className="max-h-24 overflow-auto bg-emerald-500/10 p-1 text-emerald-300">
+                        <pre className="max-h-24 overflow-auto bg-[#1b3826]/60 p-1 text-[#7ee787]">
                           + {d.after.slice(0, 600)}
                         </pre>
                       )}
@@ -165,7 +165,7 @@ function RichMessageText({
 }) {
   const segments = text.split(/(```[\s\S]*?```)/g);
   return (
-    <div className="space-y-1.5 text-[12.5px] leading-relaxed text-zinc-200">
+    <div className="space-y-1.5 text-[12.5px] leading-relaxed text-[#eceef2]">
       {segments.map((seg, idx) => {
         if (seg.startsWith("```") && seg.endsWith("```")) {
           const firstNewline = seg.indexOf("\n");
@@ -175,14 +175,14 @@ function RichMessageText({
           return (
             <div
               key={idx}
-              className="overflow-hidden rounded-md border border-white/[0.06] bg-[#09090b]"
+              className="overflow-hidden rounded-md border border-[#262b38] bg-[#111317]"
             >
               {lang && (
-                <div className="select-none border-b border-white/[0.05] px-2.5 py-1 font-mono text-[10px] text-zinc-500">
+                <div className="select-none border-b border-[#262b38] px-2.5 py-1 font-mono text-[10px] text-[#9da5b4]">
                   {lang}
                 </div>
               )}
-              <pre className="overflow-x-auto p-2.5 font-mono text-[11.5px] text-zinc-200">
+              <pre className="overflow-x-auto p-2.5 font-mono text-[11.5px] text-[#eceef2]">
                 <code>{code}</code>
               </pre>
             </div>
@@ -231,7 +231,7 @@ function renderInlinePaths(
         key={i}
         type="button"
         onClick={() => onOpenFile(p.filePath, p.line)}
-        className="inline rounded bg-white/[0.07] px-1 font-mono text-[11px] text-sky-300 hover:bg-sky-500/20 hover:underline"
+        className="inline rounded bg-[#232834] px-1 font-mono text-[11px] text-[#58a6ff] hover:underline"
       >
         {p.raw.replace(/^`|`$/g, "")}
       </button>
@@ -328,8 +328,8 @@ export function AgentChatPanel() {
   };
 
   const handleSend = async () => {
-    if (!prompt.trim() && attachments.length === 0) return;
     const text = prompt.trim();
+    if (!text && attachments.length === 0) return;
     const toSend = attachments;
     setPrompt("");
     setAttachments([]);
@@ -339,14 +339,19 @@ export function AgentChatPanel() {
   };
 
   return (
-    <div className="flex h-full flex-col border-l border-white/[0.06] bg-[#0d0d10]">
+    <div className="flex h-full flex-col border-l border-[#262b38] bg-[#171a21]">
       {/* Header */}
-      <div className="flex h-9 shrink-0 select-none items-center justify-between border-b border-white/[0.06] px-3">
-        <div className="flex items-center gap-1.5">
-          <Bot className="h-3.5 w-3.5 text-zinc-400" />
-          <span className="text-[11px] font-medium tracking-wide text-zinc-300">
+      <div className="flex h-9 shrink-0 select-none items-center justify-between border-b border-[#262b38] px-3">
+        <div className="flex items-center gap-2">
+          <Bot className="h-3.5 w-3.5 text-[#e8834a]" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#eceef2]">
             OpenCode
           </span>
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              isRunning ? "animate-pulse bg-[#e8834a]" : "bg-[#3fb950]"
+            }`}
+          />
         </div>
 
         <div className="flex items-center gap-1">
@@ -358,10 +363,10 @@ export function AgentChatPanel() {
                 : "Ask Before Tools — click to enable Auto-Accept (YOLO)"
             }
             onClick={() => void setAgentMode(agentMode === "yolo" ? "ask" : "yolo")}
-            className={`btn-tactile flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium tracking-wide ${
+            className={`btn-tactile flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${
               agentMode === "yolo"
-                ? "border-amber-500/30 bg-amber-500/15 text-amber-300"
-                : "border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                ? "border-[#d29922]/50 bg-[#d29922]/15 text-[#e3b341]"
+                : "border-[#262b38] bg-[#111317] text-[#9da5b4] hover:text-[#eceef2]"
             }`}
           >
             <Zap className="h-2.5 w-2.5" />
@@ -371,7 +376,7 @@ export function AgentChatPanel() {
             type="button"
             title="New Session"
             onClick={() => void createAgentSession("New Chat")}
-            className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+            className="btn-tactile rounded p-1 text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -380,7 +385,7 @@ export function AgentChatPanel() {
               type="button"
               title="Delete Session"
               onClick={() => void deleteAgentSession(activeSessionId)}
-              className="btn-tactile rounded p-1 text-zinc-500 hover:bg-rose-500/15 hover:text-rose-300"
+              className="btn-tactile rounded p-1 text-[#9da5b4] hover:bg-[#3d2124] hover:text-[#f85149]"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -389,11 +394,11 @@ export function AgentChatPanel() {
       </div>
 
       {/* Session & Model Bar */}
-      <div className="grid shrink-0 select-none grid-cols-2 gap-1.5 border-b border-white/[0.06] px-2.5 py-1.5">
+      <div className="grid shrink-0 select-none grid-cols-2 gap-1.5 border-b border-[#262b38] px-2.5 py-1.5">
         <select
           value={activeSessionId ?? ""}
           onChange={(e) => e.target.value && void selectAgentSession(e.target.value)}
-          className="truncate rounded-md border border-white/[0.08] bg-[#09090b] px-2 py-1 text-[11px] text-zinc-300 outline-none focus:border-white/25"
+          className="truncate rounded-md border border-[#262b38] bg-[#111317] px-2 py-1 text-[11px] text-[#eceef2] outline-none focus:border-[#e8834a]"
         >
           {sessions.length === 0 && <option value="">No sessions</option>}
           {sessions.map((s) => (
@@ -411,7 +416,7 @@ export function AgentChatPanel() {
             const [providerId, modelId] = e.target.value.split("::");
             if (providerId && modelId) setSelectedModel({ providerId, modelId });
           }}
-          className="truncate rounded-md border border-white/[0.08] bg-[#09090b] px-2 py-1 text-[11px] text-zinc-300 outline-none focus:border-white/25"
+          className="truncate rounded-md border border-[#262b38] bg-[#111317] px-2 py-1 text-[11px] text-[#eceef2] outline-none focus:border-[#e8834a]"
         >
           {models.length === 0 && <option value="">Default model</option>}
           {models.map((m) => (
@@ -426,14 +431,14 @@ export function AgentChatPanel() {
       </div>
 
       {openCodeAdapter && !openCodeAdapter.available && (
-        <div className="select-none border-b border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
-          OpenCode CLI not detected on remote host:{" "}
+        <div className="select-none border-b border-[#d29922]/30 bg-[#2d2412] px-3 py-2 text-[11px] text-[#e3b341]">
+          OpenCode CLI not found on remote machine:{" "}
           <span className="font-mono">{openCodeAdapter.reason ?? "opencode not in PATH"}</span>
         </div>
       )}
 
       {agentError && (
-        <div className="border-b border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-300">
+        <div className="border-b border-[#f85149]/30 bg-[#3d2124] px-3 py-1.5 text-[11px] text-[#ffaba8]">
           {agentError}
         </div>
       )}
@@ -441,22 +446,26 @@ export function AgentChatPanel() {
       {/* Messages */}
       <div className="flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
         {messages.length === 0 && (
-          <div className="select-none rounded-lg border border-dashed border-white/[0.08] p-4 text-center text-xs leading-relaxed text-zinc-500">
-            Ask OpenCode to explore, edit, or run commands. Type{" "}
-            <span className="font-mono text-zinc-300">@</span> to reference files.
+          <div className="select-none rounded-lg border border-[#262b38] bg-[#111317] p-3.5 text-xs leading-relaxed text-[#9da5b4]">
+            Start an OpenCode session. Type{" "}
+            <kbd className="rounded border border-[#2d3343] bg-[#171a21] px-1 font-mono text-[10.5px] text-[#eceef2]">
+              @
+            </kbd>{" "}
+            to attach workspace files, select lines in the editor to attach code context, or
+            paste screenshots directly.
           </div>
         )}
 
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`rounded-lg p-2.5 ${
+            className={`rounded-lg border p-2.5 ${
               msg.role === "user"
-                ? "ml-5 border border-white/[0.08] bg-[#16161b]"
-                : "border border-white/[0.05] bg-[#101014]"
+                ? "ml-4 border-[#3a302b] bg-[#211c1a]"
+                : "border-[#262b38] bg-[#1d212b]"
             }`}
           >
-            <div className="mb-1 select-none text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+            <div className="mb-1 select-none text-[10px] font-semibold uppercase tracking-wider text-[#9da5b4]">
               {msg.role === "user" ? "You" : "OpenCode"}
             </div>
 
@@ -474,9 +483,9 @@ export function AgentChatPanel() {
                 return (
                   <details
                     key={part.partId || idx}
-                    className="my-1 rounded border border-white/[0.05] bg-[#09090b] px-2 py-1 text-[11px] text-zinc-400"
+                    className="my-1 rounded border border-[#262b38] bg-[#111317] px-2 py-1 text-[11px] text-[#9da5b4]"
                   >
-                    <summary className="cursor-pointer select-none text-[10px] uppercase tracking-wider text-zinc-500">
+                    <summary className="cursor-pointer select-none text-[10px] uppercase tracking-wider text-[#677084]">
                       Reasoning
                     </summary>
                     <p className="mt-1 whitespace-pre-wrap">{part.text}</p>
@@ -498,14 +507,14 @@ export function AgentChatPanel() {
         {pendingPermissions.map((perm) => (
           <div
             key={perm.permissionId}
-            className="select-none rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs"
+            className="select-none rounded-lg border border-[#d29922]/45 bg-[#262014] p-3 text-xs"
           >
-            <div className="mb-1.5 flex items-center gap-1.5 font-medium text-amber-200">
+            <div className="mb-1.5 flex items-center gap-1.5 font-medium text-[#e3b341]">
               <ShieldAlert className="h-3.5 w-3.5" />
-              <span>Approval needed: {perm.title}</span>
+              <span>Approval required: {perm.title}</span>
             </div>
             {perm.pattern && (
-              <div className="mb-2 select-text rounded border border-white/[0.06] bg-[#09090b] px-2 py-1 font-mono text-[11px] text-zinc-300">
+              <div className="mb-2 select-text rounded border border-[#262b38] bg-[#111317] px-2 py-1 font-mono text-[11px] text-[#eceef2]">
                 {Array.isArray(perm.pattern) ? perm.pattern.join(", ") : perm.pattern}
               </div>
             )}
@@ -513,7 +522,7 @@ export function AgentChatPanel() {
               <button
                 type="button"
                 onClick={() => void respondPermission(perm.permissionId, "once")}
-                className="btn-tactile flex items-center gap-1 rounded bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-950 hover:bg-white"
+                className="btn-tactile flex items-center gap-1 rounded bg-[#e8834a] px-2.5 py-1 text-[11px] font-semibold text-[#111317] hover:bg-[#f0945f]"
               >
                 <Check className="h-3 w-3" />
                 Allow Once
@@ -521,14 +530,14 @@ export function AgentChatPanel() {
               <button
                 type="button"
                 onClick={() => void respondPermission(perm.permissionId, "always")}
-                className="btn-tactile rounded border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/[0.1]"
+                className="btn-tactile rounded border border-[#2d3343] bg-[#1d212b] px-2.5 py-1 text-[11px] font-medium text-[#eceef2] hover:bg-[#232834]"
               >
                 Always
               </button>
               <button
                 type="button"
                 onClick={() => void respondPermission(perm.permissionId, "reject")}
-                className="btn-tactile rounded bg-rose-500/20 px-2.5 py-1 text-[11px] font-medium text-rose-200 hover:bg-rose-500/30"
+                className="btn-tactile rounded bg-[#3d2124] px-2.5 py-1 text-[11px] font-medium text-[#ffaba8] hover:bg-[#4f292d]"
               >
                 Reject
               </button>
@@ -537,26 +546,26 @@ export function AgentChatPanel() {
         ))}
 
         {isRunning && (
-          <div className="flex select-none items-center gap-1.5 text-[11px] text-zinc-400">
+          <div className="flex select-none items-center gap-1.5 text-[11px] text-[#e8834a]">
             <Loader2 className="h-3 w-3 animate-spin" />
-            <span>Working...</span>
+            <span>Running...</span>
           </div>
         )}
         <div ref={feedEndRef} />
       </div>
 
       {/* Composer */}
-      <div className="relative shrink-0 border-t border-white/[0.06] p-2.5">
+      <div className="relative shrink-0 border-t border-[#262b38] p-2.5">
         {mentionQuery !== null && mentionSuggestions.length > 0 && (
-          <div className="absolute bottom-full left-2.5 right-2.5 mb-1 max-h-44 select-none overflow-y-auto rounded-lg border border-white/10 bg-[#141418] p-1 shadow-2xl">
+          <div className="absolute bottom-full left-2.5 right-2.5 mb-1 max-h-44 select-none overflow-y-auto rounded-lg border border-[#2d3343] bg-[#171a21] p-1 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
             {mentionSuggestions.map((filePath) => (
               <button
                 key={filePath}
                 type="button"
                 onClick={() => applyMention(filePath)}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono text-[11px] text-zinc-300 hover:bg-white/[0.07] hover:text-white"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono text-[11px] text-[#eceef2] hover:bg-[#232834]"
               >
-                <FileCode2 className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <FileCode2 className="h-3.5 w-3.5 shrink-0 text-[#e8834a]" />
                 <span className="truncate">{filePath}</span>
               </button>
             ))}
@@ -580,9 +589,9 @@ export function AgentChatPanel() {
                     },
                   ])
                 }
-                className="btn-tactile flex items-center gap-1 rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-white/[0.1]"
+                className="btn-tactile flex items-center gap-1 rounded border border-[#2d3343] bg-[#1d212b] px-1.5 py-0.5 text-[10px] text-[#eceef2] hover:border-[#e8834a]"
               >
-                <Code2 className="h-3 w-3" />
+                <Code2 className="h-3 w-3 text-[#e8834a]" />
                 + {selectionContext.path}:{selectionContext.startLine}-
                 {selectionContext.endLine}
               </button>
@@ -590,7 +599,7 @@ export function AgentChatPanel() {
             {attachments.map((att, idx) => (
               <span
                 key={idx}
-                className="flex items-center gap-1 rounded bg-white/[0.08] px-1.5 py-0.5 font-mono text-[10px] text-zinc-200"
+                className="flex items-center gap-1 rounded border border-[#2d3343] bg-[#1d212b] px-1.5 py-0.5 font-mono text-[10px] text-[#eceef2]"
               >
                 {att.kind === "image"
                   ? att.filename
@@ -602,7 +611,7 @@ export function AgentChatPanel() {
                   onClick={() =>
                     setAttachments((prev) => prev.filter((_, i) => i !== idx))
                   }
-                  className="text-zinc-400 hover:text-white"
+                  className="text-[#677084] hover:text-[#eceef2]"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -611,7 +620,7 @@ export function AgentChatPanel() {
           </div>
         )}
 
-        <div className="rounded-lg border border-white/[0.08] bg-[#09090b] p-2 focus-within:border-white/25">
+        <div className="rounded-lg border border-[#262b38] bg-[#111317] p-2.5 transition-colors duration-150 focus-within:border-[#e8834a]">
           <textarea
             rows={3}
             value={prompt}
@@ -627,16 +636,16 @@ export function AgentChatPanel() {
                 void handleSend();
               }
             }}
-            placeholder="Ask OpenCode... (@ for files, paste images)"
-            className="w-full resize-none bg-transparent text-xs text-zinc-100 outline-none placeholder:text-zinc-600"
+            placeholder="Message OpenCode... (@ for files, paste images)"
+            className="w-full resize-none bg-transparent text-xs text-[#eceef2] outline-none placeholder:text-[#677084]"
           />
 
-          <div className="mt-1 flex select-none items-center justify-between">
+          <div className="mt-1.5 flex select-none items-center justify-between">
             <button
               type="button"
               title="Attach Image"
               onClick={() => imageInputRef.current?.click()}
-              className="btn-tactile rounded p-1 text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200"
+              className="btn-tactile rounded p-1 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
             >
               <ImagePlus className="h-3.5 w-3.5" />
             </button>
@@ -656,7 +665,7 @@ export function AgentChatPanel() {
               <button
                 type="button"
                 onClick={() => void abortAgentPrompt()}
-                className="btn-tactile flex items-center gap-1 rounded-md bg-rose-500/80 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-rose-500"
+                className="btn-tactile flex items-center gap-1 rounded-md bg-[#f85149] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#ff6a63]"
               >
                 <Square className="h-3 w-3" />
                 Stop
@@ -666,7 +675,7 @@ export function AgentChatPanel() {
                 type="button"
                 disabled={!prompt.trim() && attachments.length === 0}
                 onClick={() => void handleSend()}
-                className="btn-tactile flex items-center gap-1 rounded-md bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-950 hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
+                className="btn-tactile flex items-center gap-1 rounded-md bg-[#e8834a] px-2.5 py-1 text-[11px] font-semibold text-[#111317] hover:bg-[#f0945f] disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Send className="h-3 w-3" />
                 Send
