@@ -1,0 +1,160 @@
+import { z } from "zod";
+import {
+  AgentAdapterInfoSchema,
+  AgentMessageDeltaEventSchema,
+  AgentMessageSchema,
+  AgentModeSchema,
+  AgentModelInfoSchema,
+  AgentPermissionRequestSchema,
+  AgentPermissionRespondParamsSchema,
+  AgentPromptSendParamsSchema,
+  AgentSessionCreateParamsSchema,
+  AgentSessionIdParamsSchema,
+  AgentSessionSummarySchema,
+  AgentSetModeParamsSchema,
+  AgentStatusEventSchema,
+  AgentToolUpdatedEventSchema,
+} from "./agent.js";
+import {
+  FsCreateParamsSchema,
+  FsDeleteParamsSchema,
+  FsGrepParamsSchema,
+  FsGrepResultSchema,
+  FsListDirParamsSchema,
+  FsListDirResultSchema,
+  FsReadFileParamsSchema,
+  FsReadFileResultSchema,
+  FsRenameParamsSchema,
+  FsSearchFilesParamsSchema,
+  FsSearchFilesResultSchema,
+  FsStatParamsSchema,
+  FsStatResultSchema,
+  FsWatchEventsPayloadSchema,
+  FsWriteFileParamsSchema,
+  FsWriteFileResultSchema,
+} from "./fs.js";
+import {
+  GitBranchesResultSchema,
+  GitCommitParamsSchema,
+  GitCommitResultSchema,
+  GitDiffParamsSchema,
+  GitDiffResultSchema,
+  GitPathsParamsSchema,
+  GitStatusResultSchema,
+} from "./git.js";
+import {
+  PtyDataEventSchema,
+  PtyExitEventSchema,
+  PtyInfoSchema,
+  PtyKillParamsSchema,
+  PtyResizeParamsSchema,
+  PtySpawnParamsSchema,
+  PtyWriteParamsSchema,
+} from "./pty.js";
+import {
+  ReconnectTokenRotateResultSchema,
+  SessionInfoResultSchema,
+  WorkspaceInfoSchema,
+  WorkspaceListParamsSchema,
+  WorkspaceListResultSchema,
+  WorkspaceSwitchParamsSchema,
+} from "./session.js";
+
+const EmptyParamsSchema = z.object({}).optional();
+const OkResultSchema = z.object({ ok: z.literal(true) });
+
+export const RpcMethodSchemas = {
+  "session.info": { params: EmptyParamsSchema, result: SessionInfoResultSchema },
+  "session.workspaces.list": { params: WorkspaceListParamsSchema, result: WorkspaceListResultSchema },
+  "session.workspaces.switch": { params: WorkspaceSwitchParamsSchema, result: WorkspaceInfoSchema },
+  "session.reconnectToken.rotate": { params: EmptyParamsSchema, result: ReconnectTokenRotateResultSchema },
+
+  "fs.listDir": { params: FsListDirParamsSchema, result: FsListDirResultSchema },
+  "fs.stat": { params: FsStatParamsSchema, result: FsStatResultSchema },
+  "fs.readFile": { params: FsReadFileParamsSchema, result: FsReadFileResultSchema },
+  "fs.writeFile": { params: FsWriteFileParamsSchema, result: FsWriteFileResultSchema },
+  "fs.create": { params: FsCreateParamsSchema, result: OkResultSchema },
+  "fs.rename": { params: FsRenameParamsSchema, result: OkResultSchema },
+  "fs.delete": { params: FsDeleteParamsSchema, result: OkResultSchema },
+  "fs.searchFiles": { params: FsSearchFilesParamsSchema, result: FsSearchFilesResultSchema },
+  "fs.grep": { params: FsGrepParamsSchema, result: FsGrepResultSchema },
+
+  "git.status": { params: EmptyParamsSchema, result: GitStatusResultSchema },
+  "git.diff": { params: GitDiffParamsSchema, result: GitDiffResultSchema },
+  "git.stage": { params: GitPathsParamsSchema, result: OkResultSchema },
+  "git.unstage": { params: GitPathsParamsSchema, result: OkResultSchema },
+  "git.discard": { params: GitPathsParamsSchema, result: OkResultSchema },
+  "git.commit": { params: GitCommitParamsSchema, result: GitCommitResultSchema },
+  "git.branches": { params: EmptyParamsSchema, result: GitBranchesResultSchema },
+
+  "pty.spawn": { params: PtySpawnParamsSchema, result: PtyInfoSchema },
+  "pty.resize": { params: PtyResizeParamsSchema, result: OkResultSchema },
+  "pty.write": { params: PtyWriteParamsSchema, result: OkResultSchema },
+  "pty.kill": { params: PtyKillParamsSchema, result: OkResultSchema },
+  "pty.list": { params: EmptyParamsSchema, result: z.object({ ptys: z.array(PtyInfoSchema) }) },
+
+  "agent.adapters.list": {
+    params: EmptyParamsSchema,
+    result: z.object({ adapters: z.array(AgentAdapterInfoSchema), mode: AgentModeSchema }),
+  },
+  "agent.models.list": {
+    params: z.object({ adapterId: z.string().default("opencode") }).optional(),
+    result: z.object({ models: z.array(AgentModelInfoSchema) }),
+  },
+  "agent.sessions.list": {
+    params: z.object({ adapterId: z.string().default("opencode") }).optional(),
+    result: z.object({ sessions: z.array(AgentSessionSummarySchema) }),
+  },
+  "agent.sessions.create": {
+    params: AgentSessionCreateParamsSchema,
+    result: AgentSessionSummarySchema,
+  },
+  "agent.sessions.get": {
+    params: AgentSessionIdParamsSchema,
+    result: z.object({
+      session: AgentSessionSummarySchema,
+      messages: z.array(AgentMessageSchema),
+    }),
+  },
+  "agent.sessions.delete": {
+    params: AgentSessionIdParamsSchema,
+    result: OkResultSchema,
+  },
+  "agent.prompt.send": {
+    params: AgentPromptSendParamsSchema,
+    result: OkResultSchema,
+  },
+  "agent.prompt.abort": {
+    params: AgentSessionIdParamsSchema,
+    result: OkResultSchema,
+  },
+  "agent.permission.respond": {
+    params: AgentPermissionRespondParamsSchema,
+    result: OkResultSchema,
+  },
+  "agent.config.setMode": {
+    params: AgentSetModeParamsSchema,
+    result: z.object({ mode: AgentModeSchema }),
+  },
+} as const;
+
+export type RpcMethod = keyof typeof RpcMethodSchemas;
+export type RpcParams<M extends RpcMethod> = z.infer<(typeof RpcMethodSchemas)[M]["params"]>;
+export type RpcResult<M extends RpcMethod> = z.infer<(typeof RpcMethodSchemas)[M]["result"]>;
+
+export const EventTopicSchemas = {
+  "session.stateChanged": WorkspaceInfoSchema,
+  "fs.watchEvents": FsWatchEventsPayloadSchema,
+  "git.statusChanged": GitStatusResultSchema,
+  "pty.data": PtyDataEventSchema,
+  "pty.exit": PtyExitEventSchema,
+  "agent.session.updated": AgentSessionSummarySchema,
+  "agent.message.delta": AgentMessageDeltaEventSchema,
+  "agent.tool.updated": AgentToolUpdatedEventSchema,
+  "agent.permission.requested": AgentPermissionRequestSchema,
+  "agent.status": AgentStatusEventSchema,
+  "agent.mode.changed": z.object({ adapterId: z.string(), mode: AgentModeSchema }),
+} as const;
+
+export type EventTopic = keyof typeof EventTopicSchemas;
+export type EventPayload<T extends EventTopic> = z.infer<(typeof EventTopicSchemas)[T]>;
