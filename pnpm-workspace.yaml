@@ -8,3 +8,4 @@ onlyBuiltDependencies:
 allowBuilds:
   esbuild: true
   node-pty: true
+  opencode-ai: false
