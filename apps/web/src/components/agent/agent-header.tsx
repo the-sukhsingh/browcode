@@ -1,0 +1,224 @@
+import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
+import {
+  BotIcon,
+  CheckIcon,
+  ChevronsUpDownIcon,
+  HistoryIcon,
+  MessageSquarePlusIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import * as React from "react";
+
+function StatusDot({ status }: { status: "ok" | "busy" | "off" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "size-1.5 shrink-0 rounded-full",
+        status === "ok" && "bg-[#3fb950]",
+        status === "busy" && "animate-pulse bg-primary",
+        status === "off" && "bg-muted-foreground/50",
+      )}
+    />
+  );
+}
+
+export function AgentHeader({
+  adapters,
+  activeAdapterId,
+  isRunning,
+  sessions,
+  activeSession,
+  onSelectSession,
+  onNewSession,
+  onDeleteSession,
+}: {
+  adapters: AgentAdapterInfo[];
+  activeAdapterId: string;
+  isRunning: boolean;
+  sessions: AgentSessionSummary[];
+  activeSession: AgentSessionSummary | null;
+  onSelectSession: (id: string) => void;
+  onNewSession: () => void;
+  onDeleteSession: (id: string) => void;
+}) {
+  const activeAdapter = adapters.find((a) => a.id === activeAdapterId);
+  const agentStatus = !activeAdapter?.available ? "off" : isRunning ? "busy" : "ok";
+
+  return (
+    <div className="flex h-10 min-w-0 shrink-0 items-center gap-1 border-b px-1.5">
+      {/* Agent picker */}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 shrink-0 gap-1.5 px-2 text-[12px] font-semibold"
+              aria-label={`Agent: ${activeAdapter?.displayName ?? "OpenCode"}`}
+            />
+          }
+        >
+          <BotIcon className="size-3.5 text-primary" />
+          {activeAdapter?.displayName ?? "OpenCode"}
+          <StatusDot status={agentStatus} />
+          <ChevronsUpDownIcon className="size-3 text-muted-foreground" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-60">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Agent</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={activeAdapterId}>
+              {adapters.length === 0 && (
+                <DropdownMenuRadioItem value={activeAdapterId} disabled>
+                  Connecting…
+                </DropdownMenuRadioItem>
+              )}
+              {adapters.map((a) => (
+                <DropdownMenuRadioItem key={a.id} value={a.id} disabled={!a.available} closeOnClick>
+                  <div className="flex min-w-0 flex-col">
+                    <span>{a.displayName}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">
+                      {a.available ? (a.version ?? "Ready") : (a.reason ?? "Unavailable")}
+                    </span>
+                  </div>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <span className="shrink-0 text-muted-foreground/40" aria-hidden="true">
+        /
+      </span>
+
+      {/* Session picker */}
+      <SessionPicker
+        sessions={sessions}
+        activeSession={activeSession}
+        onSelect={onSelectSession}
+      />
+
+      <div className="flex shrink-0 items-center">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button variant="ghost" size="icon-sm" aria-label="New chat" onClick={onNewSession} />
+            }
+          >
+            <MessageSquarePlusIcon />
+          </TooltipTrigger>
+          <TooltipContent>New chat</TooltipContent>
+        </Tooltip>
+        {activeSession && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Delete chat"
+                  className="hover:bg-destructive/15 hover:text-destructive"
+                  onClick={() => onDeleteSession(activeSession.id)}
+                />
+              }
+            >
+              <Trash2Icon />
+            </TooltipTrigger>
+            <TooltipContent>Delete chat</TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function formatAgo(ts: number): string {
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return "now";
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h}h`;
+  return `${Math.round(h / 24)}d`;
+}
+
+function SessionPicker({
+  sessions,
+  activeSession,
+  onSelect,
+}: {
+  sessions: AgentSessionSummary[];
+  activeSession: AgentSessionSummary | null;
+  onSelect: (id: string) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 min-w-0 flex-1 justify-start gap-1.5 px-2 text-[12px] font-normal text-muted-foreground hover:text-foreground"
+            aria-label="Switch chat"
+          />
+        }
+      >
+        <HistoryIcon className="size-3.5" />
+        <span className="min-w-0 flex-1 truncate text-left">{activeSession?.title ?? "No chat"}</span>
+        <ChevronsUpDownIcon className="size-3" />
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 p-0">
+        <Command>
+          <CommandInput placeholder="Search chats…" />
+          <CommandList>
+            <CommandEmpty>No chats yet.</CommandEmpty>
+            <CommandGroup heading="Recent">
+              {sessions.map((s) => (
+                <CommandItem
+                  key={s.id}
+                  value={`${s.title} ${s.id}`}
+                  onSelect={() => {
+                    onSelect(s.id);
+                    setOpen(false);
+                  }}
+                >
+                  <CheckIcon
+                    className={cn("size-3.5", s.id === activeSession?.id ? "opacity-100" : "opacity-0")}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{s.title}</span>
+                  {s.status === "running" && <StatusDot status="busy" />}
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {formatAgo(s.updatedAt)}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}

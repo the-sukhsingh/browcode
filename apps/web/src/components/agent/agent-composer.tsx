@@ -1,0 +1,532 @@
+import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
+import {
+  ArrowUpIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  CodeIcon,
+  FileCodeIcon,
+  ImageIcon,
+  PaperclipIcon,
+  PlusIcon,
+  ShieldCheckIcon,
+  SquareIcon,
+  XIcon,
+  ZapIcon,
+} from "lucide-react";
+import * as React from "react";
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
+export interface SelectionContext {
+  path: string;
+  startLine: number;
+  endLine: number;
+  text: string;
+}
+
+type ModelRef = { providerId: string; modelId: string };
+
+export function AgentComposer({
+  disabled,
+  isRunning,
+  models,
+  selectedModel,
+  onSelectModel,
+  mode,
+  onModeChange,
+  selectionContext,
+  searchFiles,
+  onSend,
+  onStop,
+}: {
+  disabled?: boolean;
+  isRunning: boolean;
+  models: AgentModelInfo[];
+  selectedModel: ModelRef | null;
+  onSelectModel: (m: ModelRef) => void;
+  mode: AgentMode;
+  onModeChange: (m: AgentMode) => void;
+  selectionContext: SelectionContext | null;
+  searchFiles: (query: string) => Promise<string[]>;
+  onSend: (text: string, attachments: AgentContextAttachment[]) => Promise<void> | void;
+  onStop: () => void;
+}) {
+  const [text, setText] = React.useState("");
+  const [attachments, setAttachments] = React.useState<AgentContextAttachment[]>([]);
+  const [mentions, setMentions] = React.useState<string[]>([]);
+  const [mentionOpen, setMentionOpen] = React.useState(false);
+  const [mentionIndex, setMentionIndex] = React.useState(0);
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const imageInputRef = React.useRef<HTMLInputElement>(null);
+  const searchSeq = React.useRef(0);
+
+  const canSend = !disabled && (text.trim().length > 0 || attachments.length > 0);
+
+  const updateMentions = async (value: string) => {
+    const match = /(?:^|\s)@([^\s]*)$/.exec(value);
+    if (!match) {
+      setMentionOpen(false);
+      return;
+    }
+    const seq = ++searchSeq.current;
+    try {
+      const files = await searchFiles(match[1] ?? "");
+      if (seq !== searchSeq.current) return;
+      setMentions(files);
+      setMentionIndex(0);
+      setMentionOpen(files.length > 0);
+    } catch {
+      setMentionOpen(false);
+    }
+  };
+
+  const applyMention = (filePath: string) => {
+    setText((prev) => prev.replace(/(^|\s)@([^\s]*)$/, "$1"));
+    setAttachments((prev) =>
+      prev.some((a) => a.kind === "file" && a.path === filePath)
+        ? prev
+        : [...prev, { kind: "file", path: filePath }],
+    );
+    setMentionOpen(false);
+  };
+
+  const attachImages = async (files: FileList | null) => {
+    if (!files) return;
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith("image/")) continue;
+      const dataUrl = await readAsDataUrl(file);
+      setAttachments((prev) => [
+        ...prev,
+        {
+          kind: "image",
+          filename: file.name || "pasted-image.png",
+          mimeType: file.type,
+          dataBase64: dataUrl.split(",")[1] ?? "",
+        },
+      ]);
+    }
+  };
+
+  const attachSelection = () => {
+    if (!selectionContext) return;
+    setAttachments((prev) => [...prev, { kind: "selection", ...selectionContext }]);
+  };
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canSend || isRunning) return;
+    const toSend = attachments;
+    const body = text.trim();
+    setText("");
+    setAttachments([]);
+    setMentionOpen(false);
+    await onSend(body, toSend);
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mentionOpen && mentions.length > 0) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setMentionIndex((i) => (i + 1) % mentions.length);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setMentionIndex((i) => (i - 1 + mentions.length) % mentions.length);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        const pick = mentions[mentionIndex];
+        if (pick) applyMention(pick);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMentionOpen(false);
+        return;
+      }
+    }
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      formRef.current?.requestSubmit();
+    }
+  };
+
+  return (
+    <form ref={formRef} onSubmit={submit} className="relative shrink-0 p-2">
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          void attachImages(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {mentionOpen && mentions.length > 0 && (
+        <div
+          role="listbox"
+          aria-label="Workspace files"
+          className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
+        >
+          <div className="px-2 py-1 text-[11px] text-muted-foreground">Attach file</div>
+          {mentions.map((fp, i) => (
+            <button
+              key={fp}
+              type="button"
+              role="option"
+              aria-selected={i === mentionIndex}
+              onMouseEnter={() => setMentionIndex(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applyMention(fp)}
+              className={cn(
+                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-mono text-[12px]",
+                i === mentionIndex ? "bg-accent text-accent-foreground" : "text-foreground",
+              )}
+            >
+              <FileCodeIcon className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="truncate">{fp}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <InputGroup className="rounded-xl bg-card dark:bg-card">
+        {attachments.length > 0 && (
+          <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
+            {attachments.map((att, idx) => (
+              <Attachment key={idx} size="xs" className="min-w-0">
+                <AttachmentMedia>
+                  {att.kind === "image" ? (
+                    <ImageIcon />
+                  ) : att.kind === "selection" ? (
+                    <CodeIcon />
+                  ) : (
+                    <FileCodeIcon />
+                  )}
+                </AttachmentMedia>
+                <AttachmentContent>
+                  <AttachmentTitle className="max-w-[12rem] font-mono text-[11px]">
+                    {attachmentLabel(att)}
+                  </AttachmentTitle>
+                </AttachmentContent>
+                <AttachmentActions>
+                  <AttachmentAction
+                    aria-label={`Remove ${attachmentLabel(att)}`}
+                    onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                  >
+                    <XIcon />
+                  </AttachmentAction>
+                </AttachmentActions>
+              </Attachment>
+            ))}
+          </InputGroupAddon>
+        )}
+
+        <InputGroupTextarea
+          rows={2}
+          value={text}
+          disabled={disabled}
+          onChange={(e) => {
+            setText(e.target.value);
+            void updateMentions(e.target.value);
+          }}
+          onPaste={(e) => {
+            if (e.clipboardData.files.length > 0) void attachImages(e.clipboardData.files);
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setMentionOpen(false)}
+          placeholder="Ask OpenCode to change your code…"
+          aria-label="Message"
+          className="max-h-48 min-h-14 px-3 pt-2.5 text-[13px]"
+        />
+
+        <InputGroupAddon align="block-end" className="gap-1 px-1.5 pb-1.5">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <InputGroupButton
+                  size="icon-sm"
+                  variant="ghost"
+                  className="rounded-full"
+                  aria-label="Add context"
+                  disabled={disabled}
+                />
+              }
+            >
+              <PlusIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" side="top" className="w-56">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Add context</DropdownMenuLabel>
+                <DropdownMenuItem
+                  onClick={() => imageInputRef.current?.click()}
+                >
+                  <ImageIcon />
+                  Image
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={!selectionContext}
+                  onClick={attachSelection}
+                >
+                  <CodeIcon />
+                  <span className="min-w-0 truncate">
+                    {selectionContext
+                      ? `Selection ${shortPath(selectionContext.path)}:${selectionContext.startLine}-${selectionContext.endLine}`
+                      : "Editor selection"}
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setText((t) => (t && !/\s$/.test(t) ? `${t} @` : `${t}@`));
+                    void updateMentions(`${text} @`);
+                  }}
+                >
+                  <PaperclipIcon />
+                  File
+                  <Kbd className="ml-auto">@</Kbd>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {selectionContext && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <InputGroupButton
+                    size="xs"
+                    variant="ghost"
+                    className="max-w-[9rem] font-mono text-[11px] text-muted-foreground"
+                    onClick={attachSelection}
+                  />
+                }
+              >
+                <CodeIcon />
+                <span className="truncate">
+                  {selectionContext.startLine}-{selectionContext.endLine}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                Attach {selectionContext.path}:{selectionContext.startLine}-{selectionContext.endLine}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          <ModePicker mode={mode} onChange={onModeChange} />
+          <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />
+
+          {isRunning ? (
+            <InputGroupButton
+              type="button"
+              size="icon-sm"
+              variant="destructive"
+              className="rounded-full"
+              aria-label="Stop"
+              onClick={onStop}
+            >
+              <SquareIcon className="fill-current" />
+            </InputGroupButton>
+          ) : (
+            <InputGroupButton
+              type="submit"
+              size="icon-sm"
+              variant="default"
+              className="rounded-full"
+              disabled={!canSend}
+              aria-label="Send"
+            >
+              <ArrowUpIcon />
+            </InputGroupButton>
+          )}
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+}
+
+function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMode) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <InputGroupButton
+            size="xs"
+            variant="ghost"
+            aria-label={`Tool approvals: ${mode === "yolo" ? "auto-accept" : "ask"}`}
+            className={cn("ml-auto", mode === "yolo" && "text-[#e3b341] hover:text-[#e3b341]")}
+          />
+        }
+      >
+        {mode === "yolo" ? <ZapIcon /> : <ShieldCheckIcon />}
+        {mode === "yolo" ? "Auto" : "Ask"}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side="top" className="w-64">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Tool approvals</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={mode} onValueChange={(v) => onChange(v as AgentMode)}>
+            <DropdownMenuRadioItem value="ask" closeOnClick>
+              <div className="flex flex-col">
+                <span>Ask before tools</span>
+                <span className="text-[11px] text-muted-foreground">Approve each edit and command</span>
+              </div>
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="yolo" closeOnClick>
+              <div className="flex flex-col">
+                <span>Auto-accept</span>
+                <span className="text-[11px] text-muted-foreground">Run tools without asking</span>
+              </div>
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ModelPicker({
+  models,
+  selected,
+  onSelect,
+}: {
+  models: AgentModelInfo[];
+  selected: ModelRef | null;
+  onSelect: (m: ModelRef) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const current = models.find(
+    (m) => m.providerId === selected?.providerId && m.modelId === selected?.modelId,
+  );
+  const label = current ? modelName(current) : selected?.modelId ?? "Default model";
+
+  const byProvider = React.useMemo(() => {
+    const groups = new Map<string, AgentModelInfo[]>();
+    for (const m of models) {
+      const list = groups.get(m.providerId) ?? [];
+      list.push(m);
+      groups.set(m.providerId, list);
+    }
+    return [...groups.entries()];
+  }, [models]);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <InputGroupButton
+            size="xs"
+            variant="ghost"
+            aria-label={`Model: ${label}`}
+            className="max-w-[10rem] text-muted-foreground hover:text-foreground"
+          />
+        }
+      >
+        <span className="truncate">{label}</span>
+        <ChevronDownIcon />
+      </PopoverTrigger>
+      <PopoverContent align="end" side="top" className="w-72 p-0">
+        <Command>
+          <CommandInput placeholder="Search models…" />
+          <CommandList className="max-h-72">
+            <CommandEmpty>No models found.</CommandEmpty>
+            {byProvider.map(([providerId, list]) => (
+              <CommandGroup key={providerId} heading={providerName(list[0]!)}>
+                {list.map((m) => {
+                  const isSel = m.providerId === selected?.providerId && m.modelId === selected?.modelId;
+                  return (
+                    <CommandItem
+                      key={`${m.providerId}::${m.modelId}`}
+                      value={`${m.displayName} ${m.providerId} ${m.modelId}`}
+                      onSelect={() => {
+                        onSelect({ providerId: m.providerId, modelId: m.modelId });
+                        setOpen(false);
+                      }}
+                    >
+                      <CheckIcon className={cn("size-3.5", isSel ? "opacity-100" : "opacity-0")} />
+                      <span className="truncate">{modelName(m)}</span>
+                    </CommandItem>
+                  );
+                })}
+              </CommandGroup>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Adapter display names are "Provider / Model". */
+function modelName(m: AgentModelInfo) {
+  const i = m.displayName.indexOf(" / ");
+  return i >= 0 ? m.displayName.slice(i + 3) : m.displayName;
+}
+
+function providerName(m: AgentModelInfo) {
+  const i = m.displayName.indexOf(" / ");
+  return i >= 0 ? m.displayName.slice(0, i) : m.providerId;
+}
+
+function shortPath(p: string) {
+  const parts = p.split(/[\\/]/);
+  return parts[parts.length - 1] ?? p;
+}
+
+function attachmentLabel(att: AgentContextAttachment) {
+  switch (att.kind) {
+    case "image":
+      return att.filename;
+    case "selection":
+      return `${shortPath(att.path)}:${att.startLine}-${att.endLine}`;
+    default:
+      return shortPath(att.path);
+  }
+}
+
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
