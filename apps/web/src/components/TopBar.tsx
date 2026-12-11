@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { BrowcodeMark } from "./BrowcodeLogo.js";
 
 export function TopBar() {
   const navigate = useNavigate();
@@ -53,9 +54,7 @@ export function TopBar() {
     <header className="relative flex h-9 shrink-0 select-none items-center justify-between border-b border-[#262b38] bg-[#171a21] px-3">
       <div className="flex items-center gap-2.5">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#e8834a] font-mono text-[11px] font-bold text-[#111317]">
-            B
-          </span>
+          <BrowcodeMark size={22} />
           <span className="text-xs font-semibold tracking-tight text-[#eceef2]">
             Browcode
           </span>

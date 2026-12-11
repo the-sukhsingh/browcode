@@ -2,6 +2,7 @@ import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Lock, Terminal } from "lucide-react";
 import { useState } from "react";
+import { BrowcodeMark } from "../components/BrowcodeLogo.js";
 import { getDefaultRelayUrl, loadReconnectSession } from "../lib/session-storage.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
@@ -56,10 +57,8 @@ export function LandingPage() {
     <div className="flex h-full items-center justify-center overflow-y-auto bg-[#111317] p-4">
       <div className="w-full max-w-md rounded-xl border border-[#262b38] bg-[#171a21] p-6 shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
         <div className="mb-6 flex select-none items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#e8834a] font-mono text-sm font-bold text-[#111317]">
-              B
-            </span>
+          <div className="flex items-center gap-3">
+            <BrowcodeMark size={38} />
             <div>
               <h1 className="text-sm font-semibold tracking-[-0.02em] text-[#eceef2]">
                 Browcode
