@@ -13,8 +13,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #090b10;
+    color: #edf0f7;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
@@ -25,10 +25,9 @@
     font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
-  /* Subtle thin scrollbars globally */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    scrollbar-color: rgba(148, 163, 184, 0.16) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -41,19 +40,19 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.11);
+    background: rgba(148, 163, 184, 0.14);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(148, 163, 184, 0.28);
   }
 }
 
 /* Ultra-thin horizontal scrollbar for editor & terminal tab strips */
 .tabs-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  scrollbar-color: rgba(129, 140, 248, 0.22) transparent;
 }
 
 .tabs-scrollbar::-webkit-scrollbar {
@@ -65,19 +64,26 @@
 }
 
 .tabs-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(148, 163, 184, 0.18);
   border-radius: 9999px;
 }
 
 .tabs-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(56, 189, 248, 0.45);
 }
 
-/* Subtle tactile button press */
+/* Tactile button press feedback */
 .btn-tactile {
-  transition: transform 140ms var(--ease-out-snappy), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition: transform 140ms var(--ease-out-snappy), background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 160ms ease;
 }
 
 .btn-tactile:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+/* Subtle ambient glow for empty editor / landing hero */
+.bg-ide-aurora {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 90%, rgba(99, 102, 241, 0.07), transparent 70%);
 }
