@@ -227,7 +227,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="rounded-xl border-transparent bg-card shadow-[0_0_0_1px_oklch(1_0_0/0.08)] has-[[data-slot=input-group-control]:focus-visible]:shadow-none dark:bg-card">
+      <InputGroup className="rounded-xl border-transparent bg-control ring-1 ring-line shadow-xs has-[[data-slot=input-group-control]:focus-visible]:shadow-none">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (

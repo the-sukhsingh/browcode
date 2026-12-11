@@ -124,6 +124,7 @@
   --font-heading: var(--font-sans);
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-control: var(--control);
   --color-line: var(--line);
   --color-hairline: var(--hairline);
   --color-surface: var(--surface);
@@ -205,6 +206,7 @@
   --destructive: oklch(63.7% 0.237 25.331);
   --border: oklch(93.5% 0 0);
   --border-strong: oklch(87% 0 0);
+  --control: #fff;
   --line: oklch(14.5% 0 0 / 0.1);
   --hairline: oklch(93.5% 0 0);
   --input: oklch(14.5% 0 0 / 0.1);
@@ -260,7 +262,8 @@
   --destructive: oklch(57.7% 0.245 27.325);
   --border: oklch(26.9% 0 0);
   --border-strong: oklch(37.1% 0 0);
-  --line: oklch(32% 0 0);
+  --control: oklch(21% 0.006 285.885);
+  --line: oklch(37.1% 0 0);
   --hairline: oklch(26.9% 0 0);
   --input: oklch(32% 0 0);
   --ring: oklch(93.5% 0 0);
@@ -328,7 +331,7 @@
 
 /* Kumo field: white control, 10% ring, focus ring at 50%. */
 .kumo-field {
-  background-color: var(--card);
+  background-color: var(--control);
   box-shadow: 0 0 0 1px var(--line), 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 .kumo-field:focus-within {

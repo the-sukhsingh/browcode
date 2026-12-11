@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-linear-to-b from-[color-mix(in_oklch,var(--primary),white_15%)] to-primary text-white ring-[color-mix(in_oklch,var(--primary),black_10%)] shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--primary),white_30%),0_1px_2px_0_rgb(0_0_0/0.05)] hover:from-[color-mix(in_oklch,var(--primary),white_30%)] hover:to-[color-mix(in_oklch,var(--primary),white_8%)] focus-visible:ring-[color-mix(in_oklch,var(--primary),black_10%)]",
+          "bg-linear-to-b from-[color-mix(in_oklch,var(--primary),white_15%)] to-primary text-white ring-[color-mix(in_oklch,var(--primary),black_10%)] shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--primary),white_30%),0_1px_2px_0_rgb(0_0_0/0.05)] hover:from-[color-mix(in_oklch,var(--primary),white_30%)] hover:to-[color-mix(in_oklch,var(--primary),white_8%)] focus-visible:ring-[color-mix(in_oklch,var(--primary),black_10%)] disabled:opacity-70",
         outline:
           "bg-transparent text-foreground shadow-none ring-line hover:text-foreground hover:ring-foreground/25 aria-expanded:ring-foreground/25",
         secondary:

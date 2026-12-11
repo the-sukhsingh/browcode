@@ -66,7 +66,7 @@ export function SearchPanel() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search workspace..."
-            className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-faint"
+            className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
           />
           <button
             type="button"
@@ -102,7 +102,7 @@ export function SearchPanel() {
           value={includeGlob}
           onChange={(e) => setIncludeGlob(e.target.value)}
           placeholder="Include glob (e.g. *.ts)"
-          className="kumo-field w-full rounded-lg px-2 py-1 text-xs text-foreground outline-none placeholder:text-faint"
+          className="kumo-field w-full rounded-lg px-2 py-1 text-xs text-foreground outline-none placeholder:text-muted-foreground"
         />
       </form>
 

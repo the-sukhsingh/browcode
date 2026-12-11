@@ -76,7 +76,7 @@ export function GitPanel() {
               value={commitMessage}
               onChange={(e) => setCommitMessage(e.target.value)}
               placeholder="Commit message..."
-              className="w-full resize-none kumo-field rounded-lg px-2.5 py-1.5 text-sm text-foreground outline-none placeholder:text-faint"
+              className="w-full resize-none kumo-field rounded-lg px-2.5 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             <button
               type="submit"
