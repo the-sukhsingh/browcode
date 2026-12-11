@@ -1,21 +1,32 @@
 import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { BrowcodeMark } from "../components/BrowcodeLogo.js";
-import { ArrowRightIcon, LockIcon, TerminalIcon } from "../components/icons/index.js";
-import { getDefaultRelayUrl, loadReconnectSession } from "../lib/session-storage.js";
-import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "lucide-react";
+import { useId, useState } from "react";
+import { BrowcodeMark } from "@/components/BrowcodeLogo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { getDefaultRelayUrl, loadReconnectSession } from "@/lib/session-storage";
+import { useBrowcodeStore } from "@/stores/browcode-store";
 
 export function LandingPage() {
   const navigate = useNavigate();
   const connect = useBrowcodeStore((s) => s.connect);
   const restoreSession = useBrowcodeStore((s) => s.restoreSession);
 
+  const pairingId = useId();
+  const relayId = useId();
+  const errorId = useId();
+
   const [pairingInput, setPairingInput] = useState("");
   const [relayUrl, setRelayUrl] = useState(() => getDefaultRelayUrl());
+  const [editingRelay, setEditingRelay] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const savedSession = loadReconnectSession();
+
+  const daemonCommand = `npx browcode ./project --relay ${relayUrl}`;
 
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,100 +64,155 @@ export function LandingPage() {
     }
   };
 
+  const copyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(daemonCommand);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard can be unavailable on insecure origins; the command stays selectable.
+    }
+  };
+
   return (
-    <div className="flex h-full items-center justify-center overflow-y-auto bg-[#111317] p-4">
-      <div className="w-full max-w-md rounded-xl border border-[#262b38] bg-[#171a21] p-6 shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
-        <div className="mb-6 flex select-none items-center justify-between">
-          <div className="flex items-center gap-3">
-            <BrowcodeMark size={38} />
-            <div>
-              <h1 className="text-sm font-semibold tracking-[-0.02em] text-[#eceef2]">
-                Browcode
-              </h1>
-              <p className="text-[11.5px] text-[#9da5b4]">
-                Encrypted browser IDE &amp; OpenCode bridge
-              </p>
-            </div>
+    <div className="flex h-full overflow-y-auto bg-background p-6">
+      <main className="m-auto flex w-full max-w-[400px] flex-col">
+        <header className="mb-8 flex select-none flex-col items-start gap-4">
+          <BrowcodeMark size={36} />
+          <div className="space-y-1">
+            <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
+              Connect to Browcode
+            </h1>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              Paste the pairing link or code your daemon printed.
+            </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#3fb950]/30 bg-[#1b3826]/60 px-2 py-0.5 text-[10px] font-medium text-[#7ee787]">
-            <LockIcon className="h-2.5 w-2.5" accentColor="#3fb950" />
-            E2EE
-          </span>
-        </div>
+        </header>
 
         {savedSession && (
-          <div className="mb-5 flex select-none items-center justify-between rounded-lg border border-[#262b38] bg-[#1d212b] p-3">
-            <div className="min-w-0">
-              <div className="truncate text-xs font-medium text-[#eceef2]">
-                Resume {savedSession.workspaceName}
-              </div>
-              <div className="font-mono text-[10.5px] text-[#677084]">
-                {savedSession.roomId.slice(0, 12)}...
-              </div>
-            </div>
+          <>
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleResume()}
-              className="btn-tactile flex shrink-0 items-center gap-1 rounded-md bg-[#e8834a] px-3 py-1.5 text-xs font-semibold text-[#111317] hover:bg-[#f0945f] disabled:opacity-40"
+              className="btn-tactile group flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-left outline-none transition-colors hover:border-input hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
             >
-              Resume
-              <ArrowRightIcon className="h-3.5 w-3.5" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-medium text-foreground">
+                  Resume {savedSession.workspaceName}
+                </span>
+                <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                  {savedSession.roomId.slice(0, 12)}…
+                </span>
+              </span>
+              <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
             </button>
-          </div>
+            <div className="my-5 flex select-none items-center gap-3 text-[11px] text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              or pair a new workspace
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </>
         )}
 
-        <form onSubmit={(e) => void handleConnect(e)} className="space-y-3.5">
-          <div>
-            <label className="mb-1.5 block select-none text-[11.5px] font-medium text-[#9da5b4]">
-              Pairing URL or Code
-            </label>
-            <input
-              value={pairingInput}
-              onChange={(e) => setPairingInput(e.target.value)}
-              placeholder="http://.../connect#room.secret or room.secret"
-              className="w-full rounded-md border border-[#262b38] bg-[#111317] px-3 py-2 font-mono text-xs text-[#eceef2] outline-none placeholder:text-[#677084] focus:border-[#e8834a]"
-            />
-          </div>
+        <form onSubmit={(e) => void handleConnect(e)} className="flex flex-col gap-3">
+          <label htmlFor={pairingId} className="sr-only">
+            Pairing link or code
+          </label>
+          <Input
+            id={pairingId}
+            autoFocus
+            autoComplete="off"
+            spellCheck={false}
+            value={pairingInput}
+            onChange={(e) => setPairingInput(e.target.value)}
+            placeholder="Pairing link or code"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            className="h-10 px-3 font-mono text-[13px] md:text-[13px]"
+          />
 
-          <div>
-            <label className="mb-1.5 block select-none text-[11.5px] font-medium text-[#9da5b4]">
-              Relay Server
-            </label>
-            <input
-              value={relayUrl}
-              onChange={(e) => setRelayUrl(e.target.value)}
-              placeholder="ws://127.0.0.1:8787/ws"
-              className="w-full rounded-md border border-[#262b38] bg-[#111317] px-3 py-2 font-mono text-xs text-[#eceef2] outline-none placeholder:text-[#677084] focus:border-[#e8834a]"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-md border border-[#f85149]/35 bg-[#3d2124] px-3 py-2 text-xs text-[#ffaba8]">
-              {error}
+          {editingRelay && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={relayId} className="text-[12px] text-muted-foreground">
+                Relay server
+              </label>
+              <Input
+                id={relayId}
+                autoFocus
+                spellCheck={false}
+                value={relayUrl}
+                onChange={(e) => setRelayUrl(e.target.value)}
+                placeholder="ws://127.0.0.1:8787/ws"
+                className="h-9 px-3 font-mono text-[12px] md:text-[12px]"
+              />
             </div>
           )}
 
-          <button
+          {error && (
+            <p id={errorId} role="alert" className="text-[12px] leading-relaxed text-destructive">
+              {error}
+            </p>
+          )}
+
+          <Button
             type="submit"
             disabled={busy || !pairingInput.trim()}
-            className="btn-tactile flex w-full items-center justify-center gap-2 rounded-md bg-[#e8834a] px-4 py-2 text-xs font-semibold text-[#111317] hover:bg-[#f0945f] disabled:cursor-not-allowed disabled:opacity-35"
+            className="btn-tactile h-10 w-full text-[13px] font-semibold hover:bg-[#f0945f] disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
           >
-            {busy ? "Establishing E2EE Channel..." : "Connect"}
-            <ArrowRightIcon className="h-3.5 w-3.5" />
-          </button>
+            {busy ? (
+              <>
+                <Spinner className="size-3.5" />
+                Connecting…
+              </>
+            ) : (
+              <>
+                Connect
+                <ArrowRightIcon className="size-3.5" />
+              </>
+            )}
+          </Button>
+
+          {!editingRelay && (
+            <p className="flex min-w-0 select-none items-center justify-center gap-1.5 text-[11.5px] text-muted-foreground">
+              <span className="shrink-0">Relay</span>
+              <span className="truncate font-mono text-foreground/70">{relayUrl}</span>
+              <button
+                type="button"
+                onClick={() => setEditingRelay(true)}
+                className="shrink-0 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                Change
+              </button>
+            </p>
+          )}
         </form>
 
-        <div className="mt-5 rounded-lg border border-[#262b38] bg-[#111317] p-3">
-          <div className="mb-1.5 flex select-none items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#677084]">
-            <TerminalIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
-            Daemon Command
+        <footer className="mt-10 flex flex-col gap-2 border-t border-border pt-5">
+          <span className="select-none text-[12px] text-muted-foreground">
+            No daemon running? Start one in your project:
+          </span>
+          <div className="flex items-center gap-2 rounded-lg bg-muted/60 py-1.5 pr-1.5 pl-3">
+            <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-foreground/90">
+              {daemonCommand}
+            </code>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => void copyCommand()}
+              aria-label={copied ? "Copied" : "Copy command"}
+              className="shrink-0 text-muted-foreground hover:text-foreground"
+            >
+              {copied ? <CheckIcon /> : <CopyIcon />}
+            </Button>
           </div>
-          <pre className="overflow-x-auto font-mono text-[11px] text-[#eceef2]">
-            npx browcode ./project --relay {relayUrl}
-          </pre>
-        </div>
-      </div>
+          <span className="mt-2 flex select-none items-center gap-1.5 text-[11px] text-muted-foreground">
+            <LockIcon className="size-3" />
+            End-to-end encrypted. The relay only sees ciphertext.
+          </span>
+        </footer>
+      </main>
     </div>
   );
 }
