@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
+import { ThemeToggle } from "./ThemeToggle.js";
 import {
   ChatIcon,
   GitBranchIcon,
@@ -46,41 +47,41 @@ export function TopBar() {
   const connDot =
     connectionState.status === "connected"
       ? connectionState.mode === "webrtc"
-        ? { label: "P2P", dot: "bg-[#3fb950]" }
-        : { label: "Relay", dot: "bg-[#58a6ff]" }
-      : { label: connectionState.status, dot: "bg-[#d29922]" };
+        ? { label: "P2P", dot: "bg-success" }
+        : { label: "Relay", dot: "bg-info" }
+      : { label: connectionState.status, dot: "bg-warning" };
 
   return (
-    <header className="relative flex h-9 shrink-0 select-none items-center justify-between border-b border-[#262b38] bg-[#171a21] px-3">
+    <header className="relative flex h-9 shrink-0 select-none items-center justify-between border-b border-border bg-surface px-3">
       <div className="flex items-center gap-2.5">
         <div className="flex items-center gap-2">
           <BrowcodeMark size={22} />
-          <span className="text-xs font-semibold tracking-tight text-[#eceef2]">
+          <span className="text-xs font-semibold tracking-tight text-foreground">
             Browcode
           </span>
         </div>
 
-        <span className="text-[#3a4254]">/</span>
+        <span className="text-border-strong">/</span>
 
         <button
           type="button"
           onClick={() => void openWorkspacePicker()}
-          className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-[#eceef2] ${
+          className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-foreground ${
             sessionInfo?.workspace.allowWorkspaceSwitch
-              ? "btn-tactile hover:bg-[#232834]"
+              ? "btn-tactile hover:bg-surface-hover"
               : "cursor-default"
           }`}
           title={sessionInfo?.workspace.rootPath}
         >
-          <WorkspaceIcon className="h-3.5 w-3.5 text-[#9da5b4]" accentColor="#e8834a" />
+          <WorkspaceIcon className="h-3.5 w-3.5 text-muted-foreground" accentColor="#e8834a" />
           <span className="max-w-[160px] truncate font-medium">
             {sessionInfo?.workspace.name ?? "Connecting..."}
           </span>
         </button>
 
         {gitStatus?.isRepo && gitStatus.branch && (
-          <div className="hidden items-center gap-1 rounded border border-[#262b38] bg-[#111317] px-1.5 py-0.5 text-[11px] text-[#9da5b4] sm:flex">
-            <GitBranchIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
+          <div className="hidden items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground sm:flex">
+            <GitBranchIcon className="h-3 w-3 text-muted-foreground" accentColor="#e8834a" />
             <span className="font-mono">{gitStatus.branch}</span>
           </div>
         )}
@@ -89,13 +90,13 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => setQuickOpenVisible(true)}
-        className="btn-tactile hidden w-64 items-center justify-between rounded-md border border-[#262b38] bg-[#111317] px-2.5 py-1 text-[11px] text-[#677084] hover:border-[#3a4254] hover:text-[#9da5b4] md:flex"
+        className="btn-tactile hidden w-64 items-center justify-between rounded-md border border-border bg-background px-2.5 py-1 text-[11px] text-faint hover:border-border-strong hover:text-muted-foreground md:flex"
       >
         <span className="flex items-center gap-2">
-          <SearchIcon className="h-3 w-3 text-[#677084]" accentColor="#9da5b4" />
+          <SearchIcon className="h-3 w-3 text-faint" accentColor="#9da5b4" />
           <span>Search files...</span>
         </span>
-        <kbd className="rounded border border-[#262b38] bg-[#171a21] px-1.5 font-mono text-[10px] text-[#9da5b4]">
+        <kbd className="rounded border border-border bg-surface px-1.5 font-mono text-[10px] text-muted-foreground">
           Ctrl+P
         </kbd>
       </button>
@@ -103,7 +104,7 @@ export function TopBar() {
       <div className="flex items-center gap-1">
         <span
           title={`Transport: ${connDot.label}`}
-          className="mr-1 hidden items-center gap-1.5 rounded-full border border-[#262b38] bg-[#111317] px-2 py-0.5 text-[10px] font-medium text-[#9da5b4] sm:inline-flex"
+          className="mr-1 hidden items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline-flex"
         >
           <span className={`h-1.5 w-1.5 rounded-full ${connDot.dot}`} />
           {connDot.label}
@@ -115,8 +116,8 @@ export function TopBar() {
           onClick={toggleLeftPanel}
           className={`btn-tactile rounded p-1.5 ${
             showLeftPanel
-              ? "bg-[#232834] text-[#eceef2]"
-              : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
+              ? "bg-surface-hover text-foreground"
+              : "text-faint hover:bg-muted hover:text-muted-foreground"
           }`}
         >
           <PanelLeftIcon
@@ -130,8 +131,8 @@ export function TopBar() {
           onClick={toggleTerminal}
           className={`btn-tactile rounded p-1.5 ${
             showTerminal
-              ? "bg-[#232834] text-[#eceef2]"
-              : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
+              ? "bg-surface-hover text-foreground"
+              : "text-faint hover:bg-muted hover:text-muted-foreground"
           }`}
         >
           <TerminalIcon
@@ -145,8 +146,8 @@ export function TopBar() {
           onClick={toggleChat}
           className={`btn-tactile rounded p-1.5 ${
             showChat
-              ? "bg-[#232834] text-[#eceef2]"
-              : "text-[#677084] hover:bg-[#1d212b] hover:text-[#9da5b4]"
+              ? "bg-surface-hover text-foreground"
+              : "text-faint hover:bg-muted hover:text-muted-foreground"
           }`}
         >
           <ChatIcon
@@ -155,6 +156,8 @@ export function TopBar() {
           />
         </button>
 
+        <ThemeToggle />
+
         <button
           type="button"
           title="Disconnect"
@@ -162,15 +165,15 @@ export function TopBar() {
             disconnect();
             void navigate({ to: "/" });
           }}
-          className="btn-tactile ml-1 rounded p-1.5 text-[#677084] hover:bg-[#3d2124] hover:text-[#f85149]"
+          className="btn-tactile ml-1 rounded p-1.5 text-faint hover:bg-danger-bg hover:text-destructive"
         >
           <LogOutIcon className="h-3.5 w-3.5" />
         </button>
       </div>
 
       {wsPickerOpen && (
-        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg border border-[#2d3343] bg-[#171a21] p-1 shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
-          <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-[#677084]">
+        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg border border-input bg-surface p-1 shadow-[0_16px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
+          <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-faint">
             Switch Workspace
           </div>
           <div className="max-h-60 overflow-y-auto">
@@ -179,11 +182,11 @@ export function TopBar() {
                 key={d.path}
                 type="button"
                 onClick={() => void switchWorkspace(d.path)}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs text-[#eceef2] hover:bg-[#232834]"
+                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs text-foreground hover:bg-surface-hover"
               >
                 <span className="truncate">{d.name}</span>
                 {d.isGitRepo && (
-                  <span className="rounded border border-[#262b38] bg-[#111317] px-1 text-[10px] text-[#e8834a]">
+                  <span className="rounded border border-border bg-background px-1 text-[10px] text-primary">
                     git
                   </span>
                 )}

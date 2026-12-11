@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -75,7 +76,8 @@ export function LandingPage() {
   };
 
   return (
-    <div className="flex h-full overflow-y-auto bg-background p-6">
+    <div className="relative flex h-full overflow-y-auto bg-background p-6">
+      <ThemeToggle className="absolute top-4 right-4" />
       <main className="m-auto flex w-full max-w-[400px] flex-col">
         <header className="mb-8 flex select-none flex-col items-start gap-4">
           <BrowcodeMark size={36} />
@@ -158,7 +160,7 @@ export function LandingPage() {
           <Button
             type="submit"
             disabled={busy || !pairingInput.trim()}
-            className="btn-tactile h-10 w-full text-[13px] font-semibold hover:bg-[#f0945f] disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+            className="btn-tactile h-10 w-full text-[13px] font-semibold hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
           >
             {busy ? (
               <>
