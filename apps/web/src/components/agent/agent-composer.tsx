@@ -215,7 +215,7 @@ export function AgentComposer({
           ref={listRef}
           role="listbox"
           aria-label="Workspace files"
-          className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
+          className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
         >
           <div className="px-2 py-1 text-[11px] text-muted-foreground">Attach file</div>
           {mentions.map((fp, i) => (
@@ -240,7 +240,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="rounded-xl bg-card dark:bg-card">
+      <InputGroup className="rounded-xl border-transparent bg-card shadow-[0_0_0_1px_oklch(1_0_0/0.08)] has-[[data-slot=input-group-control]:focus-visible]:shadow-none dark:bg-card">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (
@@ -377,12 +377,12 @@ export function AgentComposer({
             <InputGroupButton
               type="button"
               size="icon-sm"
-              variant="destructive"
+              variant="secondary"
               className="rounded-full"
-              aria-label="Stop"
+              aria-label="Stop the agent"
               onClick={onStop}
             >
-              <SquareIcon className="fill-current" />
+              <SquareIcon className="size-3 fill-current" />
             </InputGroupButton>
           ) : (
             <InputGroupButton

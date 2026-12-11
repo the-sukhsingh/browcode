@@ -1,5 +1,6 @@
 import {
   ChevronRightIcon,
+  CornerDownRightIcon,
   FileIcon,
   FlagIcon,
   FolderIcon,
@@ -138,7 +139,7 @@ export function TodoQueue({ todos, live }: { todos: Todo[]; live: boolean }) {
               <TraceTitle>{pending.length} to do</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>
-          <TraceCollapsibleContent className="max-h-40 overflow-y-auto">
+          <TraceCollapsibleContent className="max-h-40 overflow-y-auto overscroll-contain">
             <Trace className="gap-1.5">
               {pending.map((t) => (
                 <TodoLine key={t.id || t.content} todo={t} live={live} />
@@ -157,7 +158,7 @@ export function TodoQueue({ todos, live }: { todos: Todo[]; live: boolean }) {
               <TraceTitle>{done.length} completed</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>
-          <TraceCollapsibleContent className="max-h-32 overflow-y-auto">
+          <TraceCollapsibleContent className="max-h-32 overflow-y-auto overscroll-contain">
             <Trace className="gap-1.5">
               {done.map((t) => (
                 <TodoLine key={t.id || t.content} todo={t} live={false} />
@@ -205,7 +206,7 @@ export function ChangesTree({
             )}
           </TraceLine>
         </TraceCollapsibleTrigger>
-        <TraceCollapsibleContent className="ml-0 max-h-52 overflow-y-auto border-l-0 pl-0">
+        <TraceCollapsibleContent className="ml-0 max-h-52 overflow-y-auto overscroll-contain border-l-0 pl-0">
           <div className="flex flex-col">
             {tree.map((node) => (
               <FileTreeNode key={node.path} node={node} onOpenFile={onOpenFile} />
@@ -327,16 +328,17 @@ export function Suggestions({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap justify-center gap-1.5">
+    <div className="flex w-full max-w-72 flex-col gap-1">
       {suggestions.map((s) => (
         <Button
           key={s}
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="h-auto max-w-full rounded-full px-3 py-1 text-[12px] font-normal whitespace-normal"
+          className="h-auto w-full justify-start gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-normal whitespace-normal text-muted-foreground hover:text-foreground"
           disabled={disabled}
           onClick={() => onPick(s)}
         >
+          <CornerDownRightIcon className="size-3.5 shrink-0 opacity-60" />
           {s}
         </Button>
       ))}
