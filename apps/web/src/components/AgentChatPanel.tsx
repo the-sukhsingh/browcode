@@ -1,26 +1,35 @@
 import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
-import { AlertTriangleIcon, BotIcon, ShieldAlertIcon } from "lucide-react";
+import { AlertTriangleIcon, BotIcon, LoaderCircleIcon, ShieldAlertIcon } from "lucide-react";
+import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
+import {
+  changedFiles,
+  contextUsage,
+  isEditTool,
+  latestTodos,
+  messageSources,
+} from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
-import { MessageText, ReasoningLine, ToolLine } from "@/components/agent/message-parts";
+import {
+  ChainOfThought,
+  MessageText,
+  Sources,
+  StepList,
+  WorkspaceRootContext,
+} from "@/components/agent/message-parts";
+import {
+  ChangesTree,
+  CheckpointMarker,
+  ContextIndicator,
+  RestoredMarker,
+  Suggestions,
+  TodoQueue,
+} from "@/components/agent/session-elements";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Kbd } from "@/components/ui/kbd";
 import { Message, MessageContent } from "@/components/ui/message";
 import {
@@ -31,15 +40,22 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
-import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { LoaderCircleIcon } from "lucide-react";
+import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
 const ADAPTER_ID = "opencode";
 
+const SUGGESTIONS = [
+  "Explain how this project is structured",
+  "Review my uncommitted changes",
+  "Find and fix failing tests",
+  "Write tests for the selected code",
+];
+
 export function AgentChatPanel() {
   const transport = useBrowcodeStore((s) => s.transport);
+  const sessionInfo = useBrowcodeStore((s) => s.sessionInfo);
   const adapters = useBrowcodeStore((s) => s.adapters);
   const agentMode = useBrowcodeStore((s) => s.agentMode);
   const models = useBrowcodeStore((s) => s.models);
@@ -55,6 +71,8 @@ export function AgentChatPanel() {
   const createAgentSession = useBrowcodeStore((s) => s.createAgentSession);
   const selectAgentSession = useBrowcodeStore((s) => s.selectAgentSession);
   const deleteAgentSession = useBrowcodeStore((s) => s.deleteAgentSession);
+  const revertAgentSession = useBrowcodeStore((s) => s.revertAgentSession);
+  const unrevertAgentSession = useBrowcodeStore((s) => s.unrevertAgentSession);
   const sendAgentPrompt = useBrowcodeStore((s) => s.sendAgentPrompt);
   const abortAgentPrompt = useBrowcodeStore((s) => s.abortAgentPrompt);
   const respondPermission = useBrowcodeStore((s) => s.respondPermission);
@@ -63,15 +81,37 @@ export function AgentChatPanel() {
 
   const adapter = adapters.find((a) => a.id === ADAPTER_ID);
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
-  const messages = activeSessionId ? (messagesBySession[activeSessionId] ?? []) : [];
+  const allMessages = activeSessionId ? (messagesBySession[activeSessionId] ?? []) : [];
   const isRunning = activeSession?.status === "running";
+  const rootPath = sessionInfo?.workspace?.rootPath;
+
+  // A restored checkpoint hides everything from the reverted message onward.
+  const revertIdx = activeSession?.revertMessageId
+    ? allMessages.findIndex((m) => m.id === activeSession.revertMessageId)
+    : -1;
+  const messages = revertIdx >= 0 ? allMessages.slice(0, revertIdx) : allMessages;
+  const hiddenCount = revertIdx >= 0 ? allMessages.length - revertIdx : 0;
+
   const sessionPermissions = pendingPermissions.filter(
     (p) => !activeSessionId || p.sessionId === activeSessionId,
   );
-  const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
-  const handleOpenFile = (fp: string, line?: number) => void openFile(fp, { line });
+  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  const lastIsUser = messages[messages.length - 1]?.role === "user";
+
+  const usage = React.useMemo(() => contextUsage(allMessages, models), [allMessages, models]);
+  const todos = React.useMemo(() => latestTodos(messages), [messages]);
+  const files = React.useMemo(() => changedFiles(messages), [messages]);
+  const showDock = todos.length > 0 || files.length > 0;
+
+  const handleOpenFile = (fp: string, line?: number) => {
+    const rel = rootPath && fp.replace(/\\/g, "/").toLowerCase().startsWith(rootPath.replace(/\\/g, "/").toLowerCase())
+      ? fp.replace(/\\/g, "/").slice(rootPath.replace(/\\/g, "/").replace(/\/$/, "").length + 1)
+      : fp;
+    void openFile(rel, { line });
+  };
 
   return (
+    <WorkspaceRootContext.Provider value={rootPath}>
     <TooltipProvider delay={400}>
       <div className="flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground">
         <AgentHeader
@@ -83,6 +123,7 @@ export function AgentChatPanel() {
           onSelectSession={(id) => void selectAgentSession(id)}
           onNewSession={() => void createAgentSession("New Chat")}
           onDeleteSession={(id) => void deleteAgentSession(id)}
+          trailing={<ContextIndicator usage={usage} />}
         />
 
         {(adapter && !adapter.available) || agentError ? (
@@ -112,7 +153,7 @@ export function AgentChatPanel() {
           <MessageScroller className="min-h-0 flex-1">
             <MessageScrollerViewport>
               <MessageScrollerContent className="gap-5 px-3 py-4">
-                {messages.length === 0 && sessionPermissions.length === 0 && (
+                {messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0 && (
                   <MessageScrollerItem className="my-auto">
                     <Empty className="border-none p-4">
                       <EmptyHeader>
@@ -121,27 +162,51 @@ export function AgentChatPanel() {
                         </EmptyMedia>
                         <EmptyTitle className="text-[14px]">Ask OpenCode</EmptyTitle>
                         <EmptyDescription className="text-[12px]">
-                          Type <Kbd>@</Kbd> to attach files, select lines in the editor to
-                          add them as context, or paste a screenshot.
+                          Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as
+                          context, or paste a screenshot.
                         </EmptyDescription>
                       </EmptyHeader>
+                      <EmptyContent>
+                        <Suggestions
+                          suggestions={SUGGESTIONS}
+                          disabled={!transport}
+                          onPick={(text) => void sendAgentPrompt(text, [])}
+                        />
+                      </EmptyContent>
                     </Empty>
                   </MessageScrollerItem>
                 )}
 
-                {messages.map((msg) => (
-                  <MessageScrollerItem
-                    key={msg.id}
-                    messageId={msg.id}
-                    scrollAnchor={msg.role === "user"}
-                  >
-                    <ChatMessage
-                      message={msg}
-                      streaming={isRunning && msg.id === lastAssistantId}
-                      onOpenFile={handleOpenFile}
-                    />
+                {messages.map((msg, i) => {
+                  const next = messages[i + 1];
+                  const turnEnd = msg.role === "assistant" && next?.role === "user";
+                  return (
+                    <React.Fragment key={msg.id}>
+                      <MessageScrollerItem messageId={msg.id} scrollAnchor={msg.role === "user"}>
+                        <ChatMessage
+                          message={msg}
+                          streaming={isRunning && msg.id === lastAssistant?.id}
+                          onOpenFile={handleOpenFile}
+                        />
+                      </MessageScrollerItem>
+                      {turnEnd && (
+                        <MessageScrollerItem>
+                          <CheckpointMarker
+                            label={checkpointLabel(messages, i)}
+                            disabled={isRunning}
+                            onRestore={() => void revertAgentSession(next.id)}
+                          />
+                        </MessageScrollerItem>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+
+                {hiddenCount > 0 && (
+                  <MessageScrollerItem>
+                    <RestoredMarker hidden={hiddenCount} onUndo={() => void unrevertAgentSession()} />
                   </MessageScrollerItem>
-                ))}
+                )}
 
                 {sessionPermissions.map((perm) => (
                   <MessageScrollerItem key={perm.permissionId}>
@@ -152,16 +217,9 @@ export function AgentChatPanel() {
                   </MessageScrollerItem>
                 ))}
 
-                {isRunning && lastAssistantId === undefined && (
+                {isRunning && (lastIsUser || !lastAssistant) && (
                   <MessageScrollerItem>
-                    <Trace>
-                      <TraceLine status="running">
-                        <TraceIcon>
-                          <LoaderCircleIcon className="animate-spin" />
-                        </TraceIcon>
-                        <TraceTitle>Working</TraceTitle>
-                      </TraceLine>
-                    </Trace>
+                    <WorkingLine />
                   </MessageScrollerItem>
                 )}
               </MessageScrollerContent>
@@ -169,6 +227,13 @@ export function AgentChatPanel() {
             <MessageScrollerButton />
           </MessageScroller>
         </MessageScrollerProvider>
+
+        {showDock && (
+          <div className="mx-2 flex max-h-[40%] shrink-0 flex-col gap-2 overflow-y-auto rounded-t-xl border border-b-0 bg-background/40 px-3 py-2">
+            <TodoQueue todos={todos} live={isRunning} />
+            <ChangesTree files={files} root={rootPath} onOpenFile={(p) => handleOpenFile(p)} />
+          </div>
+        )}
 
         <AgentComposer
           disabled={!transport}
@@ -189,6 +254,35 @@ export function AgentChatPanel() {
         />
       </div>
     </TooltipProvider>
+    </WorkspaceRootContext.Provider>
+  );
+}
+
+/** "Checkpoint" or "Checkpoint · 2 files changed" for the turn ending at `index`. */
+function checkpointLabel(messages: AgentMessage[], index: number) {
+  const files = new Set<string>();
+  for (let i = index; i >= 0; i--) {
+    const m = messages[i]!;
+    if (m.role === "user") break;
+    for (const p of m.parts) {
+      if (p.partType === "tool" && isEditTool(p.toolName) && p.status === "completed") {
+        for (const f of p.diffs?.map((d) => d.path) ?? p.filePaths ?? []) files.add(f);
+      }
+    }
+  }
+  return files.size > 0 ? `Checkpoint · ${files.size} file${files.size === 1 ? "" : "s"} changed` : "Checkpoint";
+}
+
+function WorkingLine() {
+  return (
+    <Trace>
+      <TraceLine status="running">
+        <TraceIcon>
+          <LoaderCircleIcon className="animate-spin" />
+        </TraceIcon>
+        <TraceTitle>Working</TraceTitle>
+      </TraceLine>
+    </Trace>
   );
 }
 
@@ -217,10 +311,11 @@ function ChatMessage({
     );
   }
 
-  // Group consecutive reasoning/tool parts into one Trace so steps read as a timeline.
+  if (message.parts.length === 0) return streaming ? <WorkingLine /> : null;
+
+  // Split the turn into text and runs of steps (reasoning + tools).
   const blocks: Array<
-    | { kind: "text"; key: string; text: string }
-    | { kind: "trace"; key: string; parts: AgentMessage["parts"] }
+    { kind: "text"; key: string; text: string } | { kind: "steps"; key: string; parts: AgentMessage["parts"] }
   > = [];
   message.parts.forEach((part, idx) => {
     if (part.partType === "text") {
@@ -228,33 +323,37 @@ function ChatMessage({
       return;
     }
     const last = blocks[blocks.length - 1];
-    if (last?.kind === "trace") last.parts.push(part);
-    else blocks.push({ kind: "trace", key: `tr${idx}`, parts: [part] });
+    if (last?.kind === "steps") last.parts.push(part);
+    else blocks.push({ kind: "steps", key: `s${idx}`, parts: [part] });
   });
+  const lastBlock = blocks[blocks.length - 1];
+  const sources = messageSources(message);
   const lastPart = message.parts[message.parts.length - 1];
 
   return (
     <Message>
       <MessageContent className="gap-3">
-        {blocks.map((block) =>
-          block.kind === "text" ? (
-            <MessageText key={block.key} text={block.text} onOpenFile={onOpenFile} />
-          ) : (
-            <Trace key={block.key} className="gap-1.5 text-[12.5px]">
-              {block.parts.map((part, i) =>
-                part.partType === "reasoning" ? (
-                  <ReasoningLine
-                    key={part.partId || i}
-                    text={part.text}
-                    running={streaming && part === lastPart}
-                  />
-                ) : part.partType === "tool" ? (
-                  <ToolLine key={part.callId || i} part={part} onOpenFile={onOpenFile} />
-                ) : null,
-              )}
-            </Trace>
-          ),
-        )}
+        {blocks.map((block) => {
+          if (block.kind === "text") {
+            return <MessageText key={block.key} text={block.text} onOpenFile={onOpenFile} />;
+          }
+          const active = streaming && block === lastBlock;
+          // Long runs fold into a Chain of Thought summary; short ones stay inline.
+          if (block.parts.length >= 3) {
+            return (
+              <Trace key={block.key} className="text-[12.5px]">
+                <ChainOfThought
+                  parts={block.parts}
+                  streaming={active}
+                  answering={!active}
+                  onOpenFile={onOpenFile}
+                />
+              </Trace>
+            );
+          }
+          return <StepList key={block.key} parts={block.parts} streaming={active} onOpenFile={onOpenFile} />;
+        })}
+        {!streaming && <Sources urls={sources} />}
         {streaming && lastPart?.partType === "text" && (
           <span className="h-3.5 w-1.5 animate-pulse rounded-sm bg-primary/70" aria-hidden="true" />
         )}
@@ -270,9 +369,7 @@ function PermissionPrompt({
   permission: AgentPermissionRequest;
   onRespond: (decision: "once" | "always" | "reject") => void;
 }) {
-  const pattern = Array.isArray(permission.pattern)
-    ? permission.pattern.join(", ")
-    : permission.pattern;
+  const pattern = Array.isArray(permission.pattern) ? permission.pattern.join(", ") : permission.pattern;
   return (
     <Item variant="outline" size="sm" className="flex-wrap border-[#d29922]/40 bg-[#d29922]/8">
       <ItemMedia variant="icon" className="text-[#e3b341]">
@@ -280,9 +377,7 @@ function PermissionPrompt({
       </ItemMedia>
       <ItemContent className="min-w-0">
         <ItemTitle className="text-[13px]">{permission.title}</ItemTitle>
-        {pattern && (
-          <ItemDescription className="font-mono text-[11px] break-all">{pattern}</ItemDescription>
-        )}
+        {pattern && <ItemDescription className="font-mono text-[11px] break-all">{pattern}</ItemDescription>}
       </ItemContent>
       <ItemActions className="w-full justify-end">
         <Button size="sm" variant="ghost" onClick={() => onRespond("reject")}>

@@ -53,6 +53,7 @@ export function AgentHeader({
   onSelectSession,
   onNewSession,
   onDeleteSession,
+  trailing,
 }: {
   adapters: AgentAdapterInfo[];
   activeAdapterId: string;
@@ -62,6 +63,8 @@ export function AgentHeader({
   onSelectSession: (id: string) => void;
   onNewSession: () => void;
   onDeleteSession: (id: string) => void;
+  /** Extra controls shown before the chat actions, e.g. the context indicator. */
+  trailing?: React.ReactNode;
 }) {
   const activeAdapter = adapters.find((a) => a.id === activeAdapterId);
   const agentStatus = !activeAdapter?.available ? "off" : isRunning ? "busy" : "ok";
@@ -121,6 +124,7 @@ export function AgentHeader({
       />
 
       <div className="flex shrink-0 items-center">
+        {trailing}
         <Tooltip>
           <TooltipTrigger
             render={
