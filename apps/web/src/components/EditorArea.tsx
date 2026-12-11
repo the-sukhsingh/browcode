@@ -1,5 +1,4 @@
 import Editor, { DiffEditor, type Monaco } from "@monaco-editor/react";
-import { GitCompare, Save, X } from "lucide-react";
 import type * as monacoNs from "monaco-editor";
 import { useEffect, useRef } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
@@ -7,6 +6,7 @@ import { detectMonacoLanguage } from "../lib/language.js";
 import { ensureMonacoSetup } from "../lib/monaco-setup.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
+import { CloseIcon, GitDiffIcon, SaveIcon } from "./icons/index.js";
 
 ensureMonacoSetup();
 
@@ -114,7 +114,7 @@ export function EditorArea() {
           {diffTab && (
             <div className="relative flex h-full shrink-0 items-center gap-2 border-r border-[#262b38] bg-[#111317] px-3 text-xs text-[#d29922]">
               <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#d29922]" />
-              <GitCompare className="h-3.5 w-3.5 shrink-0" />
+              <GitDiffIcon className="h-3.5 w-3.5 shrink-0 text-[#9da5b4]" accentColor="#d29922" />
               <span className="font-mono text-[11.5px]">
                 {diffTab.path} ({diffTab.staged ? "staged" : "diff"})
               </span>
@@ -123,7 +123,7 @@ export function EditorArea() {
                 onClick={closeDiffTab}
                 className="btn-tactile rounded p-0.5 text-[#677084] hover:bg-[#232834] hover:text-[#eceef2]"
               >
-                <X className="h-3 w-3" />
+                <CloseIcon className="h-3 w-3" />
               </button>
             </div>
           )}
@@ -164,7 +164,7 @@ export function EditorArea() {
                           : "opacity-0 group-hover:opacity-100"
                     }`}
                   >
-                    <X className="h-3 w-3" />
+                    <CloseIcon className="h-3 w-3" />
                   </button>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export function EditorArea() {
                 onClick={() => void saveTab(activeTab.path)}
                 className="btn-tactile flex items-center gap-1 rounded bg-[#e8834a] px-2 py-0.5 text-[11px] font-semibold text-[#111317] hover:bg-[#f0945f]"
               >
-                <Save className="h-3 w-3" />
+                <SaveIcon className="h-3 w-3" />
                 Save
               </button>
             )}

@@ -1,18 +1,18 @@
 import { useNavigate } from "@tanstack/react-router";
-import {
-  Code2,
-  Files,
-  GitBranch,
-  Loader2,
-  MessageSquare,
-  Search,
-  TerminalSquare,
-} from "lucide-react";
 import { useEffect, useState } from "react";
 import { AgentChatPanel } from "../components/AgentChatPanel.js";
 import { EditorArea } from "../components/EditorArea.js";
 import { FileExplorer } from "../components/FileExplorer.js";
 import { GitPanel } from "../components/GitPanel.js";
+import {
+  ChatIcon,
+  CodeIcon,
+  FilesIcon,
+  GitBranchIcon,
+  SearchIcon,
+  SpinnerIcon,
+  TerminalIcon,
+} from "../components/icons/index.js";
 import { QuickOpenModal } from "../components/QuickOpenModal.js";
 import { SearchPanel } from "../components/SearchPanel.js";
 import { StatusBar } from "../components/StatusBar.js";
@@ -125,7 +125,7 @@ export function IdePage() {
   if (restoring) {
     return (
       <div className="flex h-full select-none items-center justify-center bg-[#111317] text-xs text-[#9da5b4]">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#e8834a]" />
+        <SpinnerIcon className="mr-2 h-4 w-4 text-[#9da5b4]" accentColor="#e8834a" />
         Restoring encrypted session...
       </div>
     );
@@ -158,11 +158,14 @@ export function IdePage() {
             onClick={() => setLeftPanel("files")}
             className={`btn-tactile rounded-md p-2 ${
               showLeftPanel && leftPanel === "files"
-                ? "bg-[#232834] text-[#e8834a]"
+                ? "bg-[#232834] text-[#eceef2]"
                 : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
             }`}
           >
-            <Files className="h-4 w-4" />
+            <FilesIcon
+              className="h-4 w-4"
+              accentColor={showLeftPanel && leftPanel === "files" ? "#e8834a" : undefined}
+            />
           </button>
           <button
             type="button"
@@ -170,11 +173,14 @@ export function IdePage() {
             onClick={() => setLeftPanel("search")}
             className={`btn-tactile rounded-md p-2 ${
               showLeftPanel && leftPanel === "search"
-                ? "bg-[#232834] text-[#e8834a]"
+                ? "bg-[#232834] text-[#eceef2]"
                 : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
             }`}
           >
-            <Search className="h-4 w-4" />
+            <SearchIcon
+              className="h-4 w-4"
+              accentColor={showLeftPanel && leftPanel === "search" ? "#e8834a" : undefined}
+            />
           </button>
           <button
             type="button"
@@ -182,11 +188,14 @@ export function IdePage() {
             onClick={() => setLeftPanel("git")}
             className={`btn-tactile relative rounded-md p-2 ${
               showLeftPanel && leftPanel === "git"
-                ? "bg-[#232834] text-[#e8834a]"
+                ? "bg-[#232834] text-[#eceef2]"
                 : "text-[#677084] hover:bg-[#1d212b] hover:text-[#eceef2]"
             }`}
           >
-            <GitBranch className="h-4 w-4" />
+            <GitBranchIcon
+              className="h-4 w-4"
+              accentColor={showLeftPanel && leftPanel === "git" ? "#e8834a" : undefined}
+            />
             {gitCount > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e8834a] px-1 text-[9px] font-bold tabular-nums text-[#111317]">
                 {gitCount}
@@ -256,23 +265,27 @@ export function IdePage() {
         <nav className="flex h-11 shrink-0 select-none items-center justify-around border-t border-[#262b38] bg-[#171a21]">
           {(
             [
-              { id: "files", label: "Files", icon: Files },
-              { id: "editor", label: "Editor", icon: Code2 },
-              { id: "terminal", label: "Term", icon: TerminalSquare },
-              { id: "chat", label: "Agent", icon: MessageSquare },
+              { id: "files", label: "Files", icon: FilesIcon },
+              { id: "editor", label: "Editor", icon: CodeIcon },
+              { id: "terminal", label: "Term", icon: TerminalIcon },
+              { id: "chat", label: "Agent", icon: ChatIcon },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
+            const active = mobilePane === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setMobilePane(item.id)}
                 className={`btn-tactile flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] ${
-                  mobilePane === item.id ? "text-[#e8834a]" : "text-[#677084]"
+                  active ? "text-[#eceef2]" : "text-[#677084]"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon
+                  className="h-4 w-4"
+                  accentColor={active ? "#e8834a" : undefined}
+                />
                 <span>{item.label}</span>
               </button>
             );

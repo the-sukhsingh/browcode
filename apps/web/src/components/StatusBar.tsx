@@ -1,6 +1,11 @@
-import { Bot, GitBranch, Lock, Zap } from "lucide-react";
 import { detectMonacoLanguage } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import {
+  AgentBotIcon,
+  BoltIcon,
+  GitBranchIcon,
+  LockIcon,
+} from "./icons/index.js";
 
 export function StatusBar() {
   const connectionState = useBrowcodeStore((s) => s.connectionState);
@@ -40,8 +45,8 @@ export function StatusBar() {
           </span>
         </div>
 
-        <span className="hidden items-center gap-1 text-[#3fb950] sm:inline-flex">
-          <Lock className="h-2.5 w-2.5" />
+        <span className="hidden items-center gap-1 text-[#7ee787] sm:inline-flex">
+          <LockIcon className="h-2.5 w-2.5" accentColor="#3fb950" />
           E2EE
         </span>
 
@@ -51,7 +56,7 @@ export function StatusBar() {
             onClick={() => setLeftPanel("git")}
             className="btn-tactile flex items-center gap-1 rounded px-1 py-0.5 text-[#9da5b4] hover:bg-[#232834] hover:text-[#eceef2]"
           >
-            <GitBranch className="h-3 w-3 text-[#e8834a]" />
+            <GitBranchIcon className="h-3 w-3 text-[#9da5b4]" accentColor="#e8834a" />
             <span className="font-mono">{gitStatus.branch}</span>
             {gitStatus.files.length > 0 && (
               <span className="font-mono text-[#d29922]">*{gitStatus.files.length}</span>
@@ -70,12 +75,13 @@ export function StatusBar() {
         )}
 
         <div className="flex items-center gap-1.5">
-          <Bot
+          <AgentBotIcon
             className={`h-3 w-3 ${
               activeSession?.status === "running"
-                ? "animate-pulse text-[#e8834a]"
+                ? "animate-pulse text-[#eceef2]"
                 : "text-[#677084]"
             }`}
+            accentColor={activeSession?.status === "running" ? "#e8834a" : "#9da5b4"}
           />
           <span
             className={
@@ -86,7 +92,7 @@ export function StatusBar() {
           </span>
           {agentMode === "yolo" && (
             <span className="inline-flex items-center gap-0.5 rounded bg-[#d29922]/20 px-1 text-[9.5px] font-semibold text-[#e3b341]">
-              <Zap className="h-2.5 w-2.5" />
+              <BoltIcon className="h-2.5 w-2.5" accentColor="#e3b341" />
               YOLO
             </span>
           )}
