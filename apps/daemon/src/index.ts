@@ -1,0 +1,137 @@
+import path from "node:path";
+import { formatPairingFragment } from "@browcode/crypto";
+import type { EventPayload, EventTopic } from "@browcode/protocol";
+import { AgentHost } from "./agent/host.js";
+import { OpenCodeAdapter } from "./agent/opencode-adapter.js";
+import { FsService } from "./fs-service.js";
+import { GitService } from "./git-service.js";
+import { PtyManager } from "./pty-manager.js";
+import { RpcRouter } from "./rpc-router.js";
+import { DaemonTransportHost } from "./transport-host.js";
+
+export * from "./fs-service.js";
+export * from "./git-service.js";
+export * from "./pty-manager.js";
+export * from "./agent/types.js";
+export * from "./agent/opencode-adapter.js";
+export * from "./agent/host.js";
+export * from "./rpc-router.js";
+export * from "./transport-host.js";
+
+export interface StartDaemonOptions {
+  workspaceDir: string;
+  relayUrl: string;
+  webUrl: string;
+  allowWorkspaceSwitch?: boolean;
+  allowedRoots?: string[];
+  sessionTtlMs?: number;
+  openCodeBaseUrl?: string;
+  enableWebRtc?: boolean;
+}
+
+export interface RunningDaemon {
+  roomId: string;
+  pairingSecret: string;
+  pairingToken: string;
+  pairingUrl: string;
+  workspaceRoot: string;
+  close(): Promise<void>;
+}
+
+/**
+ * Start the Browcode machine daemon for a workspace directory and register it with the Relay.
+ */
+export async function startDaemon(options: StartDaemonOptions): Promise<RunningDaemon> {
+  const workspaceDir = path.resolve(options.workspaceDir);
+  const fsService = new FsService(workspaceDir);
+  const gitService = new GitService(fsService.jail);
+  const agentHost = new AgentHost([
+    new OpenCodeAdapter(
+      options.openCodeBaseUrl ? { baseUrl: options.openCodeBaseUrl } : {},
+    ),
+  ]);
+  await agentHost.init(fsService.jail.root);
+
+  let hostRef: DaemonTransportHost | null = null;
+  const emitEvent = <T extends EventTopic>(topic: T, payload: EventPayload<T>) => {
+    hostRef?.emitEvent(topic, payload);
+  };
+
+  const ptyManager = new PtyManager(fsService.jail, {
+    onData: (ptyId, data) => emitEvent("pty.data", { ptyId, data }),
+    onExit: (ptyId, exitCode, signal) => emitEvent("pty.exit", { ptyId, exitCode, signal }),
+  });
+
+  agentHost.onEvent((ev) => {
+    emitEvent(ev.topic, ev.payload as never);
+  });
+
+  const router: RpcRouter = new RpcRouter({
+    daemonVersion: "0.1.0",
+    fsService,
+    gitService,
+    ptyManager,
+    agentHost,
+    reconnectTokens: {
+      getOrIssue: () => {
+        if (!hostRef) throw new Error("Daemon transport not initialized");
+        return hostRef.getOrIssue();
+      },
+      rotate: () => {
+        if (!hostRef) throw new Error("Daemon transport not initialized");
+        return hostRef.rotate();
+      },
+    },
+    allowWorkspaceSwitch: options.allowWorkspaceSwitch ?? false,
+    allowedRoots:
+      options.allowedRoots && options.allowedRoots.length > 0
+        ? options.allowedRoots
+        : [path.dirname(fsService.jail.root)],
+    emitEvent,
+  });
+
+  const host = new DaemonTransportHost(
+    {
+      relayUrl: options.relayUrl,
+      sessionTtlMs: options.sessionTtlMs,
+      enableWebRtc: options.enableWebRtc,
+    },
+    router,
+  );
+  hostRef = host;
+
+  let gitRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  fsService.startWatcher((events) => {
+    emitEvent("fs.watchEvents", { events });
+    if (!gitRefreshTimer) {
+      gitRefreshTimer = setTimeout(() => {
+        gitRefreshTimer = null;
+        void gitService.status().then((st) => emitEvent("git.statusChanged", st)).catch(() => {});
+      }, 350);
+    }
+  });
+
+  await host.connect();
+
+  const pairingToken = formatPairingFragment({
+    roomId: host.roomId,
+    secret: host.pairingSecret,
+  });
+  const baseWebUrl = options.webUrl.replace(/\/+$/, "");
+  const pairingUrl = `${baseWebUrl}/connect#${pairingToken}`;
+
+  return {
+    roomId: host.roomId,
+    pairingSecret: host.pairingSecret,
+    pairingToken,
+    pairingUrl,
+    workspaceRoot: fsService.jail.root,
+    async close() {
+      if (gitRefreshTimer) clearTimeout(gitRefreshTimer);
+      fsService.stopWatcher();
+      ptyManager.killAll();
+      await agentHost.stopAll();
+      await host.close();
+    },
+  };
+}
