@@ -1,0 +1,552 @@
+import { execFile } from "node:child_process";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import type {
+  AgentCapabilities,
+  AgentMessage,
+  AgentMessagePart,
+  AgentMode,
+  AgentModelInfo,
+  AgentPromptSendParams,
+  AgentSessionSummary,
+  AgentToolCallPart,
+  AgentToolDiff,
+} from "@browcode/protocol";
+import {
+  createOpencodeClient,
+  createOpencodeServer,
+  type Event,
+  type FilePartInput,
+  type Message,
+  type OpencodeClient,
+  type Part,
+  type Session,
+  type TextPartInput,
+  type ToolPart,
+} from "@opencode-ai/sdk";
+import { DaemonServiceError } from "../fs-service.js";
+import type { AgentAdapter, NormalizedAgentEvent } from "./types.js";
+
+const execFileAsync = promisify(execFile);
+
+export interface OpenCodeAdapterOptions {
+  /** Connect to an existing OpenCode server instead of spawning `opencode serve`. */
+  baseUrl?: string;
+}
+
+/**
+ * AgentAdapter backed by OpenCode's HTTP + SSE server (`opencode serve` / `@opencode-ai/sdk`).
+ */
+export class OpenCodeAdapter implements AgentAdapter {
+  readonly id = "opencode";
+  readonly displayName = "OpenCode";
+  readonly capabilities: AgentCapabilities = {
+    structuredEvents: true,
+    streamingDeltas: true,
+    toolApprovals: true,
+    diffPreview: true,
+    modelSelection: true,
+    imageAttachments: true,
+    ptyFallback: false,
+  };
+
+  private readonly listeners = new Set<(event: NormalizedAgentEvent) => void>();
+  private workspaceRoot = "";
+  private mode: AgentMode = "ask";
+  private client: OpencodeClient | null = null;
+  private serverHandle: { url: string; close(): void } | null = null;
+  private sseAbort: AbortController | null = null;
+  private readonly sessionStatuses = new Map<
+    string,
+    "idle" | "running" | "waiting_permission" | "error"
+  >();
+  private readonly messageRoles = new Map<string, "user" | "assistant" | "system">();
+  private readonly lastPartText = new Map<string, string>();
+
+  constructor(private readonly options: OpenCodeAdapterOptions = {}) {}
+
+  async healthCheck(): Promise<{ available: boolean; version?: string; reason?: string }> {
+    if (this.options.baseUrl) {
+      return { available: true, version: "external" };
+    }
+    try {
+      const { stdout } = await execFileAsync("opencode", ["--version"]);
+      return { available: true, version: stdout.trim() };
+    } catch (err) {
+      return {
+        available: false,
+        reason: err instanceof Error ? err.message : "opencode CLI not found in PATH",
+      };
+    }
+  }
+
+  async start(workspaceRoot: string): Promise<void> {
+    await this.stop();
+    this.workspaceRoot = path.resolve(workspaceRoot);
+
+    let baseUrl = this.options.baseUrl;
+    if (!baseUrl) {
+      const server = await createOpencodeServer({
+        hostname: "127.0.0.1",
+        port: 0,
+      });
+      this.serverHandle = server;
+      baseUrl = server.url;
+    }
+
+    this.client = createOpencodeClient({
+      baseUrl,
+      directory: this.workspaceRoot,
+    });
+
+    this.startEventStream();
+  }
+
+  async stop(): Promise<void> {
+    if (this.sseAbort) {
+      this.sseAbort.abort();
+      this.sseAbort = null;
+    }
+    if (this.serverHandle) {
+      try {
+        this.serverHandle.close();
+      } catch {
+        // Ignore shutdown errors
+      }
+      this.serverHandle = null;
+    }
+    this.client = null;
+    this.sessionStatuses.clear();
+    this.messageRoles.clear();
+    this.lastPartText.clear();
+  }
+
+  getMode(): AgentMode {
+    return this.mode;
+  }
+
+  setMode(mode: AgentMode): void {
+    this.mode = mode;
+    this.emit({
+      topic: "agent.mode.changed",
+      payload: { adapterId: this.id, mode },
+    });
+  }
+
+  onEvent(listener: (event: NormalizedAgentEvent) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  async listModels(): Promise<AgentModelInfo[]> {
+    const client = this.requireClient();
+    const res = await client.provider.list({ query: { directory: this.workspaceRoot } });
+    const data = res.data;
+    if (!data) return [];
+
+    const connected = new Set(data.connected ?? []);
+    const models: AgentModelInfo[] = [];
+
+    for (const provider of data.all ?? []) {
+      if (connected.size > 0 && !connected.has(provider.id)) continue;
+      for (const model of Object.values(provider.models ?? {})) {
+        models.push({
+          providerId: provider.id,
+          modelId: model.id,
+          displayName: `${provider.name} / ${model.name}`,
+        });
+      }
+    }
+    return models;
+  }
+
+  async listSessions(): Promise<AgentSessionSummary[]> {
+    const client = this.requireClient();
+    const res = await client.session.list({ query: { directory: this.workspaceRoot } });
+    return (res.data ?? []).map((s) => this.mapSession(s));
+  }
+
+  async createSession(opts?: { title?: string }): Promise<AgentSessionSummary> {
+    const client = this.requireClient();
+    const res = await client.session.create({
+      query: { directory: this.workspaceRoot },
+      body: opts?.title ? { title: opts.title } : {},
+    });
+    if (!res.data) {
+      throw new DaemonServiceError("AGENT_ERROR", "OpenCode failed to create session");
+    }
+    const mapped = this.mapSession(res.data);
+    this.emit({ topic: "agent.session.updated", payload: mapped });
+    return mapped;
+  }
+
+  async getSessionHistory(sessionId: string): Promise<{
+    session: AgentSessionSummary;
+    messages: AgentMessage[];
+  }> {
+    const client = this.requireClient();
+    const [sessionRes, messagesRes] = await Promise.all([
+      client.session.get({
+        path: { id: sessionId },
+        query: { directory: this.workspaceRoot },
+      }),
+      client.session.messages({
+        path: { id: sessionId },
+        query: { directory: this.workspaceRoot },
+      }),
+    ]);
+
+    if (!sessionRes.data) {
+      throw new DaemonServiceError("ENOENT", `Session not found: ${sessionId}`);
+    }
+
+    const messages: AgentMessage[] = (messagesRes.data ?? []).map((entry) => {
+      this.messageRoles.set(entry.info.id, entry.info.role);
+      return {
+        id: entry.info.id,
+        sessionId: entry.info.sessionID,
+        role: entry.info.role,
+        createdAt: entry.info.time.created,
+        parts: entry.parts
+          .map((p) => this.mapPart(p))
+          .filter((p): p is AgentMessagePart => p !== null),
+      };
+    });
+
+    return {
+      session: this.mapSession(sessionRes.data),
+      messages,
+    };
+  }
+
+  async deleteSession(sessionId: string): Promise<void> {
+    const client = this.requireClient();
+    await client.session.delete({
+      path: { id: sessionId },
+      query: { directory: this.workspaceRoot },
+    });
+    this.sessionStatuses.delete(sessionId);
+  }
+
+  async sendPrompt(input: Omit<AgentPromptSendParams, "adapterId">): Promise<void> {
+    const client = this.requireClient();
+    const parts: Array<TextPartInput | FilePartInput> = [];
+
+    const contextSections: string[] = [];
+    for (const att of input.attachments) {
+      if (att.kind === "file") {
+        const abs = path.resolve(this.workspaceRoot, att.path);
+        parts.push({
+          type: "file",
+          mime: "text/plain",
+          filename: path.basename(att.path),
+          url: pathToFileURL(abs).href,
+        });
+      } else if (att.kind === "folder") {
+        contextSections.push(`Attached folder: \`${att.path}\``);
+      } else if (att.kind === "selection") {
+        contextSections.push(
+          `Selected code in \`${att.path}\` (lines ${att.startLine}-${att.endLine}):\n\`\`\`\n${att.text}\n\`\`\``,
+        );
+      } else if (att.kind === "image") {
+        parts.push({
+          type: "file",
+          mime: att.mimeType,
+          filename: att.filename,
+          url: `data:${att.mimeType};base64,${att.dataBase64}`,
+        });
+      }
+    }
+
+    const combinedText =
+      contextSections.length > 0
+        ? `${contextSections.join("\n\n")}\n\n${input.text}`
+        : input.text;
+
+    if (combinedText.trim().length > 0 || parts.length === 0) {
+      parts.unshift({ type: "text", text: combinedText });
+    }
+
+    this.setSessionStatus(input.sessionId, "running");
+
+    await client.session.promptAsync({
+      path: { id: input.sessionId },
+      query: { directory: this.workspaceRoot },
+      body: {
+        ...(input.model
+          ? { model: { providerID: input.model.providerId, modelID: input.model.modelId } }
+          : {}),
+        parts,
+      },
+    });
+  }
+
+  async abort(sessionId: string): Promise<void> {
+    const client = this.requireClient();
+    await client.session.abort({
+      path: { id: sessionId },
+      query: { directory: this.workspaceRoot },
+    });
+    this.setSessionStatus(sessionId, "idle");
+  }
+
+  async respondPermission(req: {
+    sessionId: string;
+    permissionId: string;
+    decision: "once" | "always" | "reject";
+  }): Promise<void> {
+    const client = this.requireClient();
+    await client.postSessionIdPermissionsPermissionId({
+      path: { id: req.sessionId, permissionID: req.permissionId },
+      query: { directory: this.workspaceRoot },
+      body: { response: req.decision },
+    });
+    this.setSessionStatus(req.sessionId, "running");
+  }
+
+  private startEventStream(): void {
+    const client = this.client;
+    if (!client) return;
+
+    const abort = new AbortController();
+    this.sseAbort = abort;
+
+    void (async () => {
+      while (!abort.signal.aborted && this.client === client) {
+        try {
+          const sse = await client.event.subscribe({
+            query: { directory: this.workspaceRoot },
+            signal: abort.signal,
+          });
+          for await (const rawEvent of sse.stream) {
+            if (abort.signal.aborted) break;
+            this.handleOpenCodeEvent(rawEvent as Event);
+          }
+        } catch {
+          if (abort.signal.aborted) break;
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+      }
+    })();
+  }
+
+  private handleOpenCodeEvent(event: Event): void {
+    switch (event.type) {
+      case "session.created":
+      case "session.updated":
+        this.emit({
+          topic: "agent.session.updated",
+          payload: this.mapSession(event.properties.info),
+        });
+        break;
+
+      case "session.status": {
+        const status = event.properties.status.type === "idle" ? "idle" : "running";
+        this.setSessionStatus(event.properties.sessionID, status);
+        break;
+      }
+
+      case "session.idle":
+        this.setSessionStatus(event.properties.sessionID, "idle");
+        break;
+
+      case "session.error": {
+        const sid = event.properties.sessionID ?? "";
+        if (sid) {
+          this.sessionStatuses.set(sid, "error");
+          this.emit({
+            topic: "agent.status",
+            payload: {
+              adapterId: this.id,
+              sessionId: sid,
+              status: "error",
+              error: JSON.stringify(event.properties.error ?? "Unknown error"),
+            },
+          });
+        }
+        break;
+      }
+
+      case "message.updated": {
+        const info: Message = event.properties.info;
+        this.messageRoles.set(info.id, info.role);
+        break;
+      }
+
+      case "message.part.updated": {
+        const { part, delta } = event.properties;
+        if (part.type === "text" || part.type === "reasoning") {
+          const prev = this.lastPartText.get(part.id) ?? "";
+          const computedDelta =
+            delta !== undefined
+              ? delta
+              : part.text.startsWith(prev)
+                ? part.text.slice(prev.length)
+                : part.text;
+          this.lastPartText.set(part.id, part.text);
+
+          this.emit({
+            topic: "agent.message.delta",
+            payload: {
+              adapterId: this.id,
+              sessionId: part.sessionID,
+              messageId: part.messageID,
+              role: this.messageRoles.get(part.messageID) ?? "assistant",
+              partId: part.id,
+              partType: part.type,
+              delta: computedDelta,
+              fullText: part.text,
+            },
+          });
+        } else if (part.type === "tool") {
+          this.emit({
+            topic: "agent.tool.updated",
+            payload: {
+              adapterId: this.id,
+              sessionId: part.sessionID,
+              messageId: part.messageID,
+              part: this.mapToolPart(part),
+            },
+          });
+        }
+        break;
+      }
+
+      case "permission.updated": {
+        const perm = event.properties;
+        if (this.mode === "yolo") {
+          void this.respondPermission({
+            sessionId: perm.sessionID,
+            permissionId: perm.id,
+            decision: "always",
+          }).catch(() => {});
+          break;
+        }
+        this.setSessionStatus(perm.sessionID, "waiting_permission");
+        this.emit({
+          topic: "agent.permission.requested",
+          payload: {
+            sessionId: perm.sessionID,
+            permissionId: perm.id,
+            adapterId: this.id,
+            title: perm.title,
+            toolName: perm.type,
+            pattern: perm.pattern,
+            metadata: perm.metadata,
+          },
+        });
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  private mapSession(session: Session): AgentSessionSummary {
+    return {
+      id: session.id,
+      adapterId: this.id,
+      title: session.title || "Untitled session",
+      createdAt: session.time.created,
+      updatedAt: session.time.updated,
+      status: this.sessionStatuses.get(session.id) ?? "idle",
+    };
+  }
+
+  private mapPart(part: Part): AgentMessagePart | null {
+    if (part.type === "text") {
+      return { partType: "text", partId: part.id, text: part.text };
+    }
+    if (part.type === "reasoning") {
+      return { partType: "reasoning", partId: part.id, text: part.text };
+    }
+    if (part.type === "tool") {
+      return this.mapToolPart(part);
+    }
+    return null;
+  }
+
+  private mapToolPart(part: ToolPart): AgentToolCallPart {
+    const state = part.state;
+    const diffs = extractToolDiffs(part);
+    const filePaths = extractToolFilePaths(part, diffs);
+
+    return {
+      partType: "tool",
+      callId: part.callID || part.id,
+      toolName: part.tool,
+      status: state.status,
+      input: state.input,
+      output: state.status === "completed" ? state.output : undefined,
+      error: state.status === "error" ? state.error : undefined,
+      diffs: diffs.length > 0 ? diffs : undefined,
+      filePaths: filePaths.length > 0 ? filePaths : undefined,
+    };
+  }
+
+  private setSessionStatus(
+    sessionId: string,
+    status: "idle" | "running" | "waiting_permission" | "error",
+  ): void {
+    this.sessionStatuses.set(sessionId, status);
+    this.emit({
+      topic: "agent.status",
+      payload: { adapterId: this.id, sessionId, status },
+    });
+  }
+
+  private emit(event: NormalizedAgentEvent): void {
+    for (const listener of this.listeners) {
+      listener(event);
+    }
+  }
+
+  private requireClient(): OpencodeClient {
+    if (!this.client) {
+      throw new DaemonServiceError("AGENT_UNAVAILABLE", "OpenCode adapter has not been started");
+    }
+    return this.client;
+  }
+}
+
+function extractToolDiffs(part: ToolPart): AgentToolDiff[] {
+  const metadata =
+    part.state.status !== "pending" ? part.state.metadata : undefined;
+  const diffs: AgentToolDiff[] = [];
+
+  if (metadata && Array.isArray(metadata.diffs)) {
+    for (const item of metadata.diffs) {
+      if (item && typeof item === "object" && typeof (item as { file?: unknown }).file === "string") {
+        const d = item as { file: string; before?: string; after?: string; patch?: string };
+        diffs.push({ path: d.file, before: d.before, after: d.after, patch: d.patch });
+      }
+    }
+  }
+
+  const input = part.state.input;
+  const filePath =
+    typeof input.filePath === "string"
+      ? input.filePath
+      : typeof input.path === "string"
+        ? input.path
+        : undefined;
+  if (diffs.length === 0 && filePath && metadata && typeof metadata.diff === "string") {
+    diffs.push({ path: filePath, patch: metadata.diff });
+  }
+
+  return diffs;
+}
+
+function extractToolFilePaths(part: ToolPart, diffs: AgentToolDiff[]): string[] {
+  const paths = new Set<string>(diffs.map((d) => d.path));
+  const input = part.state.input;
+  for (const key of ["filePath", "path", "file"]) {
+    const val = input[key];
+    if (typeof val === "string" && val.length > 0) {
+      paths.add(val);
+    }
+  }
+  return Array.from(paths);
+}
