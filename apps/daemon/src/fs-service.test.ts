@@ -73,6 +73,12 @@ describe("FsService & WorkspacePathJail", () => {
     const files = await svc.searchFiles({ query: "alp" });
     expect(files.files).toEqual(["a/alpha.ts"]);
 
+    await svc.writeFile({ path: "src/stores/browcode-store.ts", content: "" });
+    await svc.writeFile({ path: "docs/the-story-of-something.md", content: "" });
+    await svc.writeFile({ path: "src/settings/save-total.ts", content: "" });
+    const ranked = await svc.searchFiles({ query: "store", limit: 3 });
+    expect(ranked.files[0]).toBe("src/stores/browcode-store.ts");
+
     const grep = await svc.grep({ query: "needle" });
     expect(grep.matches).toHaveLength(1);
     expect(grep.matches[0]).toMatchObject({

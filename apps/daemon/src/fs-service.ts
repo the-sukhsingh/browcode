@@ -291,9 +291,7 @@ export class FsService {
       ? await this.listFilesRipgrep()
       : await this.listFilesFallback();
 
-    const filtered = query
-      ? allFiles.filter((f) => fuzzyMatch(query, f.toLowerCase()))
-      : allFiles;
+    const filtered = query ? rankFiles(query, allFiles) : allFiles;
 
     return {
       files: filtered.slice(0, limit),
@@ -509,6 +507,46 @@ function detectBinary(buf: Buffer): boolean {
     if (buf[i] === 0) return true;
   }
   return false;
+}
+
+/**
+ * Score how well `filePath` matches `query`; lower is better, null means no match.
+ * Filename matches beat directory matches, which beat loose subsequence matches,
+ * so typing a file name puts that file first.
+ */
+function scoreFile(query: string, filePath: string): number | null {
+  const lower = filePath.toLowerCase();
+  const slash = lower.lastIndexOf("/");
+  const base = lower.slice(slash + 1);
+  const dot = base.lastIndexOf(".");
+  const stem = dot > 0 ? base.slice(0, dot) : base;
+
+  let score: number;
+  if (base === query || stem === query) score = 0;
+  else if (base.startsWith(query)) score = 1;
+  else if (base.includes(query)) score = 2;
+  else if (query.includes("/") && lower.endsWith(query)) score = 2;
+  else if (lower.includes(`/${query}`) || lower.startsWith(query)) score = 3;
+  else if (lower.includes(query)) score = 4;
+  else if (fuzzyMatch(query, base)) score = 5;
+  else if (fuzzyMatch(query, lower)) score = 6;
+  else return null;
+
+  // Hidden tool folders (.agents, .github, ...) rarely hold what people are looking for.
+  if (lower.startsWith(".") || lower.includes("/.")) score += 0.5;
+  return score;
+}
+
+function rankFiles(query: string, files: string[]): string[] {
+  const scored: Array<{ file: string; score: number }> = [];
+  for (const file of files) {
+    const score = scoreFile(query, file);
+    if (score !== null) scored.push({ file, score });
+  }
+  scored.sort(
+    (a, b) => a.score - b.score || a.file.length - b.file.length || a.file.localeCompare(b.file),
+  );
+  return scored.map((s) => s.file);
 }
 
 function fuzzyMatch(query: string, target: string): boolean {
