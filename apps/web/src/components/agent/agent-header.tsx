@@ -250,7 +250,7 @@ function SessionPicker({
   );
 }
 
-function RenameField({
+export function RenameField({
   initial,
   onCommit,
   onCancel,
