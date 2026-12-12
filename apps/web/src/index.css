@@ -235,7 +235,7 @@
  * with a 10% black ring instead of a border. Brand is oklch(0.5772 0.2324 260) blue.
  */
 :root {
-  --background: oklch(98.75% 0 0);
+  --background: #fcfcfc;
   --foreground: oklch(21% 0.006 285.885);
   --card: #fff;
   --card-foreground: oklch(21% 0.006 285.885);
@@ -259,8 +259,8 @@
   --hairline: oklch(93.5% 0 0);
   --input: oklch(14.5% 0 0 / 0.1);
   --ring: oklch(15% 0 0);
-  --surface: oklch(98% 0 0);
-  --surface-hover: oklch(97% 0 0);
+  --surface: #f5f5f5;
+  --surface-hover: #ececec;
   --sunken: oklch(96% 0 0);
   --success: oklch(59.6% 0.145 163.225);
   --success-fg: oklch(43.2% 0.095 166.913);
@@ -278,7 +278,7 @@
   --chart-4: oklch(73.9% 0.177 58.2);
   --chart-5: oklch(63.7% 0.237 25.331);
   --radius: 0.5rem;
-  --sidebar: oklch(98% 0 0);
+  --sidebar: #f5f5f5;
   --sidebar-foreground: oklch(21% 0.006 285.885);
   --sidebar-primary: oklch(0.5772 0.2324 260);
   --sidebar-primary-foreground: #fff;
@@ -296,7 +296,7 @@
 }
 
 .dark {
-  --background: oklch(10% 0 0);
+  --background: #191919;
   --foreground: oklch(97% 0 0);
   --card: oklch(17% 0 0);
   --card-foreground: oklch(97% 0 0);
