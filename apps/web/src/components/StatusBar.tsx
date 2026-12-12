@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import { detectMonacoLanguage } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
-import { AgentBotIcon, BoltIcon, GitBranchIcon, LockIcon } from "./icons/index.js";
+import { BoltBarIcon, BranchIcon, LockBarIcon, SparkIcon } from "./icons/bar-icons.js";
 
 function Divider() {
   return <span className="h-3 w-px shrink-0 bg-border-strong" aria-hidden="true" />;
@@ -90,7 +90,7 @@ export function StatusBar() {
           </Item>
 
           <Item tip="All traffic is end-to-end encrypted" className="hidden text-success-fg sm:flex">
-            <LockIcon className="size-3" />
+            <LockBarIcon className="size-3.5" />
             Encrypted
           </Item>
 
@@ -98,7 +98,7 @@ export function StatusBar() {
             <>
               <Divider />
               <Item onClick={() => setLeftPanel("git")} tip="Open source control">
-                <GitBranchIcon className="size-3.5" />
+                <BranchIcon className="size-3.5" />
                 <span className="max-w-40 truncate font-mono">{gitStatus.branch}</span>
                 {changed > 0 && (
                   <span className="rounded-sm bg-warning/15 px-1 font-mono text-warning-fg">{changed}</span>
@@ -121,13 +121,13 @@ export function StatusBar() {
           )}
 
           <Item tip={agentMode === "yolo" ? "Agent runs tools without asking" : "Agent asks before editing or running commands"}>
-            <AgentBotIcon className={cn("size-3.5", agentRunning ? "animate-pulse text-primary" : "text-muted-foreground")} />
+            <SparkIcon className={cn("size-3.5", agentRunning ? "animate-pulse text-primary" : "text-muted-foreground")} />
             <span className={cn(agentRunning && "font-medium text-primary")}>
               {agentRunning ? "OpenCode working" : "OpenCode ready"}
             </span>
             {agentMode === "yolo" && (
               <span className="inline-flex items-center gap-0.5 rounded-sm bg-warning/15 px-1 font-medium text-warning-fg">
-                <BoltIcon className="size-3" />
+                <BoltBarIcon className="size-3" />
                 Auto-accept
               </span>
             )}

@@ -1,5 +1,4 @@
 import { useNavigate } from "@tanstack/react-router";
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,14 +16,16 @@ import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
 import { ThemeToggle } from "./ThemeToggle.js";
 import {
-  ChatIcon,
-  GitBranchIcon,
-  LogOutIcon,
-  PanelLeftIcon,
-  SearchIcon,
-  TerminalIcon,
-  WorkspaceIcon,
-} from "./icons/index.js";
+  BranchIcon,
+  CaretDownBarIcon,
+  ChatBarIcon,
+  CheckBarIcon,
+  FolderBarIcon,
+  SearchBarIcon,
+  SidebarIcon,
+  SignOutIcon,
+  TerminalBarIcon,
+} from "./icons/bar-icons.js";
 
 type WorkspaceDir = { name: string; path: string; isGitRepo: boolean };
 
@@ -77,9 +78,9 @@ export function TopBar() {
                   <Button variant="ghost" size="sm" className="h-8 max-w-52 gap-1.5 px-2 text-sm" title={rootPath} />
                 }
               >
-                <WorkspaceIcon className="size-4 shrink-0 text-muted-foreground" />
+                <FolderBarIcon className="size-4 shrink-0 text-muted-foreground" />
                 <span className="truncate font-medium">{workspaceName}</span>
-                <CaretDownIcon className="size-3 shrink-0 text-muted-foreground" />
+                <CaretDownBarIcon className="size-3.5 shrink-0 text-muted-foreground" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-72">
                 <DropdownMenuGroup>
@@ -90,7 +91,7 @@ export function TopBar() {
                   {dirs.map((d) => (
                     <DropdownMenuItem key={d.path} onClick={() => void switchWorkspace(d.path)}>
                       <span className="min-w-0 flex-1 truncate">{d.name}</span>
-                      {d.path === rootPath && <CheckIcon className="size-3.5 text-primary" />}
+                      {d.path === rootPath && <CheckBarIcon className="size-3.5 text-primary" />}
                       {d.isGitRepo && (
                         <span className="rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">git</span>
                       )}
@@ -101,14 +102,14 @@ export function TopBar() {
             </DropdownMenu>
           ) : (
             <div className="flex h-8 max-w-52 items-center gap-1.5 px-2 text-sm" title={rootPath}>
-              <WorkspaceIcon className="size-4 shrink-0 text-muted-foreground" />
+              <FolderBarIcon className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate font-medium">{workspaceName}</span>
             </div>
           )}
 
           {gitStatus?.isRepo && gitStatus.branch && (
             <div className="hidden h-6.5 items-center gap-1.5 rounded-md bg-control px-2 text-xs text-muted-foreground shadow-xs ring-1 ring-line md:flex">
-              <GitBranchIcon className="size-3.5" />
+              <BranchIcon className="size-3.5" />
               <span className="max-w-32 truncate font-mono">{gitStatus.branch}</span>
             </div>
           )}
@@ -122,7 +123,7 @@ export function TopBar() {
             className="btn-tactile flex h-8 w-full max-w-md items-center gap-2 rounded-lg bg-control px-2.5 text-sm text-muted-foreground shadow-xs ring-1 ring-line outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Search files"
           >
-            <SearchIcon className="size-4 shrink-0" />
+            <SearchBarIcon className="size-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate text-left">Search files</span>
             <span className="hidden items-center gap-0.5 sm:flex">
               <Kbd>Ctrl</Kbd>
@@ -135,13 +136,13 @@ export function TopBar() {
         <div className="flex shrink-0 items-center gap-2">
           <div className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5" role="group" aria-label="Panels">
             <PanelToggle label="Sidebar" pressed={showLeftPanel} onClick={toggleLeftPanel}>
-              <PanelLeftIcon className="size-4" />
+              <SidebarIcon className="size-4" />
             </PanelToggle>
             <PanelToggle label="Terminal" pressed={showTerminal} onClick={toggleTerminal}>
-              <TerminalIcon className="size-4" />
+              <TerminalBarIcon className="size-4" />
             </PanelToggle>
             <PanelToggle label="Agent chat" pressed={showChat} onClick={toggleChat}>
-              <ChatIcon className="size-4" />
+              <ChatBarIcon className="size-4" />
             </PanelToggle>
           </div>
 
@@ -163,7 +164,7 @@ export function TopBar() {
                   />
                 }
               >
-                <LogOutIcon className="size-4" />
+                <SignOutIcon className="size-4" />
               </TooltipTrigger>
               <TooltipContent>Disconnect</TooltipContent>
             </Tooltip>
