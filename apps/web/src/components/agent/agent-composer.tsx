@@ -378,10 +378,11 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
             type={isRunning ? "button" : "submit"}
             size="icon-sm"
             variant={isRunning ? "secondary" : "default"}
-            disabled={!isRunning && !canSend}
+            // aria-disabled, not disabled: a natively disabled child makes the whole input group look disabled.
+            aria-disabled={!isRunning && !canSend}
             aria-label={label}
             onClick={isRunning ? onStop : undefined}
-            className="btn-tactile rounded-full disabled:opacity-40 disabled:saturate-50"
+            className="btn-tactile rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:saturate-50"
           />
         }
       >
