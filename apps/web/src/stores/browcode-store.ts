@@ -115,6 +115,31 @@ function readAgentPanel(): AgentPanelState {
   }
 }
 
+const AGENT_ADAPTER_KEY = "browcode-agent-adapter";
+
+/** The agent new chats use. Remembered; OpenCode until the user picks another. */
+function readDraftAdapter(): string {
+  try {
+    return localStorage.getItem(AGENT_ADAPTER_KEY) || "opencode";
+  } catch {
+    return "opencode";
+  }
+}
+
+export type ModelRef = { providerId: string; modelId: string };
+
+/** The agent of the open chat, or the one a new chat will use. */
+export function activeAdapterIdOf(
+  s: Pick<BrowcodeState, "agentSessions" | "activeAgentSessionId" | "draftAdapterId">,
+): string {
+  const session = s.activeAgentSessionId ? s.agentSessions.find((x) => x.id === s.activeAgentSessionId) : undefined;
+  return session?.adapterId ?? s.draftAdapterId;
+}
+
+function adapterOfSession(s: BrowcodeState, sessionId: string): string {
+  return s.agentSessions.find((x) => x.id === sessionId)?.adapterId ?? s.draftAdapterId;
+}
+
 export interface QueuedPrompt {
   id: string;
   text: string;
@@ -131,7 +156,7 @@ function dispatchNextQueued(get: StoreGet, set: StoreSet, sessionId: string) {
   set((s) => ({ queuedPrompts: { ...s.queuedPrompts, [sessionId]: (s.queuedPrompts[sessionId] ?? []).slice(1) } }));
   void get().sendAgentPrompt(next.text, next.attachments, sessionId);
 }
-interface BrowcodeState {
+export interface BrowcodeState {
   transport: BrowcodeClientTransport | null;
   relayUrl: string;
   connectionState: TransportConnectionState;
@@ -177,8 +202,12 @@ interface BrowcodeState {
   // Agent / OpenCode
   adapters: AgentAdapterInfo[];
   agentMode: AgentMode;
+  /** Models of every agent; each carries its adapterId. */
   models: AgentModelInfo[];
-  selectedModel: { providerId: string; modelId: string } | null;
+  /** The chosen model per agent. No entry means the agent's own default. */
+  selectedModels: Record<string, ModelRef>;
+  /** The agent the next new chat uses. A chat keeps its agent for its whole life. */
+  draftAdapterId: string;
   agentSessions: AgentSessionSummary[];
   activeAgentSessionId: string | null;
   messagesBySession: Record<string, AgentMessage[]>;
@@ -223,7 +252,10 @@ interface BrowcodeState {
   setActivePty: (ptyId: string) => void;
 
   refreshAgentState: () => Promise<void>;
-  createAgentSession: (title?: string) => Promise<string | null>;
+  createAgentSession: (title?: string, adapterId?: string) => Promise<string | null>;
+  /** Clear the open chat so the next message starts a new one with the chosen agent. */
+  startNewChat: () => void;
+  setDraftAdapter: (adapterId: string) => void;
   selectAgentSession: (sessionId: string) => Promise<void>;
   deleteAgentSession: (sessionId: string) => Promise<void>;
   renameAgentSession: (sessionId: string, title: string) => Promise<void>;
@@ -240,7 +272,8 @@ interface BrowcodeState {
   abortAgentPrompt: () => Promise<void>;
   respondPermission: (permissionId: string, decision: "once" | "always" | "reject") => Promise<void>;
   setAgentMode: (mode: AgentMode) => Promise<void>;
-  setSelectedModel: (model: { providerId: string; modelId: string } | null) => void;
+  /** Choose the model for the open chat's agent. */
+  setSelectedModel: (model: ModelRef | null) => void;
 }
 
 export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
@@ -275,7 +308,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   adapters: [],
   agentMode: "ask",
   models: [],
-  selectedModel: null,
+  selectedModels: {},
+  draftAdapterId: readDraftAdapter(),
   agentSessions: [],
   activeAgentSessionId: null,
   messagesBySession: {},
@@ -598,50 +632,95 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       agentError: null,
     });
 
-    const openCodeReady = adapterRes.adapters.some((a) => a.id === "opencode" && a.available);
-    if (!openCodeReady) return;
+    const ready = adapterRes.adapters.filter((a) => a.available);
+    if (ready.length === 0) return;
 
-    try {
-      const [modelsRes, sessionsRes] = await Promise.all([
-        transport.rpc.call("agent.models.list", { adapterId: "opencode" }),
-        transport.rpc.call("agent.sessions.list", { adapterId: "opencode" }),
-      ]);
-      const sessions = [...sessionsRes.sessions].sort((a, b) => b.updatedAt - a.updatedAt);
-      const currentId = get().activeAgentSessionId;
-      const nextActiveId =
-        currentId && sessions.some((s) => s.id === currentId)
-          ? currentId
-          : sessions[0]?.id ?? null;
+    // Each agent lists its own chats and models; one failing agent does not hide the others.
+    const results = await Promise.allSettled(
+      ready.map(async (a) => {
+        const [modelsRes, sessionsRes] = await Promise.all([
+          transport.rpc.call("agent.models.list", { adapterId: a.id }),
+          transport.rpc.call("agent.sessions.list", { adapterId: a.id }),
+        ]);
+        return {
+          models: modelsRes.models.map((m) => ({ ...m, adapterId: m.adapterId ?? a.id })),
+          sessions: sessionsRes.sessions,
+        };
+      }),
+    );
+    const models: AgentModelInfo[] = [];
+    const allSessions: AgentSessionSummary[] = [];
+    const errors: string[] = [];
+    results.forEach((r, i) => {
+      if (r.status === "fulfilled") {
+        models.push(...r.value.models);
+        allSessions.push(...r.value.sessions);
+      } else {
+        errors.push(`${ready[i]!.displayName}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`);
+      }
+    });
 
-      set((s) => ({
-        models: modelsRes.models,
-        selectedModel:
-          s.selectedModel ??
-          (modelsRes.models[0]
-            ? {
-                providerId: modelsRes.models[0].providerId,
-                modelId: modelsRes.models[0].modelId,
-              }
-            : null),
+    const sessions = allSessions.sort((a, b) => b.updatedAt - a.updatedAt);
+    const currentId = get().activeAgentSessionId;
+    const nextActiveId =
+      currentId && sessions.some((s) => s.id === currentId) ? currentId : (sessions[0]?.id ?? null);
+
+    set((s) => {
+      const selectedModels = { ...s.selectedModels };
+      // OpenCode needs a model on every prompt; ACP agents use their own default until one is picked.
+      const openCodeModel = models.find((m) => m.adapterId === "opencode");
+      if (!selectedModels.opencode && openCodeModel) {
+        selectedModels.opencode = { providerId: openCodeModel.providerId, modelId: openCodeModel.modelId };
+      }
+      return {
+        models,
+        selectedModels,
         agentSessions: sessions,
         activeAgentSessionId: nextActiveId,
-      }));
+        agentError: errors.length > 0 ? errors.join("\n") : null,
+      };
+    });
 
-      if (nextActiveId) {
-        await get().selectAgentSession(nextActiveId);
-      }
-    } catch (err) {
-      set({ agentError: err instanceof Error ? err.message : String(err) });
+    if (nextActiveId) {
+      await get()
+        .selectAgentSession(nextActiveId)
+        .catch((err) => set({ agentError: err instanceof Error ? err.message : String(err) }));
     }
   },
 
-  async createAgentSession(title) {
+  startNewChat: () => set({ activeAgentSessionId: null, agentError: null }),
+
+  setDraftAdapter(adapterId) {
+    try {
+      localStorage.setItem(AGENT_ADAPTER_KEY, adapterId);
+    } catch {
+      // storage unavailable
+    }
+    set({ draftAdapterId: adapterId });
+  },
+
+  async createAgentSession(title, adapterId) {
     const transport = get().transport;
     if (!transport) return null;
+    const agent = adapterId ?? get().draftAdapterId;
     const session = await transport.rpc.call("agent.sessions.create", {
-      adapterId: "opencode",
+      adapterId: agent,
       title,
     });
+    // ACP agents report their models once a chat exists.
+    if (agent !== "opencode") {
+      void transport.rpc
+        .call("agent.models.list", { adapterId: agent })
+        .then((res) =>
+          set((s) => ({
+            models: [
+              ...s.models.filter((m) => m.adapterId !== agent),
+              ...res.models.map((m) => ({ ...m, adapterId: m.adapterId ?? agent })),
+            ],
+          })),
+        )
+        .catch(() => {});
+    }
     set((s) => ({
       agentSessions: [session, ...s.agentSessions.filter((x) => x.id !== session.id)],
       activeAgentSessionId: session.id,
@@ -656,7 +735,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     if (!transport) return;
     set({ activeAgentSessionId: sessionId });
     const history = await transport.rpc.call("agent.sessions.get", {
-      adapterId: "opencode",
+      adapterId: adapterOfSession(get(), sessionId),
       sessionId,
     });
     set((s) => ({
@@ -671,7 +750,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     if (!transport || !sessionId) return;
     try {
       const session = await transport.rpc.call("agent.sessions.revert", {
-        adapterId: "opencode",
+        adapterId: adapterOfSession(get(), sessionId),
         sessionId,
         messageId,
       });
@@ -690,7 +769,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     if (!transport || !sessionId) return;
     try {
       const session = await transport.rpc.call("agent.sessions.unrevert", {
-        adapterId: "opencode",
+        adapterId: adapterOfSession(get(), sessionId),
         sessionId,
       });
       set((s) => ({
@@ -707,7 +786,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     const trimmed = title.trim();
     if (!transport || !trimmed) return;
     const updated = await transport.rpc.call("agent.sessions.rename", {
-      adapterId: "opencode",
+      adapterId: adapterOfSession(get(), sessionId),
       sessionId,
       title: trimmed,
     });
@@ -718,7 +797,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     const transport = get().transport;
     if (!transport) return;
     await transport.rpc.call("agent.sessions.delete", {
-      adapterId: "opencode",
+      adapterId: adapterOfSession(get(), sessionId),
       sessionId,
     });
     set((s) => {
@@ -735,7 +814,13 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
 
     let sessionId = targetSessionId ?? get().activeAgentSessionId;
     if (!sessionId) {
-      sessionId = await get().createAgentSession("New Chat");
+      try {
+        sessionId = await get().createAgentSession("New Chat");
+      } catch (err) {
+        // Starting the agent can fail (not installed, not signed in); show why.
+        set({ agentError: err instanceof Error ? err.message : String(err) });
+        return;
+      }
     }
     if (!sessionId) return;
 
@@ -768,10 +853,10 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
 
     try {
       await transport.rpc.call("agent.prompt.send", {
-        adapterId: "opencode",
+        adapterId: adapterOfSession(get(), sessionId),
         sessionId,
         text,
-        model: get().selectedModel ?? undefined,
+        model: get().selectedModels[adapterOfSession(get(), sessionId)],
         attachments,
       });
     } catch (err) {
@@ -806,7 +891,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       set((s) => ({ queuePaused: { ...s.queuePaused, [sessionId]: true } }));
     }
     await transport.rpc.call("agent.prompt.abort", {
-      adapterId: "opencode",
+      adapterId: adapterOfSession(get(), sessionId),
       sessionId,
     });
   },
@@ -831,13 +916,20 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     const transport = get().transport;
     if (!transport) return;
     const res = await transport.rpc.call("agent.config.setMode", {
-      adapterId: "opencode",
+      adapterId: activeAdapterIdOf(get()),
       mode,
     });
     set({ agentMode: res.mode });
   },
 
-  setSelectedModel: (selectedModel) => set({ selectedModel }),
+  setSelectedModel: (model) =>
+    set((s) => {
+      const adapterId = activeAdapterIdOf(s);
+      const selectedModels = { ...s.selectedModels };
+      if (model) selectedModels[adapterId] = model;
+      else delete selectedModels[adapterId];
+      return { selectedModels };
+    }),
 }));
 
 function bindTransportEvents(
