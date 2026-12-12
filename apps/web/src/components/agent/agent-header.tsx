@@ -1,5 +1,7 @@
 import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
-import { RobotIcon as BotIcon, CheckIcon, CaretUpDownIcon as ChevronsUpDownIcon, ClockCounterClockwiseIcon as HistoryIcon, NotePencilIcon as MessageSquarePlusIcon, TrashIcon as Trash2Icon } from "@phosphor-icons/react";
+import { RobotIcon as BotIcon, CheckIcon, CaretUpDownIcon as ChevronsUpDownIcon, ClockCounterClockwiseIcon as HistoryIcon } from "@phosphor-icons/react";
+import { BubbleChatAddIcon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -124,7 +126,7 @@ export function AgentHeader({
               <Button variant="ghost" size="icon-sm" aria-label="New chat" onClick={onNewSession} />
             }
           >
-            <MessageSquarePlusIcon />
+            <HugeiconsIcon icon={BubbleChatAddIcon} size={16} strokeWidth={1.5} />
           </TooltipTrigger>
           <TooltipContent>New chat</TooltipContent>
         </Tooltip>
@@ -141,7 +143,7 @@ export function AgentHeader({
                 />
               }
             >
-              <Trash2Icon />
+              <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
             </TooltipTrigger>
             <TooltipContent>Delete chat</TooltipContent>
           </Tooltip>
