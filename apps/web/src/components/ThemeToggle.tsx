@@ -1,4 +1,4 @@
-import { MoonBarIcon, SunBarIcon } from "./icons/bar-icons.js";
+import { ThemeBarIcon } from "./icons/bar-icons.js";
 import { cn } from "cn";
 import { toggleTheme, useTheme } from "@/lib/theme";
 
@@ -17,7 +17,8 @@ export function ThemeToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      {theme === "dark" ? <SunBarIcon className="size-4" /> : <MoonBarIcon className="size-4" />}
+      {/* One icon for both themes; mirrored in dark so the hatched half swaps sides. */}
+      <ThemeBarIcon className={cn("size-4", theme === "dark" && "-scale-x-100")} />
     </button>
   );
 }

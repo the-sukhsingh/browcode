@@ -94,6 +94,33 @@ export const SparkIcon = make(
   <path d="M8 2.5c.4 3.1 2.4 5.1 5.5 5.5-3.1.4-5.1 2.4-5.5 5.5C7.6 10.4 5.6 8.4 2.5 8 5.6 7.6 7.6 5.6 8 2.5Z" />,
 );
 
+/**
+ * Theme: a circle split down the middle with hatching on one half. Drawn on a 24 grid,
+ * so the stroke is 1.875 to match the 1.25 weight of the 16-grid icons.
+ */
+export function ThemeBarIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.875"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+      <path d="M12 3l0 18" />
+      <path d="M12 9l4.65 -4.65" />
+      <path d="M12 14.3l7.37 -7.37" />
+      <path d="M12 19.6l8.85 -8.85" />
+    </svg>
+  );
+}
+
 export const SunBarIcon = make(
   <>
     <circle cx="8" cy="8" r="2.5" />
