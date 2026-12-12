@@ -69,6 +69,7 @@ export function AgentComposer({
   extras,
   agent,
   effort,
+  onReloadModels,
 }: {
   disabled?: boolean;
   isRunning: boolean;
@@ -87,6 +88,8 @@ export function AgentComposer({
   agent?: AgentPickerProps;
   /** The reasoning effort control; left out when the selected model has no effort levels. */
   effort?: EffortPickerProps;
+  /** Set when the agent picks models from a list; shows the picker even while the list is empty. */
+  onReloadModels?: () => void;
 }) {
   const [text, setText] = React.useState("");
   const [attachments, setAttachments] = React.useState<AgentContextAttachment[]>([]);
@@ -376,7 +379,9 @@ export function AgentComposer({
 
           {agent && <AgentPicker {...agent} />}
           <ModePicker mode={mode} onChange={onModeChange} />
-          {models.length > 0 && <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />}
+          {(models.length > 0 || onReloadModels) && (
+            <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} onReload={onReloadModels} />
+          )}
           {effort && <EffortPicker {...effort} />}
 
           {extras}
@@ -636,10 +641,12 @@ function ModelPicker({
   models,
   selected,
   onSelect,
+  onReload,
 }: {
   models: AgentModelInfo[];
   selected: ModelRef | null;
   onSelect: (m: ModelRef) => void;
+  onReload?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -720,9 +727,18 @@ function ModelPicker({
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-80 p-0">
         {models.length === 0 ? (
-          <p className="p-4 text-sm text-muted-foreground">
-            No models available. Check that OpenCode has a provider connected.
-          </p>
+          <div className="flex flex-col items-start gap-3 p-4 text-sm text-muted-foreground">
+            <p>No models loaded. The agent may still be starting, or has no provider connected.</p>
+            {onReload && (
+              <button
+                type="button"
+                onClick={onReload}
+                className="inline-flex h-8 items-center rounded-full bg-muted px-3 text-sm font-medium text-foreground outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Load models again
+              </button>
+            )}
+          </div>
         ) : (
           <Command loop defaultValue={current ? searchValue(current) : undefined}>
             <CommandInput autoFocus placeholder="Search models" value={search} onValueChange={setSearch} />

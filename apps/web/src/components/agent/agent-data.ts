@@ -216,7 +216,9 @@ export function contextUsage(messages: AgentMessage[], models: AgentModelInfo[])
   }
   if (!last?.usage) return null;
   const u = last.usage;
-  const model = models.find((x) => x.providerId === last!.providerId && x.modelId === last!.modelId);
+  const model =
+    models.find((x) => x.providerId === last!.providerId && x.modelId === last!.modelId) ??
+    models.find((x) => x.modelId === last!.modelId);
   return {
     used: u.input + u.output + u.reasoning + u.cacheRead + u.cacheWrite,
     limit: model?.contextLimit,

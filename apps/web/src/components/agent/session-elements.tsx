@@ -47,7 +47,7 @@ export function ContextIndicator({ usage, side = "bottom" }: { usage: ContextUsa
   // The meter needs a window size; without one, show the raw token count.
   if (!usage.limit) {
     return (
-      <span className="px-1.5 text-xs text-muted-foreground tabular-nums" title="Tokens used in context">
+      <span className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-medium text-muted-foreground tabular-nums @max-[30rem]:h-8 @max-[30rem]:px-2">
         {formatTokens(usage.used)} tokens
       </span>
     );

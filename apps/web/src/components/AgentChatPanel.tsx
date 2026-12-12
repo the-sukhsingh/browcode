@@ -73,6 +73,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const startNewChat = useBrowcodeStore((s) => s.startNewChat);
   const setDraftAdapter = useBrowcodeStore((s) => s.setDraftAdapter);
   const clearAgentError = useBrowcodeStore((s) => s.clearAgentError);
+  const refreshModels = useBrowcodeStore((s) => s.refreshModels);
   const selectAgentSession = useBrowcodeStore((s) => s.selectAgentSession);
   const deleteAgentSession = useBrowcodeStore((s) => s.deleteAgentSession);
   const renameAgentSession = useBrowcodeStore((s) => s.renameAgentSession);
@@ -135,6 +136,13 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   // Agent mode shows chats only, so the list of changed files (which opens code) is left out.
   const files = React.useMemo(() => (full ? [] : changedFiles(messages)), [messages, full]);
   const showDock = todos.length > 0 || files.length > 0;
+
+  // OpenCode's model list can miss the first load (it fetches its catalogue on start); try again
+  // once whenever the agent is ready and the list is still empty.
+  const modelsMissing = agentModels.length === 0;
+  React.useEffect(() => {
+    if (transport && adapter?.available && activeAdapterId === "opencode" && modelsMissing) void refreshModels("opencode");
+  }, [transport, adapter?.available, activeAdapterId, modelsMissing, refreshModels]);
 
   const chooseAgent = (adapterId: string) => {
     setDraftAdapter(adapterId);
@@ -311,6 +319,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           }
           onStop={() => void abortAgentPrompt()}
           extras={full ? <ContextIndicator usage={usage} side="top" /> : undefined}
+          onReloadModels={activeAdapterId === "opencode" ? () => void refreshModels(activeAdapterId) : undefined}
           effort={
             effortSupported
               ? {
