@@ -1,6 +1,8 @@
 import type { AgentAdapterInfo, AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
 import { ArrowUpIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
-import { ArrowDown01Icon, BotIcon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { AiBrain01Icon, ArrowDown01Icon, BotIcon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { ReasoningEffort } from "@/components/aicss/ReasoningEffort";
+import { EFFORT_LABELS, type ReasoningEffortLevel } from "@/lib/effort";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
@@ -66,6 +68,7 @@ export function AgentComposer({
   onStop,
   extras,
   agent,
+  effort,
 }: {
   disabled?: boolean;
   isRunning: boolean;
@@ -82,6 +85,8 @@ export function AgentComposer({
   extras?: React.ReactNode;
   /** The agent picker. Locked once the chat has messages, since a chat keeps its agent. */
   agent?: AgentPickerProps;
+  /** The reasoning effort control; left out when the selected model has no effort levels. */
+  effort?: EffortPickerProps;
 }) {
   const [text, setText] = React.useState("");
   const [attachments, setAttachments] = React.useState<AgentContextAttachment[]>([]);
@@ -372,6 +377,7 @@ export function AgentComposer({
           {agent && <AgentPicker {...agent} />}
           <ModePicker mode={mode} onChange={onModeChange} />
           {models.length > 0 && <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />}
+          {effort && <EffortPicker {...effort} />}
 
           {extras}
           <SendButton isRunning={isRunning} canSend={canSend} onStop={onStop} />
@@ -436,6 +442,40 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
     </>
   );
 }
+interface EffortPickerProps {
+  level: ReasoningEffortLevel;
+  onChange: (level: ReasoningEffortLevel) => void;
+  /** Shown in the slider's label, e.g. "Sonnet 4.6". */
+  modelName?: string;
+}
+
+function EffortPicker({ level, onChange, modelName }: EffortPickerProps) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <InputGroupButton
+            size="xs"
+            variant="ghost"
+            aria-label={`Reasoning effort: ${EFFORT_LABELS[level]}`}
+            className="text-muted-foreground hover:text-foreground"
+          />
+        }
+      >
+        <HugeiconsIcon icon={AiBrain01Icon} size={14} strokeWidth={1.5} />
+        {EFFORT_LABELS[level]}
+      </PopoverTrigger>
+      <PopoverContent align="end" side="top" className="flex w-auto flex-col items-center gap-2 px-4 pt-3 pb-3.5">
+        <span className="self-start text-xs font-medium text-muted-foreground">Reasoning effort</span>
+        <ReasoningEffort value={level} onChange={(next) => onChange(next)} model={modelName} />
+        <span className="max-w-56 self-start text-xs text-muted-foreground">
+          Higher effort thinks longer and uses more tokens.
+        </span>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 interface AgentPickerProps {
   adapters: AgentAdapterInfo[];
   activeId: string;

@@ -14,6 +14,7 @@ import { EmptyChat } from "@/components/agent/empty-chat";
 import { describeAgentError, ErrorNotice } from "@/components/agent/error-notice";
 import { PromptQueue } from "@/components/agent/prompt-queue";
 import { SuggestionChips } from "@/components/agent/suggestion-chips";
+import { pickEffort } from "@/lib/effort";
 import {
   MessageText,
   Sources,
@@ -27,7 +28,7 @@ import {
   RestoredMarker,
   TodoQueue,
 } from "@/components/agent/session-elements";
-import { AgentProgress } from "@/components/agents/loading-states/agent-progress";
+import { OrbProgress } from "@/components/agent/orb-progress";
 import { ToolApproval } from "@/components/agents/tool-approval";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
@@ -97,6 +98,14 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
     [models, activeAdapterId],
   );
   const selectedModel = selectedModels[activeAdapterId] ?? null;
+  const reasoningEffort = useBrowcodeStore((s) => s.reasoningEffort);
+  const setReasoningEffort = useBrowcodeStore((s) => s.setReasoningEffort);
+  // The selected model's effort levels; ACP agents set effort per chat, so any of their models carries it.
+  const currentModel = agentModels.find(
+    (m) => m.providerId === selectedModel?.providerId && m.modelId === selectedModel?.modelId,
+  );
+  const effortLevels = (currentModel ?? (activeAdapterId !== "opencode" ? agentModels[0] : undefined))?.efforts;
+  const effortSupported = pickEffort(reasoningEffort, effortLevels) !== undefined;
   const canRestore = adapter?.capabilities.checkpoints !== false;
   const allMessages = activeSessionId ? (messagesBySession[activeSessionId] ?? []) : [];
   const isRunning = activeSession?.status === "running";
@@ -300,6 +309,15 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           }
           onStop={() => void abortAgentPrompt()}
           extras={full ? <ContextIndicator usage={usage} side="top" /> : undefined}
+          effort={
+            effortSupported
+              ? {
+                  level: reasoningEffort,
+                  onChange: setReasoningEffort,
+                  modelName: currentModel?.displayName.split(" / ").pop(),
+                }
+              : undefined
+          }
           agent={{
             adapters,
             activeId: activeAdapterId,
@@ -348,11 +366,9 @@ function ScrollToEndOnSend({ turnId }: { turnId?: string }) {
   return null;
 }
 
-/** The agent's loading state: an activity glyph, a verb and a live timer from when the turn started. */
+/** The agent's loading state: a random thinking orb per turn, a verb and a live timer. */
 function RunProgress({ startedAt, label }: { startedAt?: number; label: string }) {
-  // Computed once per turn (the parent keys this by the user message), then ticked by AgentProgress.
-  const [initialSeconds] = React.useState(() => (startedAt ? Math.max(0, (Date.now() - startedAt) / 1000) : 0));
-  return <AgentProgress label={label} initialSeconds={initialSeconds} className="px-0.5 py-1" />;
+  return <OrbProgress label={label} startedAt={startedAt} className="px-0.5 py-1" />;
 }
 
 function ChatMessage({
