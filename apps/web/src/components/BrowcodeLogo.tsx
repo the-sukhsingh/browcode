@@ -1,31 +1,23 @@
-import { useId } from "react";
-
 interface BrowcodeMarkProps {
   size?: number;
-  /** On a blue rounded tile (the app icon). Off draws just the glyph in the current text color. */
+  /** On the black tile (the app icon). Off draws just the cut b in the current text colour. */
   framed?: boolean;
   className?: string;
 }
 
+/** A lowercase b cut out of one solid block: a stem and a bowl with a square counter. */
+const BLOCK_B = "M7 4h6v9h12v15H7Zm5.5 13.5v6h7v-6Z";
+
 /**
- * The Browcode mark: a lowercase "b" in one even line. The bowl is a rounded
- * square, which reads as a browser window; the stem is the cursor of code.
- * Framed, it sits on the brand blue.
+ * The Browcode mark. Framed, the cut b sits on a black tile with a faint edge, so it stays
+ * visible on a dark background. Colours come from the `--brand-*` tokens in `index.css`.
  */
 export function BrowcodeMark({ size = 24, framed = true, className = "" }: BrowcodeMarkProps) {
-  const gradientId = `bc-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const glyph = (
-    <>
-      <path d="M11 7v18.5" />
-      <rect x="11" y="12.5" width="11.5" height="13" rx="4.5" />
-    </>
-  );
-
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={framed ? "0 0 32 32" : "5.7 5.2 22 22"}
-      width={size}
+      viewBox={framed ? "0 0 32 32" : "6 3 20 26"}
+      width={framed ? size : (size * 20) / 26}
       height={size}
       fill="none"
       aria-hidden="true"
@@ -33,23 +25,19 @@ export function BrowcodeMark({ size = 24, framed = true, className = "" }: Browc
     >
       {framed ? (
         <>
-          <defs>
-            <linearGradient id={gradientId} x1="16" y1="0" x2="16" y2="32" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#4f80ff" />
-              <stop offset="1" stopColor="#1f4de0" />
-            </linearGradient>
-          </defs>
-          <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`} />
-          <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" stroke="#fff" strokeOpacity="0.16" />
-          <g stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            {glyph}
+          <rect x="0.5" y="0.5" width="31" height="31" rx="3.5" fill="var(--brand-ink)" stroke="var(--brand-edge)" />
+          <g transform="translate(16 16) scale(0.74) translate(-16 -16)">
+            <path fillRule="evenodd" d={BLOCK_B} fill="var(--brand-paper)" />
           </g>
         </>
       ) : (
-        <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-          {glyph}
-        </g>
+        <path fillRule="evenodd" d={BLOCK_B} fill="currentColor" />
       )}
     </svg>
   );
+}
+
+/** The name, set in Clash Grotesk 600 and lowercase to match the mark's lowercase b. */
+export function BrowcodeWordmark({ className = "" }: { className?: string }) {
+  return <span className={`font-wordmark font-semibold leading-none ${className}`.trim()}>browcode</span>;
 }

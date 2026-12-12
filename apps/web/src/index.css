@@ -7,6 +7,10 @@
 
 @layer base {
   :root {
+  /* Brand: the Block mark. The same in both themes, so the icon does not change with the theme. */
+  --brand-ink: #0a0a0a;
+  --brand-paper: #ffffff;
+  --brand-edge: #2c2c30;
     --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-bounce: cubic-bezier(0.2, 0, 0, 1.5);
   }
@@ -130,6 +134,7 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
+  --font-wordmark: "Clash Grotesk", var(--font-sans);
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-control: var(--control);
