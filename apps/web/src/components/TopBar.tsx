@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { KeyboardIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@/lib/utils";
+import { shortcutKeys } from "../lib/shortcuts.js";
 import { useIsDesktop } from "../hooks/use-is-desktop.js";
 import { useBrowcodeStore, type AppMode } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
@@ -45,6 +48,7 @@ export function TopBar() {
   const appMode = useBrowcodeStore((s) => s.appMode);
   const setAppMode = useBrowcodeStore((s) => s.setAppMode);
   const ide = appMode === "ide";
+  const setShortcutsOpen = useBrowcodeStore((s) => s.setShortcutsOpen);
   const desktop = useIsDesktop();
   const sidebarOpen = useBrowcodeStore((s) => s.agentSidebarOpen);
   const setSidebarOpen = useBrowcodeStore((s) => s.setAgentSidebarOpen);
@@ -84,6 +88,7 @@ export function TopBar() {
           {!ide && (
             <PanelToggle
               label="Chats"
+              shortcut={shortcutKeys("toggle-chats", "agent")}
               pressed={chatsShown}
               onClick={() => (desktop ? setSidebarOpen(!sidebarOpen) : setDrawerOpen(!drawerOpen))}
             >
@@ -162,6 +167,7 @@ export function TopBar() {
           {!ide && (
             <PanelToggle
               label="Side panel"
+              shortcut={shortcutKeys("toggle-side-panel", "agent")}
               pressed={agentPanel.open}
               onClick={() => setAgentPanel({ open: !agentPanel.open })}
             >
@@ -171,13 +177,13 @@ export function TopBar() {
           {ide && (
             <>
           <div className="flex items-center" role="group" aria-label="Panels">
-            <PanelToggle label="Sidebar" pressed={showLeftPanel} onClick={toggleLeftPanel}>
+            <PanelToggle label="Sidebar" shortcut={shortcutKeys("toggle-sidebar", "ide")} pressed={showLeftPanel} onClick={toggleLeftPanel}>
               <SidebarIcon className="size-4" />
             </PanelToggle>
-            <PanelToggle label="Terminal" pressed={showTerminal} onClick={toggleTerminal}>
+            <PanelToggle label="Terminal" shortcut={shortcutKeys("toggle-terminal", "ide")} pressed={showTerminal} onClick={toggleTerminal}>
               <TerminalBarIcon className="size-4" />
             </PanelToggle>
-            <PanelToggle label="Agent chat" pressed={showChat} onClick={toggleChat}>
+            <PanelToggle label="Agent chat" shortcut={shortcutKeys("toggle-agent-chat", "ide")} pressed={showChat} onClick={toggleChat}>
               <SidebarRightIcon className="size-4" />
             </PanelToggle>
           </div>
@@ -188,6 +194,28 @@ export function TopBar() {
 
           <div className="flex items-center">
             <ThemeToggle />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="Keyboard shortcuts"
+                    onClick={() => setShortcutsOpen(true)}
+                    className="btn-tactile grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                }
+              >
+                <HugeiconsIcon icon={KeyboardIcon} size={16} strokeWidth={1.25} />
+              </TooltipTrigger>
+              <TooltipContent>
+                Keyboard shortcuts
+                <span className="ml-2 inline-flex items-center gap-0.5">
+                  {(shortcutKeys("shortcuts", appMode) ?? []).map((k, i) => (
+                    <Kbd key={`${k}${i}`}>{k}</Kbd>
+                  ))}
+                </span>
+              </TooltipContent>
+            </Tooltip>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -217,9 +245,11 @@ function PanelToggle({
   label,
   pressed,
   onClick,
+  shortcut,
   children,
 }: {
   label: string;
+  shortcut?: string[];
   pressed: boolean;
   onClick: () => void;
   children: React.ReactNode;
@@ -242,7 +272,16 @@ function PanelToggle({
       >
         {children}
       </TooltipTrigger>
-      <TooltipContent>{pressed ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}</TooltipContent>
+      <TooltipContent>
+        {pressed ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+        {shortcut && (
+          <span className="ml-2 inline-flex items-center gap-0.5">
+            {shortcut.map((k, i) => (
+              <Kbd key={`${k}${i}`}>{k}</Kbd>
+            ))}
+          </span>
+        )}
+      </TooltipContent>
     </Tooltip>
   );
 }

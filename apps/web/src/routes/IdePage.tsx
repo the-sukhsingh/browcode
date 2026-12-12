@@ -16,6 +16,8 @@ import { Files01Icon, GitBranchIcon, Search01Icon } from "@hugeicons/core-free-i
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ChatBarIcon, CodeBarIcon, FilesBarIcon, TerminalBarIcon } from "../components/icons/bar-icons.js";
 import { AgentWorkspace } from "../components/AgentWorkspace.js";
+import { ShortcutsDialog } from "../components/ShortcutsDialog.js";
+import { useAppShortcuts } from "../hooks/use-app-shortcuts.js";
 import { StatusBar } from "../components/StatusBar.js";
 import { TerminalPanel } from "../components/TerminalPanel.js";
 import { TopBar } from "../components/TopBar.js";
@@ -38,8 +40,6 @@ export function IdePage() {
   const appMode = useBrowcodeStore((s) => s.appMode);
 
   const setLeftPanel = useBrowcodeStore((s) => s.setLeftPanel);
-  const toggleTerminal = useBrowcodeStore((s) => s.toggleTerminal);
-  const setQuickOpenVisible = useBrowcodeStore((s) => s.setQuickOpenVisible);
   const restoreSession = useBrowcodeStore((s) => s.restoreSession);
 
   const [restoring, setRestoring] = useState(connectionState.status !== "connected");
@@ -70,37 +70,7 @@ export function IdePage() {
     };
   }, [connectionState.status, navigate, restoreSession]);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (useBrowcodeStore.getState().appMode === "agent") {
-        // Agent mode has no editor or search panel; Ctrl+` opens the terminal in the side panel.
-        if (mod && e.key === "`") {
-          e.preventDefault();
-          const { agentPanel, setAgentPanel } = useBrowcodeStore.getState();
-          const showing = agentPanel.open && agentPanel.tab === "terminal";
-          setAgentPanel(showing ? { open: false } : { open: true, tab: "terminal" });
-        }
-        return;
-      }
-      if (mod && e.key.toLowerCase() === "p" && !e.shiftKey) {
-        e.preventDefault();
-        setQuickOpenVisible(true);
-      } else if (mod && e.shiftKey && e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        setLeftPanel("search");
-      } else if (mod && e.key === "`") {
-        e.preventDefault();
-        toggleTerminal();
-      } else if (mod && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        const activePath = useBrowcodeStore.getState().activeTabPath;
-        if (activePath) void useBrowcodeStore.getState().saveTab(activePath);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [setLeftPanel, setQuickOpenVisible, toggleTerminal]);
+  useAppShortcuts();
 
   const startResize = (
     kind: "left" | "right" | "bottom",
@@ -147,6 +117,7 @@ export function IdePage() {
     return (
       <div className="flex h-full flex-col bg-background">
         <TopBar />
+        <ShortcutsDialog />
         <AgentWorkspace />
         <StatusBar />
       </div>
@@ -160,6 +131,7 @@ export function IdePage() {
       }`}
     >
       <TopBar />
+      <ShortcutsDialog />
       <QuickOpenModal />
 
       {/* Desktop Workbench */}
