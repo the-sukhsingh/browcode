@@ -440,3 +440,32 @@ svg {
     transform: scale(0.97);
   }
 }
+
+/* Send flight (lib/send-flight.ts): the placeholder waits until the sent text has lifted out. */
+[data-slot="input-group"] textarea::placeholder {
+  transition: opacity 0.3s ease;
+}
+[data-send-flight] textarea::placeholder {
+  opacity: 0;
+  transition: none;
+}
+
+/* Streamed reply words (message-parts Word) and the thinking row blur in as they arrive. */
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+.word-in {
+  animation: blur-in 0.5s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+.blur-in {
+  animation: blur-in 0.45s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-in,
+  .blur-in {
+    animation: none;
+  }
+}

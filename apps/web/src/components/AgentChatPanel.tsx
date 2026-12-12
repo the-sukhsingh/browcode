@@ -1,6 +1,7 @@
 import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
 import { Loading as LoaderCircleIcon, SecurityWarning as ShieldAlertIcon } from "@/components/icons/huge";
 import * as React from "react";
+import { attachSendFlight } from "@/lib/send-flight";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import {
   changedFiles,
@@ -402,8 +403,27 @@ function RunProgress({ startedAt, label }: { startedAt?: number; label: string }
   return <OrbProgress label={label} startedAt={startedAt} className="px-0.5 py-1" />;
 }
 
-function ChatMessage({
-  message,
+/** The user's bubble. A freshly sent one flies in from the composer (see lib/send-flight). */
+function UserMessage({ text }: { text: string }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const content = ref.current?.querySelector<HTMLElement>('[data-slot="bubble-content"]');
+    if (content) attachSendFlight(content, text);
+    // Only a newly mounted bubble can be the one just sent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Message align="end">
+      <MessageContent>
+        <Bubble ref={ref} align="end" variant="secondary" className="max-w-[88%]">
+          <BubbleContent className="text-sm whitespace-pre-wrap">{text}</BubbleContent>
+        </Bubble>
+      </MessageContent>
+    </Message>
+  );
+}
+
+function ChatMessage({  message,
   streaming,
   onOpenFile,
 }: {
@@ -416,15 +436,7 @@ function ChatMessage({
       .filter((p) => p.partType === "text")
       .map((p) => p.text)
       .join("\n");
-    return (
-      <Message align="end">
-        <MessageContent>
-          <Bubble align="end" variant="secondary" className="max-w-[88%]">
-            <BubbleContent className="text-sm whitespace-pre-wrap">{text}</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-    );
+    return <UserMessage text={text} />;
   }
 
   if (message.parts.length === 0) return null;
@@ -451,7 +463,9 @@ function ChatMessage({
       <MessageContent className="gap-3">
         {blocks.map((block) => {
           if (block.kind === "text") {
-            return <MessageText key={block.key} text={block.text} onOpenFile={onOpenFile} />;
+            return (
+              <MessageText key={block.key} text={block.text} onOpenFile={onOpenFile} streaming={streaming && block === lastBlock} />
+            );
           }
           const active = streaming && block === lastBlock;
           return <StepList key={block.key} parts={block.parts} streaming={active} onOpenFile={onOpenFile} />;
