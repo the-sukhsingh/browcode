@@ -17,6 +17,8 @@ import {
 } from "@browcode/transport-client";
 import { create } from "zustand";
 import { baseName } from "../lib/language.js";
+import { MAX_MEDIA_BYTES, mediaInfo } from "../lib/media.js";
+import type { MediaPayload } from "../components/MediaViewer.js";
 import {
   clearReconnectSession,
   loadReconnectSession,
@@ -32,6 +34,8 @@ export interface EditorTab {
   mtimeMs: number;
   isBinary: boolean;
   truncated: boolean;
+  /** Set for images, audio, video and PDF, which open in a viewer instead of the text editor. */
+  media?: MediaPayload;
   dirty: boolean;
   revealLine?: number;
   revealColumn?: number;
@@ -356,6 +360,28 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
             : t,
         ),
       }));
+      return;
+    }
+
+    const info = mediaInfo(filePath);
+    if (info) {
+      const st = await transport.rpc.call("fs.stat", { path: filePath });
+      const tooLarge = st.size > MAX_MEDIA_BYTES;
+      const file = tooLarge
+        ? null
+        : await transport.rpc.call("fs.readFile", { path: filePath, encoding: "base64", maxBytes: MAX_MEDIA_BYTES });
+      const mediaTab: EditorTab = {
+        path: st.path,
+        name: baseName(st.path),
+        content: "",
+        savedContent: "",
+        mtimeMs: st.mtimeMs,
+        isBinary: true,
+        truncated: false,
+        media: { kind: info.kind, mime: info.mime, size: st.size, base64: file?.content },
+        dirty: false,
+      };
+      set((s) => ({ diffTab: null, tabs: [...s.tabs, mediaTab], activeTabPath: st.path }));
       return;
     }
 

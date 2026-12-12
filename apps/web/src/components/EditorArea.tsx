@@ -1,12 +1,15 @@
 import Editor, { DiffEditor, type Monaco } from "@monaco-editor/react";
 import type * as monacoNs from "monaco-editor";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { detectMonacoLanguage } from "../lib/language.js";
 import { ensureMonacoSetup } from "../lib/monaco-setup.js";
+import { previewKindFor } from "../lib/media.js";
 import { useTheme } from "../lib/theme.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
+import { MarkdownPreview, SvgPreview } from "./MarkdownPreview.js";
+import { MediaViewer } from "./MediaViewer.js";
 import { CloseIcon, GitDiffIcon, SaveIcon } from "./icons/index.js";
 
 ensureMonacoSetup();
@@ -32,6 +35,23 @@ export function EditorArea() {
   const editorRef = useRef<monacoNs.editor.IStandaloneCodeEditor | null>(null);
   const tabStripRef = useRef<HTMLDivElement | null>(null);
   const activeTab = tabs.find((t) => t.path === activeTabPath) ?? null;
+
+  // Markdown and SVG files can be read as text, rendered, or both side by side. Remembered per tab.
+  const [viewModes, setViewModes] = useState<Record<string, ViewMode>>({});
+  const previewKind = activeTab && !activeTab.media ? previewKindFor(activeTab.path) : null;
+  const viewMode: ViewMode = previewKind && activeTab ? (viewModes[activeTab.path] ?? "text") : "text";
+  const setViewMode = (mode: ViewMode) => {
+    if (activeTab) setViewModes((m) => ({ ...m, [activeTab.path]: mode }));
+  };
+  const preview = useMemo(
+    () =>
+      previewKind === "markdown" ? (
+        <MarkdownPreview source={activeTab?.content ?? ""} />
+      ) : previewKind === "svg" ? (
+        <SvgPreview source={activeTab?.content ?? ""} />
+      ) : null,
+    [previewKind, activeTab?.content],
+  );
 
   useEffect(() => {
     if (!editorRef.current || !activeTab?.revealLine) return;
@@ -179,6 +199,7 @@ export function EditorArea() {
             <span className="hidden max-w-[240px] truncate font-mono text-xs text-faint md:inline">
               {activeTab.path}
             </span>
+            {previewKind && <ViewModeSwitch mode={viewMode} onChange={setViewMode} />}
             {activeTab.dirty && (
               <button
                 type="button"
@@ -211,9 +232,42 @@ export function EditorArea() {
             }}
           />
         ) : activeTab ? (
-          activeTab.isBinary ? (
+          activeTab.media ? (
+            <MediaViewer key={activeTab.path} name={activeTab.name} media={activeTab.media} />
+          ) : activeTab.isBinary ? (
             <div className="flex h-full select-none items-center justify-center text-xs text-faint">
               Binary file ({activeTab.path}) cannot be displayed in the text editor.
+            </div>
+          ) : viewMode === "preview" && preview ? (
+            preview
+          ) : viewMode === "split" && preview ? (
+            <div className="grid h-full grid-cols-2">
+              <div className="min-w-0 border-r border-border">
+            <Editor
+              height="100%"
+              theme={monacoTheme}
+              path={activeTab.path}
+              language={detectMonacoLanguage(activeTab.path)}
+              value={activeTab.content}
+              onChange={(val) => updateTabContent(activeTab.path, val ?? "")}
+              onMount={handleEditorMount}
+              options={{
+                minimap: { enabled: false },
+                fontSize: 13,
+                lineHeight: 20,
+                tabSize: 2,
+                padding: { top: 8 },
+                fontFamily:
+                  '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
+                smoothScrolling: true,
+                cursorBlinking: "smooth",
+                renderLineHighlight: "line",
+                scrollBeyondLastLine: false,
+                automaticLayout: true,
+              }}
+            />
+              </div>
+              <div className="min-w-0">{preview}</div>
             </div>
           ) : (
             <Editor
@@ -274,6 +328,33 @@ export function EditorArea() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+type ViewMode = "text" | "preview" | "split";
+
+function ViewModeSwitch({ mode, onChange }: { mode: ViewMode; onChange: (mode: ViewMode) => void }) {
+  const options: Array<{ id: ViewMode; label: string }> = [
+    { id: "text", label: "Text" },
+    { id: "preview", label: "Preview" },
+    { id: "split", label: "Split" },
+  ];
+  return (
+    <div className="flex items-center gap-0.5 rounded-md bg-muted p-0.5" role="group" aria-label="View mode">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={mode === o.id}
+          onClick={() => onChange(o.id)}
+          className={`btn-tactile h-5 rounded-sm px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            mode === o.id ? "bg-control text-foreground shadow-xs ring-1 ring-line" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
