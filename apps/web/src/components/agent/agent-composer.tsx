@@ -1,6 +1,6 @@
 import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
-import { ArrowUpIcon, CheckIcon, CaretDownIcon as ChevronDownIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
-import { FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { ArrowUpIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowDown01Icon, FlashIcon, Shield01Icon, Tick01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/input-group";
 import { IconSwap } from "@/components/agents/icon-swap";
 import { Kbd } from "@/components/ui/kbd";
+import { formatTokens } from "./agent-data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -466,6 +467,20 @@ function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMo
   );
 }
 
+const RECENT_MODELS_KEY = "browcode-recent-models";
+const RECENT_MODELS_MAX = 4;
+
+function readRecentModels(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_MODELS_KEY) ?? "[]") as unknown;
+    return Array.isArray(raw) ? raw.filter((k): k is string => typeof k === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+const modelKey = (m: { providerId: string; modelId: string }) => `${m.providerId}::${m.modelId}`;
+
 function ModelPicker({
   models,
   selected,
@@ -476,10 +491,14 @@ function ModelPicker({
   onSelect: (m: ModelRef) => void;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const [recent, setRecent] = React.useState<string[]>(readRecentModels);
+
   const current = models.find(
     (m) => m.providerId === selected?.providerId && m.modelId === selected?.modelId,
   );
   const label = current ? modelName(current) : selected?.modelId ?? "Default model";
+  const searchValue = (m: AgentModelInfo) => `${m.displayName} ${m.providerId} ${m.modelId}`;
 
   const byProvider = React.useMemo(() => {
     const groups = new Map<string, AgentModelInfo[]>();
@@ -491,53 +510,99 @@ function ModelPicker({
     return [...groups.entries()];
   }, [models]);
 
+  const recentModels = recent
+    .map((k) => models.find((m) => modelKey(m) === k))
+    .filter((m): m is AgentModelInfo => m !== undefined);
+
+  const choose = (m: AgentModelInfo) => {
+    onSelect({ providerId: m.providerId, modelId: m.modelId });
+    const next = [modelKey(m), ...recent.filter((k) => k !== modelKey(m))].slice(0, RECENT_MODELS_MAX);
+    setRecent(next);
+    try {
+      localStorage.setItem(RECENT_MODELS_KEY, JSON.stringify(next));
+    } catch {
+      // Storage can be blocked; the choice still applies for this page load.
+    }
+    setOpen(false);
+  };
+
+  const row = (m: AgentModelInfo, valuePrefix = "") => {
+    const isSel = m.providerId === selected?.providerId && m.modelId === selected?.modelId;
+    return (
+      <CommandItem key={`${valuePrefix}${modelKey(m)}`} value={valuePrefix + searchValue(m)} onSelect={() => choose(m)}>
+        <span className="min-w-0 flex-1 truncate">{modelName(m)}</span>
+        {m.contextLimit ? (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Context window">
+            {formatTokens(m.contextLimit)}
+          </span>
+        ) : null}
+        <HugeiconsIcon
+          icon={Tick01Icon}
+          size={14}
+          strokeWidth={1.75}
+          className={cn("shrink-0 text-primary", isSel ? "opacity-100" : "opacity-0")}
+        />
+      </CommandItem>
+    );
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setSearch("");
+      }}
+    >
       <PopoverTrigger
         render={
           <InputGroupButton
             size="xs"
             variant="ghost"
             aria-label={`Model: ${label}`}
-            className="max-w-[10rem] text-muted-foreground hover:text-foreground"
+            title={current ? current.displayName : label}
+            className="max-w-[14rem] gap-1 text-muted-foreground hover:text-foreground"
           />
         }
       >
         <span className="truncate">{label}</span>
-        <ChevronDownIcon />
+        <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.75} className="shrink-0" />
       </PopoverTrigger>
-      <PopoverContent align="end" side="top" className="w-72 p-0">
-        <Command>
-          <CommandInput placeholder="Search models…" />
-          <CommandList className="max-h-72">
-            <CommandEmpty>No models found.</CommandEmpty>
-            {byProvider.map(([providerId, list]) => (
-              <CommandGroup key={providerId} heading={providerName(list[0]!)}>
-                {list.map((m) => {
-                  const isSel = m.providerId === selected?.providerId && m.modelId === selected?.modelId;
-                  return (
-                    <CommandItem
-                      key={`${m.providerId}::${m.modelId}`}
-                      value={`${m.displayName} ${m.providerId} ${m.modelId}`}
-                      onSelect={() => {
-                        onSelect({ providerId: m.providerId, modelId: m.modelId });
-                        setOpen(false);
-                      }}
-                    >
-                      <CheckIcon className={cn("size-3.5", isSel ? "opacity-100" : "opacity-0")} />
-                      <span className="truncate">{modelName(m)}</span>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            ))}
-          </CommandList>
-        </Command>
+      <PopoverContent align="end" side="top" className="w-80 p-0">
+        {models.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">
+            No models available. Check that OpenCode has a provider connected.
+          </p>
+        ) : (
+          <Command loop defaultValue={current ? searchValue(current) : undefined}>
+            <CommandInput autoFocus placeholder="Search models" value={search} onValueChange={setSearch} />
+            <CommandList className="max-h-80">
+              <CommandEmpty>No models match “{search}”.</CommandEmpty>
+              {!search && recentModels.length > 0 && (
+                <CommandGroup heading="Recent">{recentModels.map((m) => row(m, "recent "))}</CommandGroup>
+              )}
+              {byProvider.map(([providerId, list]) => (
+                <CommandGroup key={providerId} heading={providerName(list[0]!)}>
+                  {list.map((m) => row(m))}
+                </CommandGroup>
+              ))}
+            </CommandList>
+            <div className="flex shrink-0 items-center gap-3 border-t border-border px-2.5 py-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Kbd>↑</Kbd>
+                <Kbd>↓</Kbd> move
+              </span>
+              <span className="flex items-center gap-1">
+                <Kbd>↵</Kbd> choose
+              </span>
+              <span className="ml-auto">Context window</span>
+            </div>
+          </Command>
+        )}
       </PopoverContent>
     </Popover>
   );
 }
-
 /** Adapter display names are "Provider / Model". */
 function modelName(m: AgentModelInfo) {
   const i = m.displayName.indexOf(" / ");
