@@ -10,8 +10,8 @@ export function LogosPage() {
         <header className="mb-8 flex flex-col gap-1">
           <h1 className="text-xl font-semibold">Logo options</h1>
           <p className="text-sm text-muted-foreground">
-            Five directions, each shown large, on light and dark, at small sizes, with the name and as a browser tab icon.
-            Tell me the number you like and what to change.
+            Five flat marks. Each is shown large on light and dark, at four sizes, next to the name, and as a browser tab
+            icon. Tell me the number you like and what to change.
           </p>
         </header>
 
