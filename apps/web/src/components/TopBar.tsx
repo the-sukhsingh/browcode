@@ -44,6 +44,8 @@ export function TopBar() {
   const appMode = useBrowcodeStore((s) => s.appMode);
   const setAppMode = useBrowcodeStore((s) => s.setAppMode);
   const ide = appMode === "ide";
+  const agentPanel = useBrowcodeStore((s) => s.agentPanel);
+  const setAgentPanel = useBrowcodeStore((s) => s.setAgentPanel);
   const disconnect = useBrowcodeStore((s) => s.disconnect);
 
   const [dirs, setDirs] = React.useState<WorkspaceDir[]>([]);
@@ -140,6 +142,15 @@ export function TopBar() {
         {/* Right: panel toggles, theme, disconnect */}
         <div className="flex shrink-0 items-center gap-2">
           <AppModeSwitch mode={appMode} onChange={setAppMode} />
+          {!ide && (
+            <PanelToggle
+              label="Side panel"
+              pressed={agentPanel.open}
+              onClick={() => setAgentPanel({ open: !agentPanel.open })}
+            >
+              <SidebarRightIcon className="size-4" />
+            </PanelToggle>
+          )}
           {ide && (
             <>
           <div className="flex items-center" role="group" aria-label="Panels">

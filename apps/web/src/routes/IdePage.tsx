@@ -72,9 +72,17 @@ export function IdePage() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Agent mode has no editor, search panel or terminal to drive.
-      if (useBrowcodeStore.getState().appMode === "agent") return;
       const mod = e.metaKey || e.ctrlKey;
+      if (useBrowcodeStore.getState().appMode === "agent") {
+        // Agent mode has no editor or search panel; Ctrl+` opens the terminal in the side panel.
+        if (mod && e.key === "`") {
+          e.preventDefault();
+          const { agentPanel, setAgentPanel } = useBrowcodeStore.getState();
+          const showing = agentPanel.open && agentPanel.tab === "terminal";
+          setAgentPanel(showing ? { open: false } : { open: true, tab: "terminal" });
+        }
+        return;
+      }
       if (mod && e.key.toLowerCase() === "p" && !e.shiftKey) {
         e.preventDefault();
         setQuickOpenVisible(true);

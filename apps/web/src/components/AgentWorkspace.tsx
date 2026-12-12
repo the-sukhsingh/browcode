@@ -1,14 +1,54 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { AgentChatPanel } from "./AgentChatPanel.js";
+import { AgentSidePanel } from "./agent/agent-side-panel.js";
 import { SessionSidebar } from "./agent/session-sidebar.js";
 
+const PANEL_MIN = 320;
+const PANEL_MAX = 720;
+const EASE = "var(--ease-out-snappy)";
+
+function useIsDesktop() {
+  const query = "(min-width: 1024px)";
+  const [matches, setMatches] = React.useState(() => window.matchMedia(query).matches);
+  React.useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return matches;
+}
+
 /**
- * Agent mode: only the conversation. A fixed chat list on the left (a drawer on
- * narrow screens) and the chat at full width. No editor, files or terminal.
+ * Agent mode: the conversation, with a fixed chat list on the left (a drawer on narrow
+ * screens) and a collapsible panel on the right for changes, source control and terminal.
  */
 export function AgentWorkspace() {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const panelOpen = useBrowcodeStore((s) => s.agentPanel.open);
+  const setAgentPanel = useBrowcodeStore((s) => s.setAgentPanel);
+  const closeDiffTab = useBrowcodeStore((s) => s.closeDiffTab);
+  const desktop = useIsDesktop();
+
+  const [panelWidth, setPanelWidth] = React.useState(440);
+  const [dragging, setDragging] = React.useState(false);
+
+  // Keep the panel's contents mounted while it slides closed, then drop them (this ends the
+  // terminal's size observer instead of letting it fit a zero-width box).
+  const [mounted, setMounted] = React.useState(panelOpen);
+  React.useEffect(() => {
+    if (panelOpen) {
+      setMounted(true);
+      return;
+    }
+    const id = window.setTimeout(() => setMounted(false), 260);
+    return () => window.clearTimeout(id);
+  }, [panelOpen]);
+
+  // A diff opened here must not linger as an editor tab when the user switches to IDE mode.
+  React.useEffect(() => () => closeDiffTab(), [closeDiffTab]);
 
   React.useEffect(() => {
     if (!drawerOpen) return;
@@ -19,8 +59,26 @@ export function AgentWorkspace() {
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
 
+  const startResize = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setDragging(true);
+    const startX = e.clientX;
+    const initial = panelWidth;
+    const onMove = (ev: MouseEvent) =>
+      setPanelWidth(Math.min(PANEL_MAX, Math.max(PANEL_MIN, initial - (ev.clientX - startX))));
+    const onUp = () => {
+      setDragging(false);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
   return (
-    <div className="relative flex min-h-0 flex-1" data-file-links="off">
+    <div className={cn("relative flex min-h-0 flex-1", dragging && "select-none")} data-file-links="off">
+      {dragging && <div className="fixed inset-0 z-50 cursor-col-resize" />}
+
       {/* Wide screens: a fixed column. */}
       <aside className="hidden w-64 shrink-0 border-r border-border lg:block">
         <SessionSidebar />
@@ -33,14 +91,14 @@ export function AgentWorkspace() {
       >
         <div
           className={cn("absolute inset-0 bg-black/40", drawerOpen ? "opacity-100" : "opacity-0")}
-          style={{ transition: "opacity 200ms var(--ease-out-snappy)" }}
+          style={{ transition: `opacity 200ms ${EASE}` }}
           onClick={() => setDrawerOpen(false)}
         />
         <aside
           className="absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-border shadow-xl"
           style={{
             transform: drawerOpen ? "translateX(0)" : "translateX(-100%)",
-            transition: "transform 240ms var(--ease-out-snappy)",
+            transition: `transform 240ms ${EASE}`,
           }}
         >
           <SessionSidebar onNavigate={() => setDrawerOpen(false)} />
@@ -50,6 +108,54 @@ export function AgentWorkspace() {
       <main className="min-w-0 flex-1">
         <AgentChatPanel layout="full" onOpenChats={() => setDrawerOpen(true)} />
       </main>
+
+      {/* Right panel. Wide: slides the chat over. Narrow: an overlay from the right. */}
+      {desktop ? (
+        <div
+          className="relative shrink-0 overflow-hidden border-l border-border"
+          style={{
+            width: panelOpen ? panelWidth : 0,
+            borderLeftWidth: panelOpen ? 1 : 0,
+            transition: dragging ? "none" : `width 240ms ${EASE}`,
+          }}
+          aria-hidden={!panelOpen}
+          inert={!panelOpen}
+        >
+          {/* The content keeps its width while the frame collapses, so nothing reflows. */}
+          <div className="h-full" style={{ width: panelWidth }}>
+            {panelOpen && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize side panel"
+                onMouseDown={startResize}
+                className="absolute inset-y-0 left-0 z-10 w-1 cursor-col-resize hover:bg-primary/40"
+              />
+            )}
+            {mounted && <AgentSidePanel />}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={cn("fixed inset-0 z-40", panelOpen ? "pointer-events-auto" : "pointer-events-none")}
+          aria-hidden={!panelOpen}
+        >
+          <div
+            className={cn("absolute inset-0 bg-black/40", panelOpen ? "opacity-100" : "opacity-0")}
+            style={{ transition: `opacity 200ms ${EASE}` }}
+            onClick={() => setAgentPanel({ open: false })}
+          />
+          <aside
+            className="absolute inset-y-0 right-0 w-[26rem] max-w-full border-l border-border shadow-xl"
+            style={{
+              transform: panelOpen ? "translateX(0)" : "translateX(100%)",
+              transition: `transform 240ms ${EASE}`,
+            }}
+          >
+            {mounted && <AgentSidePanel />}
+          </aside>
+        </div>
+      )}
     </div>
   );
 }
