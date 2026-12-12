@@ -94,6 +94,16 @@ export interface AgentPanelState {
 }
 
 const AGENT_PANEL_KEY = "browcode-agent-panel";
+const AGENT_SIDEBAR_KEY = "browcode-agent-sidebar";
+
+function readStoredBool(key: string, fallback: boolean): boolean {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : raw === "true";
+  } catch {
+    return fallback;
+  }
+}
 
 function readAgentPanel(): AgentPanelState {
   try {
@@ -139,6 +149,12 @@ interface BrowcodeState {
   /** The collapsible right panel of Agent mode: changes, source control and terminal. */
   agentPanel: AgentPanelState;
   setAgentPanel: (patch: Partial<AgentPanelState>) => void;
+  /** The chat list column of Agent mode on wide screens. Remembered. */
+  agentSidebarOpen: boolean;
+  setAgentSidebarOpen: (open: boolean) => void;
+  /** The chat list drawer on narrow screens. Closed on every load. */
+  chatsDrawerOpen: boolean;
+  setChatsDrawerOpen: (open: boolean) => void;
   quickOpenVisible: boolean;
 
   // Workspace FS
@@ -238,6 +254,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   showChat: true,
   appMode: readAppMode(),
   agentPanel: readAgentPanel(),
+  agentSidebarOpen: readStoredBool(AGENT_SIDEBAR_KEY, true),
+  chatsDrawerOpen: false,
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -358,6 +376,15 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   toggleLeftPanel: () => set((s) => ({ showLeftPanel: !s.showLeftPanel })),
   toggleTerminal: () => set((s) => ({ showTerminal: !s.showTerminal })),
   toggleChat: () => set((s) => ({ showChat: !s.showChat })),
+  setAgentSidebarOpen(open) {
+    try {
+      localStorage.setItem(AGENT_SIDEBAR_KEY, String(open));
+    } catch {
+      // Storage can be blocked; the state still applies for this page load.
+    }
+    set({ agentSidebarOpen: open });
+  },
+  setChatsDrawerOpen: (open) => set({ chatsDrawerOpen: open }),
   setAgentPanel(patch) {
     const next = { ...get().agentPanel, ...patch };
     try {

@@ -12,6 +12,7 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useIsDesktop } from "../hooks/use-is-desktop.js";
 import { useBrowcodeStore, type AppMode } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
 import { ThemeToggle } from "./ThemeToggle.js";
@@ -44,6 +45,12 @@ export function TopBar() {
   const appMode = useBrowcodeStore((s) => s.appMode);
   const setAppMode = useBrowcodeStore((s) => s.setAppMode);
   const ide = appMode === "ide";
+  const desktop = useIsDesktop();
+  const sidebarOpen = useBrowcodeStore((s) => s.agentSidebarOpen);
+  const setSidebarOpen = useBrowcodeStore((s) => s.setAgentSidebarOpen);
+  const drawerOpen = useBrowcodeStore((s) => s.chatsDrawerOpen);
+  const setDrawerOpen = useBrowcodeStore((s) => s.setChatsDrawerOpen);
+  const chatsShown = desktop ? sidebarOpen : drawerOpen;
   const agentPanel = useBrowcodeStore((s) => s.agentPanel);
   const setAgentPanel = useBrowcodeStore((s) => s.setAgentPanel);
   const disconnect = useBrowcodeStore((s) => s.disconnect);
@@ -73,6 +80,16 @@ export function TopBar() {
             <BrowcodeMark size={24} />
             <span className="hidden text-sm font-semibold text-foreground sm:inline">Browcode</span>
           </div>
+
+          {!ide && (
+            <PanelToggle
+              label="Chats"
+              pressed={chatsShown}
+              onClick={() => (desktop ? setSidebarOpen(!sidebarOpen) : setDrawerOpen(!drawerOpen))}
+            >
+              <SidebarIcon className="size-4" />
+            </PanelToggle>
+          )}
 
           <span className="h-4 w-px shrink-0 bg-border-strong" aria-hidden="true" />
 

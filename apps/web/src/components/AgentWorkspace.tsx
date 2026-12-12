@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { useIsDesktop } from "../hooks/use-is-desktop.js";
 import { AgentChatPanel } from "./AgentChatPanel.js";
 import { AgentSidePanel } from "./agent/agent-side-panel.js";
 import { SessionSidebar } from "./agent/session-sidebar.js";
@@ -9,24 +10,14 @@ const PANEL_MIN = 320;
 const PANEL_MAX = 720;
 const EASE = "var(--ease-out-snappy)";
 
-function useIsDesktop() {
-  const query = "(min-width: 1024px)";
-  const [matches, setMatches] = React.useState(() => window.matchMedia(query).matches);
-  React.useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = () => setMatches(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return matches;
-}
-
 /**
  * Agent mode: the conversation, with a fixed chat list on the left (a drawer on narrow
  * screens) and a collapsible panel on the right for changes, source control and terminal.
  */
 export function AgentWorkspace() {
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const drawerOpen = useBrowcodeStore((s) => s.chatsDrawerOpen);
+  const setDrawerOpen = useBrowcodeStore((s) => s.setChatsDrawerOpen);
+  const sidebarOpen = useBrowcodeStore((s) => s.agentSidebarOpen);
   const panelOpen = useBrowcodeStore((s) => s.agentPanel.open);
   const setAgentPanel = useBrowcodeStore((s) => s.setAgentPanel);
   const closeDiffTab = useBrowcodeStore((s) => s.closeDiffTab);
@@ -57,7 +48,7 @@ export function AgentWorkspace() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+  }, [drawerOpen, setDrawerOpen]);
 
   const startResize = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -79,9 +70,20 @@ export function AgentWorkspace() {
     <div className={cn("relative flex min-h-0 flex-1", dragging && "select-none")} data-file-links="off">
       {dragging && <div className="fixed inset-0 z-50 cursor-col-resize" />}
 
-      {/* Wide screens: a fixed column. */}
-      <aside className="hidden w-64 shrink-0 border-r border-border lg:block">
-        <SessionSidebar />
+      {/* Wide screens: a column that can be collapsed. */}
+      <aside
+        className="hidden shrink-0 overflow-hidden lg:block"
+        style={{
+          width: sidebarOpen ? 256 : 0,
+          transition: `width 240ms ${EASE}`,
+        }}
+        aria-hidden={!sidebarOpen}
+        inert={!sidebarOpen}
+      >
+        {/* Fixed width inside, so the list does not reflow while the column collapses. */}
+        <div className="h-full w-64 border-r border-border">
+          <SessionSidebar />
+        </div>
       </aside>
 
       {/* Narrow screens: a drawer over the chat. */}
@@ -106,7 +108,7 @@ export function AgentWorkspace() {
       </div>
 
       <main className="min-w-0 flex-1">
-        <AgentChatPanel layout="full" onOpenChats={() => setDrawerOpen(true)} />
+        <AgentChatPanel layout="full" />
       </main>
 
       {/* Right panel. Wide: slides the chat over. Narrow: an overlay from the right. */}
