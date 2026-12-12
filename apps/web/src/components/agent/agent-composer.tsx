@@ -418,7 +418,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className="btn-tactile size-10 rounded-full aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none"
+              className={cn("btn-tactile size-10 rounded-full", !stopping && "bg-foreground text-background hover:bg-foreground/85", "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none")}
             />
           }
         >
