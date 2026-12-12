@@ -1,4 +1,4 @@
-import { PaperclipIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
+import { Attachment as PaperclipIcon, Play as PlayIcon, Cancel as XIcon } from "@/components/icons/huge";
 import { Button } from "@/components/ui/button";
 import type { QueuedPrompt } from "../../stores/browcode-store.js";
 

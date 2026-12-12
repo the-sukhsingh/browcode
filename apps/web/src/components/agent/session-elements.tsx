@@ -1,4 +1,4 @@
-import { CaretRightIcon as ChevronRightIcon, ArrowElbowDownRightIcon as CornerDownRightIcon, FileIcon, FlagIcon, FolderIcon, GitDiffIcon as GitCompareIcon, ListChecksIcon, ListBulletsIcon as ListTodoIcon, ArrowCounterClockwiseIcon as RotateCcwIcon, ArrowUUpLeftIcon as Undo2Icon } from "@phosphor-icons/react";
+import { ArrowRight as ChevronRightIcon, ArrowMoveDownRight as CornerDownRightIcon, File as FileIcon, Flag as FlagIcon, Folder as FolderIcon, GitCompare as GitCompareIcon, CheckList as ListChecksIcon, ListBullet as ListTodoIcon, RotateLeft as RotateCcwIcon, Undo as Undo2Icon } from "@/components/icons/huge";
 import * as React from "react";
 import { ContextMeter } from "@/components/agents/context-meter";
 import { Button } from "@/components/ui/button";

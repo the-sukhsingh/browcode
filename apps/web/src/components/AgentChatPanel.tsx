@@ -1,5 +1,5 @@
 import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
-import { CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
+import { Loading as LoaderCircleIcon, SecurityWarning as ShieldAlertIcon } from "@/components/icons/huge";
 import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import {

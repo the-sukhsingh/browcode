@@ -1,5 +1,5 @@
 import type { AgentMessagePart, AgentToolCallPart } from "@browcode/protocol";
-import { ArrowUpRightIcon, RobotIcon as BotIcon, CheckIcon, WarningCircleIcon as CircleAlertIcon, CheckCircleIcon as CircleCheckIcon, CircleDashedIcon, RadioButtonIcon as CircleDotIcon, CircleIcon, XCircleIcon as CircleXIcon, FileCodeIcon, PencilSimpleLineIcon as FilePenIcon, FlaskIcon as FlaskConicalIcon, MagnifyingGlassIcon as FolderSearchIcon, GlobeIcon, StackIcon as LayersIcon, CircleNotchIcon as LoaderCircleIcon, PathIcon as RouteIcon, MagnifyingGlassIcon as SearchIcon, TerminalWindowIcon as TerminalIcon, WrenchIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowUpRight as ArrowUpRightIcon, Bot as BotIcon, Tick as CheckIcon, AlertCircle as CircleAlertIcon, CheckmarkCircle as CircleCheckIcon, DashedCircle as CircleDashedIcon, Record as CircleDotIcon, Circle as CircleIcon, CancelCircle as CircleXIcon, FileCode as FileCodeIcon, PencilEdit as FilePenIcon, TestTube as FlaskConicalIcon, FolderSearch as FolderSearchIcon, Globe as GlobeIcon, Layers as LayersIcon, Loading as LoaderCircleIcon, Route as RouteIcon, Search as SearchIcon, Terminal as TerminalIcon, Wrench as WrenchIcon, Cancel as XIcon } from "@/components/icons/huge";
 import * as React from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
