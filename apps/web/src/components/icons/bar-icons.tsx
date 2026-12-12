@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 /**
- * Minimal line icons for the top and status bars. One 16px grid, a 1.5px
+ * Minimal line icons for the top and status bars. One 16px grid, a 1.25px
  * stroke, round caps and joins, no fills. They inherit `currentColor`.
  */
 function make(paths: React.ReactNode) {
@@ -13,7 +13,7 @@ function make(paths: React.ReactNode) {
         height="16"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.25"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -27,28 +27,28 @@ function make(paths: React.ReactNode) {
 
 /**
  * Panel icons: a squircle with one divider on the side the panel sits on.
- * 13 units wide on the 16 grid (1.5 padding), corner radius 3.25, a 1.25 outline
- * and a lighter 1 divider that runs edge to edge.
+ * 13 units wide on the 16 grid (1.5 padding), corner radius 3.25. The divider runs
+ * edge to edge at the same stroke as the outline.
  */
 export const SidebarIcon = make(
   <>
-    <rect x="1.5" y="1.5" width="13" height="13" rx="3.25" strokeWidth="1.25" />
-    <path d="M5.25 1.6v12.8" strokeWidth="1" />
+    <rect x="1.5" y="1.5" width="13" height="13" rx="3.25" />
+    <path d="M5.25 1.6v12.8" />
   </>,
 );
 
 export const SidebarRightIcon = make(
   <>
-    <rect x="1.5" y="1.5" width="13" height="13" rx="3.25" strokeWidth="1.25" />
-    <path d="M10.75 1.6v12.8" strokeWidth="1" />
+    <rect x="1.5" y="1.5" width="13" height="13" rx="3.25" />
+    <path d="M10.75 1.6v12.8" />
   </>,
 );
 
-/** A bare prompt, ">_". Heavier than the outlines so it holds its weight beside them. */
+/** A bare prompt, ">_", at the same stroke as every other bar icon. */
 export const TerminalBarIcon = make(
   <>
-    <path d="m2.75 4.5 4.5 3.5-4.5 3.5" strokeWidth="1.9" />
-    <path d="M9 12.25h4.5" strokeWidth="1.9" />
+    <path d="m2.75 4.5 4.5 3.5-4.5 3.5" />
+    <path d="M9 12.25h4.5" />
   </>,
 );
 export const ChatBarIcon = make(<path d="M13.5 8a5.5 5.5 0 0 1-8.1 4.85l-2.9.65.7-2.7A5.5 5.5 0 1 1 13.5 8Z" />);

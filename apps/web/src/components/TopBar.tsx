@@ -148,7 +148,7 @@ export function TopBar() {
 
           <span className="h-4 w-px shrink-0 bg-border-strong" aria-hidden="true" />
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center">
             <ThemeToggle />
             <Tooltip>
               <TooltipTrigger
@@ -160,7 +160,7 @@ export function TopBar() {
                       disconnect();
                       void navigate({ to: "/" });
                     }}
-                    className="btn-tactile grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:bg-danger-bg hover:text-destructive focus-visible:ring-2 focus-visible:ring-primary"
+                    className="btn-tactile grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:text-destructive focus-visible:ring-2 focus-visible:ring-primary"
                   />
                 }
               >
@@ -196,7 +196,7 @@ function PanelToggle({
             aria-pressed={pressed}
             onClick={onClick}
             className={cn(
-              "btn-tactile grid size-8 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "btn-tactile grid h-7 w-6.5 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary",
               pressed ? "text-foreground" : "text-faint hover:text-foreground",
             )}
           />
