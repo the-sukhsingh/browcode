@@ -50,6 +50,10 @@ interface Live {
   currentModel?: string;
   /** Agents that predate config options report models in this field. */
   legacyModels?: boolean;
+  /** The session option that sets reasoning effort, when the agent has one. */
+  effortConfigId?: string;
+  currentEffort?: string;
+  efforts?: string[];
   lastCost?: number;
 }
 
@@ -399,6 +403,14 @@ export class AcpAdapter implements AgentAdapter {
     if (input.model && input.model.modelId !== live.currentModel) {
       await this.setModel(connection, input.sessionId, live, input.model.modelId).catch(() => {});
     }
+    if (input.effort && live.effortConfigId && input.effort !== live.currentEffort) {
+      await connection.conn.agent
+        .request("session/set_config_option", { sessionId: input.sessionId, configId: live.effortConfigId, value: input.effort })
+        .then(() => {
+          live.currentEffort = input.effort;
+        })
+        .catch(() => {});
+    }
 
     const prompt = this.buildPrompt(connection, input);
     const now = Date.now();
@@ -698,13 +710,27 @@ export class AcpAdapter implements AgentAdapter {
     res: { configOptions?: acp.SessionConfigOption[] | null; [key: string]: unknown },
   ): Promise<void> {
     let models: AgentModelInfo[] = [];
+    const effortOption = res.configOptions?.find(
+      (o) => o.type === "select" && (o.category === "thought_level" || /effort|reasoning|thought/i.test(o.id)),
+    );
+    if (effortOption && effortOption.type === "select") {
+      live.effortConfigId = effortOption.id;
+      live.currentEffort = effortOption.currentValue;
+      live.efforts = effortOption.options.flatMap((o) => ("group" in o ? o.options : [o])).map((o) => o.value);
+    }
     const option = res.configOptions?.find((o) => o.category === "model" && o.type === "select");
     if (option && option.type === "select") {
       live.modelConfigId = option.id;
       live.currentModel = option.currentValue;
       live.legacyModels = false;
       const flat = option.options.flatMap((o) => ("group" in o ? o.options : [o]));
-      models = flat.map((o) => ({ adapterId: this.id, providerId: this.id, modelId: o.value, displayName: `${this.displayName} / ${o.name}` }));
+      models = flat.map((o) => ({
+        adapterId: this.id,
+        providerId: this.id,
+        modelId: o.value,
+        displayName: `${this.displayName} / ${o.name}`,
+        efforts: live.efforts,
+      }));
     } else {
       // Older agents report { models: { currentModelId, availableModels } } on session/new.
       const legacy = res.models as
@@ -720,6 +746,10 @@ export class AcpAdapter implements AgentAdapter {
           displayName: `${this.displayName} / ${m.name || m.modelId}`,
         }));
       }
+    }
+    if (models.length === 0 && live.efforts) {
+      // Effort changed on its own (config_option_update): refresh the stored models with it.
+      models = (await this.store.getModels()).map((m) => ({ ...m, efforts: live.efforts }));
     }
     if (models.length > 0) await this.store.setModels(models);
   }

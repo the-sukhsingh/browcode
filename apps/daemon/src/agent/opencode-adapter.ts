@@ -272,6 +272,7 @@ export class OpenCodeAdapter implements AgentAdapter {
           modelId: model.id,
           displayName: `${provider.name} / ${model.name}`,
           contextLimit: model.limit?.context || undefined,
+          efforts: modelVariants(model),
         });
       }
     }
@@ -439,6 +440,8 @@ export class OpenCodeAdapter implements AgentAdapter {
         ...(input.model
           ? { model: { providerID: input.model.providerId, modelID: input.model.modelId } }
           : {}),
+        // OpenCode 1.x accepts a model variant (its reasoning effort); the v1 SDK types predate it.
+        ...(input.effort ? ({ variant: input.effort } as Record<string, unknown>) : {}),
         parts,
       },
     });
@@ -684,6 +687,16 @@ export class OpenCodeAdapter implements AgentAdapter {
     }
     return this.client;
   }
+}
+
+/** The model's reasoning variants (OpenCode 1.x reports them per model; older servers omit them). */
+function modelVariants(model: unknown): string[] | undefined {
+  const variants = (model as { variants?: Record<string, { disabled?: boolean } | undefined> }).variants;
+  if (!variants || typeof variants !== "object") return undefined;
+  const ids = Object.entries(variants)
+    .filter(([, v]) => !v?.disabled)
+    .map(([id]) => id);
+  return ids.length > 0 ? ids : undefined;
 }
 
 function messageMeta(info: Message): Pick<AgentMessage, "usage" | "providerId" | "modelId"> {
