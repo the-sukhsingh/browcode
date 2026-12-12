@@ -144,7 +144,7 @@ export function AgentComposer({
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSend || isRunning) return;
+    if (!canSend) return;
     const toSend = attachments;
     const body = text.trim();
     setText("");
@@ -274,7 +274,7 @@ export function AgentComposer({
           }}
           onKeyDown={onKeyDown}
           onBlur={() => setMentionOpen(false)}
-          placeholder="Ask OpenCode to change your code…"
+          placeholder={isRunning ? "Queue a message for when the agent is done…" : "Ask OpenCode to change your code…"}
           aria-label="Message"
           className="max-h-48 min-h-14 px-3 pt-2.5 text-sm"
         />
@@ -369,32 +369,56 @@ export function AgentComposer({
 }
 
 function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSend: boolean; onStop: () => void }) {
-  const label = isRunning ? "Stop the agent" : "Send message";
+  // While the agent runs, typed text is queued; with an empty box the button stops the agent.
+  const queueing = isRunning && canSend;
+  const stopping = isRunning && !canSend;
+  const label = stopping ? "Stop the agent" : queueing ? "Add to queue" : "Send message";
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <InputGroupButton
-            type={isRunning ? "button" : "submit"}
-            size="icon-sm"
-            variant={isRunning ? "secondary" : "default"}
-            // aria-disabled, not disabled: a natively disabled child makes the whole input group look disabled.
-            aria-disabled={!isRunning && !canSend}
-            aria-label={label}
-            onClick={isRunning ? onStop : undefined}
-            className="btn-tactile rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:saturate-50"
-          />
-        }
-      >
-        <IconSwap id={isRunning ? "stop" : "send"}>
-          {isRunning ? <SquareIcon weight="fill" className="size-3" /> : <ArrowUpIcon weight="bold" className="size-4" />}
-        </IconSwap>
-      </TooltipTrigger>
-      <TooltipContent>
-        {label}
-        {!isRunning && <Kbd className="ml-2">↵</Kbd>}
-      </TooltipContent>
-    </Tooltip>
+    <>
+      {queueing && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <InputGroupButton
+                type="button"
+                size="icon-sm"
+                variant="secondary"
+                aria-label="Stop the agent"
+                onClick={onStop}
+                className="btn-tactile rounded-full"
+              />
+            }
+          >
+            <SquareIcon weight="fill" className="size-3" />
+          </TooltipTrigger>
+          <TooltipContent>Stop the agent</TooltipContent>
+        </Tooltip>
+      )}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <InputGroupButton
+              type={stopping ? "button" : "submit"}
+              size="icon-sm"
+              variant={stopping ? "secondary" : "default"}
+              // aria-disabled, not disabled: a natively disabled child makes the whole input group look disabled.
+              aria-disabled={!isRunning && !canSend}
+              aria-label={label}
+              onClick={stopping ? onStop : undefined}
+              className="btn-tactile rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:saturate-50"
+            />
+          }
+        >
+          <IconSwap id={stopping ? "stop" : "send"}>
+            {stopping ? <SquareIcon weight="fill" className="size-3" /> : <ArrowUpIcon weight="bold" className="size-4" />}
+          </IconSwap>
+        </TooltipTrigger>
+        <TooltipContent>
+          {label}
+          {!stopping && <Kbd className="ml-2">↵</Kbd>}
+        </TooltipContent>
+      </Tooltip>
+    </>
   );
 }
 function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMode) => void }) {
