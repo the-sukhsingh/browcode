@@ -77,7 +77,7 @@ export function SuggestionChips({
       <div
         ref={rowRef}
         onScroll={measure}
-        className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {suggestions.map((s) => (
           <button
@@ -85,7 +85,7 @@ export function SuggestionChips({
             type="button"
             disabled={disabled}
             onClick={() => onPick(s.label)}
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-muted px-3.5 text-sm font-medium text-foreground outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-control px-4 text-sm font-medium text-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.03),0_1px_3px_rgb(0_0_0/0.05),0_3px_10px_-2px_rgb(0_0_0/0.05)] outline-none hover:bg-surface-hover dark:bg-muted dark:shadow-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <HugeiconsIcon icon={s.icon} size={16} strokeWidth={1.5} className="shrink-0 text-primary" />
             {s.label}
