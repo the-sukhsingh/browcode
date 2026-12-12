@@ -12,7 +12,7 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { useBrowcodeStore, type AppMode } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
 import { ThemeToggle } from "./ThemeToggle.js";
 import {
@@ -41,6 +41,9 @@ export function TopBar() {
   const toggleTerminal = useBrowcodeStore((s) => s.toggleTerminal);
   const toggleChat = useBrowcodeStore((s) => s.toggleChat);
   const setQuickOpenVisible = useBrowcodeStore((s) => s.setQuickOpenVisible);
+  const appMode = useBrowcodeStore((s) => s.appMode);
+  const setAppMode = useBrowcodeStore((s) => s.setAppMode);
+  const ide = appMode === "ide";
   const disconnect = useBrowcodeStore((s) => s.disconnect);
 
   const [dirs, setDirs] = React.useState<WorkspaceDir[]>([]);
@@ -117,6 +120,7 @@ export function TopBar() {
 
         {/* Center: command palette */}
         <div className="flex min-w-0 flex-1 justify-center">
+          {ide && (
           <button
             type="button"
             onClick={() => setQuickOpenVisible(true)}
@@ -130,10 +134,14 @@ export function TopBar() {
               <Kbd>P</Kbd>
             </span>
           </button>
+          )}
         </div>
 
         {/* Right: panel toggles, theme, disconnect */}
         <div className="flex shrink-0 items-center gap-2">
+          <AppModeSwitch mode={appMode} onChange={setAppMode} />
+          {ide && (
+            <>
           <div className="flex items-center" role="group" aria-label="Panels">
             <PanelToggle label="Sidebar" pressed={showLeftPanel} onClick={toggleLeftPanel}>
               <SidebarIcon className="size-4" />
@@ -145,6 +153,8 @@ export function TopBar() {
               <SidebarRightIcon className="size-4" />
             </PanelToggle>
           </div>
+            </>
+          )}
 
           <span className="h-4 w-px shrink-0 bg-border-strong" aria-hidden="true" />
 
@@ -206,5 +216,30 @@ function PanelToggle({
       </TooltipTrigger>
       <TooltipContent>{pressed ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}</TooltipContent>
     </Tooltip>
+  );
+}
+
+function AppModeSwitch({ mode, onChange }: { mode: AppMode; onChange: (mode: AppMode) => void }) {
+  const options: Array<{ id: AppMode; label: string }> = [
+    { id: "agent", label: "Agent" },
+    { id: "ide", label: "IDE" },
+  ];
+  return (
+    <div className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5" role="group" aria-label="Workspace mode">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={mode === o.id}
+          onClick={() => onChange(o.id)}
+          className={cn(
+            "btn-tactile h-6 rounded-md px-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            mode === o.id ? "bg-control text-foreground shadow-xs ring-1 ring-line" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }

@@ -54,8 +54,10 @@ export function StatusBar() {
   const activeAgentSessionId = useBrowcodeStore((s) => s.activeAgentSessionId);
   const agentMode = useBrowcodeStore((s) => s.agentMode);
   const setLeftPanel = useBrowcodeStore((s) => s.setLeftPanel);
+  const appMode = useBrowcodeStore((s) => s.appMode);
 
-  const activeTab = tabs.find((t) => t.path === activeTabPath) ?? null;
+  // Agent mode shows chats only, so details of the open file are left out.
+  const activeTab = appMode === "ide" ? (tabs.find((t) => t.path === activeTabPath) ?? null) : null;
   const activeSession = agentSessions.find((s) => s.id === activeAgentSessionId) ?? null;
   const lineCount = activeTab ? activeTab.content.split(/\r?\n/).length : 0;
   const language = activeTab ? detectMonacoLanguage(activeTab.path) : null;

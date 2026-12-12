@@ -15,6 +15,7 @@ import { SearchPanel } from "../components/SearchPanel.js";
 import { Files01Icon, GitBranchIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ChatBarIcon, CodeBarIcon, FilesBarIcon, TerminalBarIcon } from "../components/icons/bar-icons.js";
+import { AgentWorkspace } from "../components/AgentWorkspace.js";
 import { StatusBar } from "../components/StatusBar.js";
 import { TerminalPanel } from "../components/TerminalPanel.js";
 import { TopBar } from "../components/TopBar.js";
@@ -34,6 +35,7 @@ export function IdePage() {
   const showTerminal = useBrowcodeStore((s) => s.showTerminal);
   const showChat = useBrowcodeStore((s) => s.showChat);
   const gitCount = useBrowcodeStore((s) => s.gitStatus?.files.length ?? 0);
+  const appMode = useBrowcodeStore((s) => s.appMode);
 
   const setLeftPanel = useBrowcodeStore((s) => s.setLeftPanel);
   const toggleTerminal = useBrowcodeStore((s) => s.toggleTerminal);
@@ -70,6 +72,8 @@ export function IdePage() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Agent mode has no editor, search panel or terminal to drive.
+      if (useBrowcodeStore.getState().appMode === "agent") return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === "p" && !e.shiftKey) {
         e.preventDefault();
@@ -127,6 +131,16 @@ export function IdePage() {
       <div className="flex h-full select-none items-center justify-center bg-background text-xs text-muted-foreground">
         <SpinnerIcon className="mr-2 h-4 w-4 text-muted-foreground" accentColor="#e8834a" />
         Restoring encrypted session...
+      </div>
+    );
+  }
+
+  if (appMode === "agent") {
+    return (
+      <div className="flex h-full flex-col bg-background">
+        <TopBar />
+        <AgentWorkspace />
+        <StatusBar />
       </div>
     );
   }
