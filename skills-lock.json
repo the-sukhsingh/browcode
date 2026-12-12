@@ -19,6 +19,12 @@
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "computedHash": "d0795055c0214d02589f82a790bed175df7823ce32c1093f4fe63acc95af5601"
     },
+    "kumo-design": {
+      "source": "cloudflare/kumo",
+      "sourceType": "github",
+      "skillPath": "skills/kumo-design/SKILL.md",
+      "computedHash": "ecc48d87199ca52ea538f9ab9868d97c51cf049f82a7d739042001b6f99b59d2"
+    },
     "unslop": {
       "source": "cursor/plugins",
       "sourceType": "github",
