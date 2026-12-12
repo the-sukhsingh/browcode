@@ -413,17 +413,14 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
             <InputGroupButton
               type={stopping ? "button" : "submit"}
               size="icon-sm"
-              variant={stopping ? "secondary" : "ghost"}
+              // Kumo (Cloudflare) buttons: the blue gradient "Deploy" style when there is something to send,
+              // the white "Docs" style while the box is empty or the agent can be stopped.
+              variant={!stopping && canSend ? "default" : "secondary"}
               // aria-disabled, not disabled: a natively disabled child makes the whole input group look disabled.
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className={cn(
-                "btn-tactile size-10 shrink-0 rounded-full",
-                // Neutral, not the blue primary: dark on light, light on dark. Empty box: a quiet grey circle.
-                !stopping && "bg-foreground text-background hover:bg-foreground/85 hover:text-background",
-                "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:hover:bg-muted aria-disabled:hover:text-muted-foreground dark:aria-disabled:bg-foreground/10 dark:aria-disabled:hover:bg-foreground/10",
-              )}
+              className="btn-tactile size-10 shrink-0 rounded-full aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground aria-disabled:hover:bg-card"
             />
           }
         >
