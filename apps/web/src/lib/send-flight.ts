@@ -11,7 +11,7 @@
  * to the area above the card, so the bubble appears to rise out of the input.
  */
 
-const DURATION = 820;
+const DURATION = 520;
 /** A launch older than this is stale (the send failed or was queued). */
 const LAUNCH_TTL = 2000;
 /** Gap between bubble and composer, in px, at which the neck snaps. */
