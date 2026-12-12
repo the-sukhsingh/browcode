@@ -1,11 +1,48 @@
+import * as React from "react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { detectMonacoLanguage } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
-import {
-  AgentBotIcon,
-  BoltIcon,
-  GitBranchIcon,
-  LockIcon,
-} from "./icons/index.js";
+import { AgentBotIcon, BoltIcon, GitBranchIcon, LockIcon } from "./icons/index.js";
+
+function Divider() {
+  return <span className="h-3 w-px shrink-0 bg-border-strong" aria-hidden="true" />;
+}
+
+/** A status bar item: plain text, or a button when it does something. */
+function Item({
+  onClick,
+  tip,
+  className,
+  children,
+}: {
+  onClick?: () => void;
+  tip?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const base = "flex h-5 items-center gap-1.5 rounded-sm px-1.5 whitespace-nowrap";
+  const el = onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(base, "btn-tactile outline-none hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary", className)}
+    />
+  ) : (
+    <div className={cn(base, className)} />
+  );
+  if (!tip) return React.cloneElement(el, undefined, children);
+  return (
+    <Tooltip>
+      <TooltipTrigger render={el}>{children}</TooltipTrigger>
+      <TooltipContent side="top">{tip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
 
 export function StatusBar() {
   const connectionState = useBrowcodeStore((s) => s.connectionState);
@@ -23,87 +60,89 @@ export function StatusBar() {
   const lineCount = activeTab ? activeTab.content.split(/\r?\n/).length : 0;
   const language = activeTab ? detectMonacoLanguage(activeTab.path) : null;
 
-  const isWebRtc =
-    connectionState.status === "connected" && connectionState.mode === "webrtc";
   const isConnected = connectionState.status === "connected";
+  const isWebRtc = isConnected && connectionState.mode === "webrtc";
+  const agentRunning = activeSession?.status === "running";
+  const changed = gitStatus?.files.length ?? 0;
 
   return (
-    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-border bg-surface px-2.5 text-xs tabular-nums text-muted-foreground">
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
+    <TooltipProvider>
+      <footer className="flex h-7 shrink-0 select-none items-center justify-between gap-3 border-t border-border bg-surface px-1.5 text-xs tabular-nums text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-0.5">
+          <Item
+            tip={
               isConnected
                 ? isWebRtc
-                  ? "bg-success"
-                  : "bg-info"
-                : "bg-warning animate-pulse"
-            }`}
-          />
-          <span className="font-medium text-foreground">
-            {isConnected ? (isWebRtc ? "WebRTC P2P" : "WS Relay") : connectionState.status}
-          </span>
-        </div>
-
-        <span className="hidden items-center gap-1 text-success-fg sm:inline-flex">
-          <LockIcon className="h-2.5 w-2.5" accentColor="#3fb950" />
-          E2EE
-        </span>
-
-        {gitStatus?.isRepo && gitStatus.branch && (
-          <button
-            type="button"
-            onClick={() => setLeftPanel("git")}
-            className="btn-tactile flex items-center gap-1 rounded px-1 py-0.5 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-          >
-            <GitBranchIcon className="h-3 w-3 text-muted-foreground" accentColor="#e8834a" />
-            <span className="font-mono">{gitStatus.branch}</span>
-            {gitStatus.files.length > 0 && (
-              <span className="font-mono text-warning">*{gitStatus.files.length}</span>
-            )}
-          </button>
-        )}
-      </div>
-
-      <div className="flex items-center gap-3">
-        {activeTab && (
-          <div className="hidden items-center gap-2.5 font-mono text-[10.5px] text-muted-foreground md:flex">
-            <span>{lineCount} lines</span>
-            <span className="uppercase text-foreground">{language}</span>
-            <span>UTF-8</span>
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5">
-          <AgentBotIcon
-            className={`h-3 w-3 ${
-              activeSession?.status === "running"
-                ? "animate-pulse text-foreground"
-                : "text-faint"
-            }`}
-            accentColor={activeSession?.status === "running" ? "#e8834a" : "#9da5b4"}
-          />
-          <span
-            className={
-              activeSession?.status === "running" ? "text-primary" : "text-muted-foreground"
+                  ? "Direct peer-to-peer connection"
+                  : "Connected through the relay"
+                : `Connection: ${connectionState.status}`
             }
           >
-            {activeSession?.status === "running" ? "OpenCode working" : "OpenCode ready"}
-          </span>
-          {agentMode === "yolo" && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-warning/20 px-1 text-[9.5px] font-semibold text-warning-fg">
-              <BoltIcon className="h-2.5 w-2.5" accentColor="#e3b341" />
-              YOLO
+            <span
+              className={cn(
+                "size-2 rounded-full",
+                isConnected ? (isWebRtc ? "bg-success" : "bg-info") : "animate-pulse bg-warning",
+              )}
+            />
+            <span className="font-medium text-foreground">
+              {isConnected ? (isWebRtc ? "Peer-to-peer" : "Relay") : capitalize(connectionState.status)}
             </span>
+          </Item>
+
+          <Item tip="All traffic is end-to-end encrypted" className="hidden text-success-fg sm:flex">
+            <LockIcon className="size-3" />
+            Encrypted
+          </Item>
+
+          {gitStatus?.isRepo && gitStatus.branch && (
+            <>
+              <Divider />
+              <Item onClick={() => setLeftPanel("git")} tip="Open source control">
+                <GitBranchIcon className="size-3.5" />
+                <span className="max-w-40 truncate font-mono">{gitStatus.branch}</span>
+                {changed > 0 && (
+                  <span className="rounded-sm bg-warning/15 px-1 font-mono text-warning-fg">{changed}</span>
+                )}
+              </Item>
+            </>
           )}
         </div>
 
-        {sessionInfo && (
-          <span className="hidden font-mono text-[11px] text-faint lg:inline">
-            {sessionInfo.workspace.hostname}
-          </span>
-        )}
-      </div>
-    </footer>
+        <div className="flex min-w-0 items-center gap-0.5">
+          {activeTab && (
+            <>
+              <div className="hidden items-center gap-0.5 md:flex">
+                <Item>{lineCount} lines</Item>
+                {language && <Item className="text-foreground">{capitalize(language)}</Item>}
+                <Item>UTF-8</Item>
+              </div>
+              <Divider />
+            </>
+          )}
+
+          <Item tip={agentMode === "yolo" ? "Agent runs tools without asking" : "Agent asks before editing or running commands"}>
+            <AgentBotIcon className={cn("size-3.5", agentRunning ? "animate-pulse text-primary" : "text-muted-foreground")} />
+            <span className={cn(agentRunning && "font-medium text-primary")}>
+              {agentRunning ? "OpenCode working" : "OpenCode ready"}
+            </span>
+            {agentMode === "yolo" && (
+              <span className="inline-flex items-center gap-0.5 rounded-sm bg-warning/15 px-1 font-medium text-warning-fg">
+                <BoltIcon className="size-3" />
+                Auto-accept
+              </span>
+            )}
+          </Item>
+
+          {sessionInfo && (
+            <>
+              <Divider />
+              <Item tip="Host running the daemon" className="hidden font-mono lg:flex">
+                {sessionInfo.workspace.hostname}
+              </Item>
+            </>
+          )}
+        </div>
+      </footer>
+    </TooltipProvider>
   );
 }
