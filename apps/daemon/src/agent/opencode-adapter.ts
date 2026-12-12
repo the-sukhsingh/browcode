@@ -365,6 +365,21 @@ export class OpenCodeAdapter implements AgentAdapter {
     this.sessionStatuses.delete(sessionId);
   }
 
+  async renameSession(sessionId: string, title: string): Promise<AgentSessionSummary> {
+    const client = this.requireClient();
+    const res = await client.session.update({
+      path: { id: sessionId },
+      query: { directory: this.workspaceRoot },
+      body: { title },
+    });
+    if (!res.data) {
+      throw new DaemonServiceError("AGENT_ERROR", "OpenCode failed to rename the session");
+    }
+    const mapped = this.mapSession(res.data);
+    this.emit({ topic: "agent.session.updated", payload: mapped });
+    return mapped;
+  }
+
   async revertSession(sessionId: string, messageId: string): Promise<AgentSessionSummary> {
     const client = this.requireClient();
     const res = await client.session.revert({

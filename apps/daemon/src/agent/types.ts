@@ -47,6 +47,7 @@ export interface AgentAdapter {
     messages: AgentMessage[];
   }>;
   deleteSession(sessionId: string): Promise<void>;
+  renameSession(sessionId: string, title: string): Promise<AgentSessionSummary>;
   /** Roll the session (messages and file changes) back to before `messageId`. */
   revertSession(sessionId: string, messageId: string): Promise<AgentSessionSummary>;
   /** Undo the last revert. */
