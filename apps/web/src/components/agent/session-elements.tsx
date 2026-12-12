@@ -1,4 +1,4 @@
-﻿import { CaretRightIcon as ChevronRightIcon, ArrowElbowDownRightIcon as CornerDownRightIcon, FileIcon, FlagIcon, FolderIcon, GitDiffIcon as GitCompareIcon, ListChecksIcon, ListBulletsIcon as ListTodoIcon, ArrowCounterClockwiseIcon as RotateCcwIcon, ArrowUUpLeftIcon as Undo2Icon } from "@phosphor-icons/react";
+import { CaretRightIcon as ChevronRightIcon, ArrowElbowDownRightIcon as CornerDownRightIcon, FileIcon, FlagIcon, FolderIcon, GitDiffIcon as GitCompareIcon, ListChecksIcon, ListBulletsIcon as ListTodoIcon, ArrowCounterClockwiseIcon as RotateCcwIcon, ArrowUUpLeftIcon as Undo2Icon } from "@phosphor-icons/react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -50,7 +50,7 @@ export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
           <Button
             variant="ghost"
             size="sm"
-            className={cn("h-7 gap-1.5 px-1.5 text-[11px] text-muted-foreground tabular-nums", tone)}
+            className={cn("h-7 gap-1.5 px-1.5 text-xs text-muted-foreground tabular-nums", tone)}
             aria-label="Context window usage"
           />
         }
@@ -58,7 +58,7 @@ export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
         <ContextRing percent={percent ?? 0} />
         {percent !== null ? `${percent}%` : formatTokens(usage.used)}
       </HoverCardTrigger>
-      <HoverCardContent align="end" className="flex w-64 flex-col gap-3 text-[12px]">
+      <HoverCardContent align="end" className="flex w-64 flex-col gap-3 text-xs">
         <div className="flex items-center justify-between gap-3">
           <span className="font-medium">Context</span>
           <span className="text-muted-foreground tabular-nums">
@@ -81,7 +81,7 @@ export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
             </div>
           )}
         </div>
-        {usage.modelName && <span className="text-[11px] text-muted-foreground">{usage.modelName}</span>}
+        {usage.modelName && <span className="text-xs text-muted-foreground">{usage.modelName}</span>}
       </HoverCardContent>
     </HoverCard>
   );
@@ -117,7 +117,7 @@ export function TodoQueue({ todos, live }: { todos: Todo[]; live: boolean }) {
   const done = todos.filter((t) => t.status === "completed" || t.status === "cancelled");
   if (todos.length === 0) return null;
   return (
-    <Trace className="gap-1.5 text-[12.5px]">
+    <Trace className="gap-1.5 text-xs">
       {pending.length > 0 && (
         <TraceCollapsible defaultOpen>
           <TraceCollapsibleTrigger>
@@ -178,7 +178,7 @@ export function ChangesTree({
   const add = files.reduce((n, f) => n + f.additions, 0);
   const del = files.reduce((n, f) => n + f.deletions, 0);
   return (
-    <Trace className="text-[12.5px]">
+    <Trace className="text-xs">
       <TraceCollapsible>
         <TraceCollapsibleTrigger>
           <TraceLine>
@@ -189,7 +189,7 @@ export function ChangesTree({
               Changed {files.length} file{files.length === 1 ? "" : "s"}
             </TraceTitle>
             {add + del > 0 && (
-              <TraceDescription className="font-mono text-[11px]">
+              <TraceDescription className="font-mono text-xs">
                 <span className="text-success">+{add}</span> <span className="text-destructive">-{del}</span>
               </TraceDescription>
             )}
@@ -265,7 +265,7 @@ export function CheckpointMarker({
   disabled?: boolean;
 }) {
   return (
-    <Marker variant="separator" className="text-[11px]">
+    <Marker variant="separator" className="text-xs">
       <MarkerContent className="inline-flex items-center gap-2">
         <MarkerIcon>
           <FlagIcon className="size-3" />
@@ -275,7 +275,7 @@ export function CheckpointMarker({
           <Button
             size="xs"
             variant="outline"
-            className="h-5 gap-1 px-1.5 text-[11px]"
+            className="h-5 gap-1 px-1.5 text-xs"
             disabled={disabled}
             aria-label={`Restore to checkpoint: ${label}`}
             onClick={onRestore}
@@ -291,10 +291,10 @@ export function CheckpointMarker({
 
 export function RestoredMarker({ hidden, onUndo }: { hidden: number; onUndo: () => void }) {
   return (
-    <Marker variant="separator" className="text-[11px]">
+    <Marker variant="separator" className="text-xs">
       <MarkerContent className="inline-flex items-center gap-2 text-warning-fg">
         Restored to checkpoint, {hidden} message{hidden === 1 ? "" : "s"} hidden
-        <Button size="xs" variant="outline" className="h-5 gap-1 px-1.5 text-[11px]" onClick={onUndo}>
+        <Button size="xs" variant="outline" className="h-5 gap-1 px-1.5 text-xs" onClick={onUndo}>
           <Undo2Icon className="size-3" />
           Undo
         </Button>
@@ -323,7 +323,7 @@ export function Suggestions({
           key={s}
           variant="ghost"
           size="sm"
-          className="h-auto w-full justify-start gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-normal whitespace-normal text-muted-foreground hover:text-foreground"
+          className="h-auto w-full justify-start gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-normal whitespace-normal text-muted-foreground hover:text-foreground"
           disabled={disabled}
           onClick={() => onPick(s)}
         >

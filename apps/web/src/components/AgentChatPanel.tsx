@@ -1,4 +1,4 @@
-﻿import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
+import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
 import { WarningIcon as AlertTriangleIcon, RobotIcon as BotIcon, CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
@@ -113,7 +113,7 @@ export function AgentChatPanel() {
   return (
     <WorkspaceRootContext.Provider value={rootPath}>
     <TooltipProvider delay={400}>
-      <div className="flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground [&_[data-slot=trace-line]]:text-[13px]">
+      <div className="flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground [&_[data-slot=trace-line]]:text-sm">
         <AgentHeader
           adapters={adapters}
           activeAdapterId={ADAPTER_ID}
@@ -132,7 +132,7 @@ export function AgentChatPanel() {
               <Alert className="border-warning/40 bg-warning/10 text-warning-fg">
                 <AlertTriangleIcon />
                 <AlertTitle>OpenCode is unavailable</AlertTitle>
-                <AlertDescription className="font-mono text-[11px] text-warning-fg/85">
+                <AlertDescription className="font-mono text-xs text-warning-fg/85">
                   {adapter.reason ?? "opencode not in PATH"}
                 </AlertDescription>
               </Alert>
@@ -141,7 +141,7 @@ export function AgentChatPanel() {
               <Alert variant="destructive">
                 <AlertTriangleIcon />
                 <AlertTitle>Agent error</AlertTitle>
-                <AlertDescription className="text-[12px] wrap-break-word whitespace-pre-wrap">
+                <AlertDescription className="text-xs wrap-break-word whitespace-pre-wrap">
                   {agentError}
                 </AlertDescription>
               </Alert>
@@ -161,7 +161,7 @@ export function AgentChatPanel() {
                           <BotIcon />
                         </EmptyMedia>
                         <EmptyTitle className="text-[14px]">Ask OpenCode</EmptyTitle>
-                        <EmptyDescription className="text-[12px]">
+                        <EmptyDescription className="text-xs">
                           Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as
                           context, or paste a screenshot.
                         </EmptyDescription>
@@ -304,7 +304,7 @@ function ChatMessage({
       <Message align="end">
         <MessageContent>
           <Bubble align="end" variant="secondary" className="max-w-[88%]">
-            <BubbleContent className="text-[13px] whitespace-pre-wrap">{text}</BubbleContent>
+            <BubbleContent className="text-sm whitespace-pre-wrap">{text}</BubbleContent>
           </Bubble>
         </MessageContent>
       </Message>
@@ -341,7 +341,7 @@ function ChatMessage({
           // Long runs fold into a Chain of Thought summary; short ones stay inline.
           if (block.parts.length >= 3) {
             return (
-              <Trace key={block.key} className="text-[12.5px]">
+              <Trace key={block.key} className="text-xs">
                 <ChainOfThought
                   parts={block.parts}
                   streaming={active}
@@ -378,7 +378,7 @@ function PermissionPrompt({
         <ShieldAlertIcon />
       </ItemMedia>
       <ItemContent className="min-w-0">
-        <ItemTitle className="text-[13px] font-medium">Allow this action?</ItemTitle>
+        <ItemTitle className="text-sm font-medium">Allow this action?</ItemTitle>
         <ItemDescription className="font-mono text-[11.5px] break-all text-foreground/85">
           {permission.title}
           {showPattern && <span className="block text-muted-foreground">{pattern}</span>}

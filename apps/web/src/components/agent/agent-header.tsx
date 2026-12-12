@@ -1,4 +1,4 @@
-﻿import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
+import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
 import { RobotIcon as BotIcon, CheckIcon, CaretUpDownIcon as ChevronsUpDownIcon, ClockCounterClockwiseIcon as HistoryIcon, NotePencilIcon as MessageSquarePlusIcon, TrashIcon as Trash2Icon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,7 +71,7 @@ export function AgentHeader({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 shrink-0 gap-1.5 px-2 text-[12px] font-semibold"
+              className="h-7 shrink-0 gap-1.5 px-2 text-xs font-semibold"
               aria-label={`Agent: ${activeAdapter?.displayName ?? "OpenCode"}`}
             />
           }
@@ -94,7 +94,7 @@ export function AgentHeader({
                 <DropdownMenuRadioItem key={a.id} value={a.id} disabled={!a.available} closeOnClick>
                   <div className="flex min-w-0 flex-col">
                     <span>{a.displayName}</span>
-                    <span className="truncate text-[11px] text-muted-foreground">
+                    <span className="truncate text-xs text-muted-foreground">
                       {a.available ? (a.version ?? "Ready") : (a.reason ?? "Unavailable")}
                     </span>
                   </div>
@@ -178,7 +178,7 @@ function SessionPicker({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 min-w-0 flex-1 justify-start gap-1.5 px-2 text-[12px] font-normal text-muted-foreground hover:text-foreground"
+            className="h-7 min-w-0 flex-1 justify-start gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground"
             aria-label="Switch chat"
           />
         }
@@ -207,7 +207,7 @@ function SessionPicker({
                   />
                   <span className="min-w-0 flex-1 truncate">{s.title}</span>
                   {s.status === "running" && <StatusDot status="busy" />}
-                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {formatAgo(s.updatedAt)}
                   </span>
                 </CommandItem>

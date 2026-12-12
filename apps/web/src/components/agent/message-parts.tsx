@@ -1,4 +1,4 @@
-﻿import type { AgentMessagePart, AgentToolCallPart } from "@browcode/protocol";
+import type { AgentMessagePart, AgentToolCallPart } from "@browcode/protocol";
 import { ArrowUpRightIcon, RobotIcon as BotIcon, CheckIcon, WarningCircleIcon as CircleAlertIcon, CheckCircleIcon as CircleCheckIcon, CircleDashedIcon, RadioButtonIcon as CircleDotIcon, CircleIcon, XCircleIcon as CircleXIcon, FileCodeIcon, PencilSimpleLineIcon as FilePenIcon, FlaskIcon as FlaskConicalIcon, MagnifyingGlassIcon as FolderSearchIcon, GlobeIcon, StackIcon as LayersIcon, CircleNotchIcon as LoaderCircleIcon, PathIcon as RouteIcon, MagnifyingGlassIcon as SearchIcon, TerminalWindowIcon as TerminalIcon, WrenchIcon, XIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
@@ -74,7 +74,7 @@ function str(input: unknown, ...keys: string[]): string | undefined {
 export function MessageText({ text, onOpenFile }: { text: string; onOpenFile: OpenFile }) {
   const segments = text.split(/(```[\s\S]*?```)/g);
   return (
-    <div className="flex min-w-0 flex-col gap-2 text-[13px] leading-relaxed">
+    <div className="flex min-w-0 flex-col gap-2 text-sm leading-relaxed">
       {segments.map((seg, idx) => {
         if (seg.startsWith("```") && seg.endsWith("```") && seg.length >= 6) {
           const nl = seg.indexOf("\n");
@@ -100,7 +100,7 @@ function HighlightedCode({ code, language }: { code: string; language: string })
     <CodeBlock size="sm">
       {language ? (
         <CodeBlockHeader>
-          <CodeBlockTitle className="font-mono text-[11px] font-normal text-muted-foreground">{language}</CodeBlockTitle>
+          <CodeBlockTitle className="font-mono text-xs font-normal text-muted-foreground">{language}</CodeBlockTitle>
           <CodeBlockActions>
             <CodeBlockCopyButton value={code} />
           </CodeBlockActions>
@@ -148,14 +148,14 @@ function renderInline(text: string, onOpenFile: OpenFile) {
             key={idx}
             type="button"
             onClick={() => onOpenFile(filePath, line)}
-            className="rounded-sm bg-secondary px-1 font-mono text-[12px] text-info-fg underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="rounded-sm bg-secondary px-1 font-mono text-xs text-info-fg underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {clean}
           </button>,
         );
       } else if (token.startsWith("`")) {
         out.push(
-          <code key={idx} className="rounded-sm bg-secondary px-1 font-mono text-[12px]">
+          <code key={idx} className="rounded-sm bg-secondary px-1 font-mono text-xs">
             {clean}
           </code>,
         );
@@ -183,9 +183,9 @@ function InlineCitation({ url, label, index }: { url: string; label?: string; in
         className="rounded-sm text-foreground underline decoration-muted-foreground/40 underline-offset-3 hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         {label ?? host}
-        <sup className="ml-0.5 text-[10px] text-muted-foreground tabular-nums">{index}</sup>
+        <sup className="ml-0.5 text-[11px] text-muted-foreground tabular-nums">{index}</sup>
       </HoverCardTrigger>
-      <HoverCardContent className="flex w-72 flex-col gap-1 text-[12px]">
+      <HoverCardContent className="flex w-72 flex-col gap-1 text-xs">
         <span className="flex items-center gap-1.5 font-medium">
           <GlobeIcon className="size-3.5 text-muted-foreground" />
           {host}
@@ -212,7 +212,7 @@ export function ReasoningLine({ text, running }: { text: string; running: boolea
   return (
     <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-      <TraceCollapsibleContent className="text-[12px] whitespace-pre-wrap">{text}</TraceCollapsibleContent>
+      <TraceCollapsibleContent className="text-xs whitespace-pre-wrap">{text}</TraceCollapsibleContent>
     </TraceCollapsible>
   );
 }
@@ -273,7 +273,7 @@ export function StepList({
   const steps = groupSteps(parts);
   const lastPart = parts[parts.length - 1];
   return (
-    <Trace className="gap-1.5 text-[12.5px]">
+    <Trace className="gap-1.5 text-xs">
       {steps.map((step) => {
         if (step.kind === "task") {
           return <TaskRow key={step.key} parts={step.parts} onOpenFile={onOpenFile} />;
@@ -467,7 +467,7 @@ function TestResultsRow({ part }: { part: AgentToolCallPart }) {
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent keepMounted className="flex flex-col gap-2">
-        <span className="font-mono text-[11px]">$ {command}</span>
+        <span className="font-mono text-xs">$ {command}</span>
         <Trace className="gap-1.5">
           {run.suites.map((suite) => (
             <TraceCollapsible key={suite.name} defaultOpen={suite.failures.length > 0}>
@@ -568,7 +568,7 @@ function StackTraceRow({ title, stack, onOpenFile }: { title: string; stack: str
                 </TraceLine>
               </TraceCollapsibleTrigger>
               <TraceCollapsibleContent>
-                <ol className="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-2.5 font-mono text-[11px]">
+                <ol className="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-2.5 font-mono text-xs">
                   {internal.map((f, i) => (
                     <li key={i} className="whitespace-nowrap">
                       {f.raw}
@@ -661,7 +661,7 @@ function SubagentRow({ part }: { part: AgentToolCallPart }) {
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent keepMounted className="flex flex-col gap-2.5">
-        {prompt && <p className="line-clamp-3 text-[12px] italic">{prompt}</p>}
+        {prompt && <p className="line-clamp-3 text-xs italic">{prompt}</p>}
         {steps.length > 0 && (
           <Trace className="gap-1">
             {steps.map((s, i) => (
@@ -678,7 +678,7 @@ function SubagentRow({ part }: { part: AgentToolCallPart }) {
           </Trace>
         )}
         {part.output && (
-          <p className="text-[12px] whitespace-pre-wrap text-foreground/90">{part.output.replace(/<\/?task_result>/g, "").trim()}</p>
+          <p className="text-xs whitespace-pre-wrap text-foreground/90">{part.output.replace(/<\/?task_result>/g, "").trim()}</p>
         )}
         {part.error && <p className="font-mono text-[11.5px] text-destructive">{part.error}</p>}
       </TraceCollapsibleContent>
@@ -731,7 +731,7 @@ function WebRow({ part }: { part: AgentToolCallPart }) {
 export function Sources({ urls }: { urls: string[] }) {
   if (urls.length === 0) return null;
   return (
-    <Trace className="text-[12.5px]">
+    <Trace className="text-xs">
       <TraceCollapsible>
         <TraceCollapsibleTrigger>
           <TraceLine>
@@ -792,9 +792,9 @@ function GenericToolRow({ part, onOpenFile }: { part: AgentToolCallPart; onOpenF
       </TraceIcon>
       <TraceTitle className="shrink-0">
         {verb}
-        {!edit && <span className="font-mono text-[12px]"> {part.toolName}</span>}
+        {!edit && <span className="font-mono text-xs"> {part.toolName}</span>}
       </TraceTitle>
-      {subject && <TraceDescription className="min-w-0 shrink truncate font-mono text-[11px]">{subject}</TraceDescription>}
+      {subject && <TraceDescription className="min-w-0 shrink truncate font-mono text-xs">{subject}</TraceDescription>}
       {edit && part.diffs && <DiffStat diffs={part.diffs} />}
     </TraceLine>
   );
@@ -803,7 +803,7 @@ function GenericToolRow({ part, onOpenFile }: { part: AgentToolCallPart; onOpenF
   return (
     <TraceCollapsible open={open} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-      <TraceCollapsibleContent className="flex flex-col gap-2 text-[12px]">
+      <TraceCollapsibleContent className="flex flex-col gap-2 text-xs">
         {part.diffs?.map((d, i) => <DiffBlock key={`${d.path}:${i}`} diff={d} onOpenFile={onOpenFile} />)}
         {!part.diffs && part.input !== undefined && <ToolBlock title="Input" value={JSON.stringify(part.input, null, 2)} />}
         {part.output && !edit && <ToolBlock title="Output" value={part.output} />}
@@ -826,7 +826,7 @@ function DiffStat({ diffs }: { diffs: NonNullable<AgentToolCallPart["diffs"]> })
   }
   if (add + del === 0) return null;
   return (
-    <span className="shrink-0 font-mono text-[11px] tabular-nums">
+    <span className="shrink-0 font-mono text-xs tabular-nums">
       <span className="text-success">+{add}</span> <span className="text-destructive">-{del}</span>
     </span>
   );

@@ -1,4 +1,4 @@
-﻿import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
+import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
 import { ArrowUpIcon, CheckIcon, CaretDownIcon as ChevronDownIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, ShieldCheckIcon, SquareIcon, XIcon, LightningIcon as ZapIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
@@ -204,7 +204,7 @@ export function AgentComposer({
           aria-label="Workspace files"
           className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
         >
-          <div className="px-2 py-1 text-[11px] text-muted-foreground">Attach file</div>
+          <div className="px-2 py-1 text-xs text-muted-foreground">Attach file</div>
           {mentions.map((fp, i) => (
             <button
               key={fp}
@@ -216,7 +216,7 @@ export function AgentComposer({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => applyMention(fp)}
               className={cn(
-                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-mono text-[12px]",
+                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-mono text-xs",
                 i === mentionIndex ? "bg-accent text-accent-foreground" : "text-foreground",
               )}
             >
@@ -242,7 +242,7 @@ export function AgentComposer({
                   )}
                 </AttachmentMedia>
                 <AttachmentContent>
-                  <AttachmentTitle className="max-w-[12rem] font-mono text-[11px]">
+                  <AttachmentTitle className="max-w-[12rem] font-mono text-xs">
                     {attachmentLabel(att)}
                   </AttachmentTitle>
                 </AttachmentContent>
@@ -275,7 +275,7 @@ export function AgentComposer({
           onBlur={() => setMentionOpen(false)}
           placeholder="Ask OpenCode to change your codeâ€¦"
           aria-label="Message"
-          className="max-h-48 min-h-14 px-3 pt-2.5 text-[13px]"
+          className="max-h-48 min-h-14 px-3 pt-2.5 text-sm"
         />
 
         <InputGroupAddon align="block-end" className="gap-1 px-1.5 pb-1.5">
@@ -341,7 +341,7 @@ export function AgentComposer({
                   <InputGroupButton
                     size="xs"
                     variant="ghost"
-                    className="max-w-[9rem] font-mono text-[11px] text-muted-foreground"
+                    className="max-w-[9rem] font-mono text-xs text-muted-foreground"
                     onClick={attachSelection}
                   />
                 }
@@ -412,13 +412,13 @@ function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMo
             <DropdownMenuRadioItem value="ask" closeOnClick>
               <div className="flex flex-col">
                 <span>Ask before tools</span>
-                <span className="text-[11px] text-muted-foreground">Approve each edit and command</span>
+                <span className="text-xs text-muted-foreground">Approve each edit and command</span>
               </div>
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="yolo" closeOnClick>
               <div className="flex flex-col">
                 <span>Auto-accept</span>
-                <span className="text-[11px] text-muted-foreground">Run tools without asking</span>
+                <span className="text-xs text-muted-foreground">Run tools without asking</span>
               </div>
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
