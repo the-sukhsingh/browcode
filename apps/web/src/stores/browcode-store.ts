@@ -256,6 +256,7 @@ export interface BrowcodeState {
   /** Clear the open chat so the next message starts a new one with the chosen agent. */
   startNewChat: () => void;
   setDraftAdapter: (adapterId: string) => void;
+  clearAgentError: () => void;
   selectAgentSession: (sessionId: string) => Promise<void>;
   deleteAgentSession: (sessionId: string) => Promise<void>;
   renameAgentSession: (sessionId: string, title: string) => Promise<void>;
@@ -689,6 +690,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   },
 
   startNewChat: () => set({ activeAgentSessionId: null, agentError: null }),
+
+  clearAgentError: () => set({ agentError: null }),
 
   setDraftAdapter(adapterId) {
     try {

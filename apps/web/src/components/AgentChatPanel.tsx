@@ -1,5 +1,5 @@
 import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
-import { WarningIcon as AlertTriangleIcon, CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
+import { CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
 import { EmptyChat } from "@/components/agent/empty-chat";
+import { describeAgentError, ErrorNotice } from "@/components/agent/error-notice";
 import { PromptQueue } from "@/components/agent/prompt-queue";
 import { SuggestionChips } from "@/components/agent/suggestion-chips";
 import {
@@ -28,7 +29,6 @@ import {
 } from "@/components/agent/session-elements";
 import { AgentProgress } from "@/components/agents/loading-states/agent-progress";
 import { ToolApproval } from "@/components/agents/tool-approval";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
@@ -71,6 +71,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const openFile = useBrowcodeStore((s) => s.openFile);
   const startNewChat = useBrowcodeStore((s) => s.startNewChat);
   const setDraftAdapter = useBrowcodeStore((s) => s.setDraftAdapter);
+  const clearAgentError = useBrowcodeStore((s) => s.clearAgentError);
   const selectAgentSession = useBrowcodeStore((s) => s.selectAgentSession);
   const deleteAgentSession = useBrowcodeStore((s) => s.deleteAgentSession);
   const renameAgentSession = useBrowcodeStore((s) => s.renameAgentSession);
@@ -115,6 +116,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const lastIsUser = messages[messages.length - 1]?.role === "user";
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
 
+  const errorView = React.useMemo(() => (agentError ? describeAgentError(agentError) : null), [agentError]);
   const isEmpty = messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0;
 
   const usage = React.useMemo(() => contextUsage(allMessages, models), [allMessages, models]);
@@ -163,28 +165,6 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
         />
         )}
 
-        {(adapter && !adapter.available) || agentError ? (
-          <div className="flex shrink-0 flex-col gap-2 border-b p-2">
-            {adapter && !adapter.available && (
-              <Alert className="border-warning/40 bg-warning/10 text-warning-fg">
-                <AlertTriangleIcon />
-                <AlertTitle>{adapter.displayName} is unavailable</AlertTitle>
-                <AlertDescription className="font-mono text-xs text-warning-fg/85">
-                  {adapter.reason ?? "The agent could not be found."}
-                </AlertDescription>
-              </Alert>
-            )}
-            {agentError && (
-              <Alert variant="destructive">
-                <AlertTriangleIcon />
-                <AlertTitle>Agent error</AlertTitle>
-                <AlertDescription className="text-xs wrap-break-word whitespace-pre-wrap">
-                  {agentError}
-                </AlertDescription>
-              </Alert>
-            )}
-          </div>
-        ) : null}
 
         <MessageScrollerProvider autoScroll defaultScrollPosition="end">
           <ScrollToEndOnSend turnId={lastUser?.id} />
@@ -289,6 +269,18 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
         )}
 
         <div className={column}>
+        {((adapter && !adapter.available) || agentError) && (
+          <div className="flex flex-col gap-2 px-2 pt-2">
+            {adapter && !adapter.available && (
+              <ErrorNotice
+                tone="warning"
+                title={`${adapter.displayName} is not ready`}
+                message={adapter.reason ?? "The agent could not be found."}
+              />
+            )}
+            {agentError && <ErrorNotice {...errorView!} onDismiss={clearAgentError} />}
+          </div>
+        )}
         <AgentComposer
           disabled={!transport}
           isRunning={isRunning}
