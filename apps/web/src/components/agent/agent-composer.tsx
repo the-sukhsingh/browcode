@@ -239,7 +239,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="h-auto rounded-[22px] border-transparent bg-control ring-1 ring-line shadow-[0_-12px_24px_-14px_rgb(0_0_0/0.3)] dark:shadow-[0_-12px_24px_-14px_rgb(0_0_0/0.7)] has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/20">
+      <InputGroup className="h-auto rounded-[22px] border-transparent bg-control ring-0 shadow-[0_-10px_28px_-12px_rgb(0_0_0/0.22),0_2px_10px_-4px_rgb(0_0_0/0.10)] dark:shadow-[0_-10px_28px_-12px_rgb(0_0_0/0.75),0_2px_10px_-4px_rgb(0_0_0/0.5)] has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.3),0_2px_12px_-4px_rgb(0_0_0/0.14)] dark:has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.85),0_2px_12px_-4px_rgb(0_0_0/0.6)]">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (
