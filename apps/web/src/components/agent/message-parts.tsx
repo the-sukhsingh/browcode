@@ -81,17 +81,64 @@ function str(input: unknown, ...keys: string[]): string | undefined {
 type Children = React.ReactNode;
 
 /** Runs plain strings through the inline renderer (file paths, bare URLs) and leaves elements alone. */
-function linkify(children: Children, onOpenFile: OpenFile): Children {
+function linkifyText(children: Children, onOpenFile: OpenFile): Children {
   return React.Children.map(children, (child) => (typeof child === "string" ? renderInline(child, onOpenFile) : child));
+}
+
+/** Words that mount this close together are staggered so they arrive one after another. */
+const WORD_STAGGER_MS = 28;
+const WORD_BACKLOG_MS = 320;
+let nextWordAt = 0;
+
+/** A streamed word that blurs in on mount (see .word-in in index.css). */
+function Word({ children }: { children: string }) {
+  const [delay] = React.useState(() => {
+    const now = performance.now();
+    nextWordAt = Math.min(Math.max(now, nextWordAt + WORD_STAGGER_MS), now + WORD_BACKLOG_MS);
+    return nextWordAt - now;
+  });
+  return (
+    <span className="word-in" style={{ animationDelay: `${Math.round(delay)}ms` }}>
+      {children}
+    </span>
+  );
+}
+
+/** Splits plain-text children into words that blur in as they arrive. */
+function fadeWords(children: React.ReactNode): React.ReactNode {
+  return React.Children.map(children, (child) => {
+    if (typeof child !== "string") return child;
+    return child.split(/(\s+)/).map((piece, i) =>
+      !piece || /^\s+$/.test(piece) ? piece : <Word key={i}>{piece}</Word>,
+    );
+  });
 }
 
 /**
  * An assistant reply rendered as Markdown (GitHub flavour): headings, lists, bold, tables and
  * fenced code. File paths and inline code that look like paths open the file; links show as citations.
  */
-export function MessageText({ text, onOpenFile }: { text: string; onOpenFile: OpenFile }) {
+export function MessageText({
+  text,
+  onOpenFile,
+  streaming = false,
+}: {
+  text: string;
+  onOpenFile: OpenFile;
+  /** While true, newly streamed words blur in. */
+  streaming?: boolean;
+}) {
+  // The components must keep their identity while text streams in; a new `p` on
+  // every chunk would remount the paragraphs and replay every word's animation.
+  const textRef = React.useRef(text);
+  textRef.current = text;
+  const openRef = React.useRef(onOpenFile);
+  openRef.current = onOpenFile;
   const components = React.useMemo<Components>(() => {
-    const urls = extractUrls(text);
+    const onOpenFile: OpenFile = (...args) => openRef.current(...args);
+    const urlsOf = () => extractUrls(textRef.current);
+    const linkify = (children: Children, open: OpenFile) =>
+      streaming ? fadeWords(linkifyText(children, open)) : linkifyText(children, open);
     const heading = ({ children }: { children?: Children }) => (
       <h3 className="mt-1 text-sm font-semibold text-foreground first:mt-0">{linkify(children, onOpenFile)}</h3>
     );
@@ -113,6 +160,7 @@ export function MessageText({ text, onOpenFile }: { text: string; onOpenFile: Op
       a: ({ href, children }) => {
         if (href && /^https?:\/\//.test(href)) {
           const label = typeof children === "string" && children !== href ? children : undefined;
+          const urls = urlsOf();
           return <InlineCitation url={href} label={label} index={urls.indexOf(href) + 1 || urls.length + 1} />;
         }
         return <span>{children}</span>;
@@ -133,7 +181,7 @@ export function MessageText({ text, onOpenFile }: { text: string; onOpenFile: Op
       th: ({ children }) => <th className="border-b border-border bg-muted/50 px-3 py-1.5 font-semibold">{linkify(children, onOpenFile)}</th>,
       td: ({ children }) => <td className="border-b border-border px-3 py-1.5 align-top">{linkify(children, onOpenFile)}</td>,
     };
-  }, [text, onOpenFile]);
+  }, [streaming]);
 
   return (
     <div className="flex min-w-0 flex-col gap-2.5 text-sm leading-relaxed">

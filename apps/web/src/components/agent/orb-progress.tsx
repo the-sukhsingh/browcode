@@ -57,7 +57,7 @@ export function OrbProgress({
     <span
       role="status"
       aria-label={`${label}, ${formatElapsed(elapsed)}`}
-      className={cn("inline-flex items-center gap-2.5 text-sm text-muted-foreground", className)}
+      className={cn("blur-in inline-flex items-center gap-2.5 text-sm text-muted-foreground", className)}
       // The orb inks with --orb-fg; follow the app's text colour instead of the OS theme.
       style={{ "--orb-fg": "var(--foreground)" } as React.CSSProperties}
     >
