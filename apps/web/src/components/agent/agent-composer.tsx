@@ -239,7 +239,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="h-auto rounded-[22px] border-transparent bg-control ring-0 shadow-[0_-10px_28px_-12px_rgb(0_0_0/0.22),0_2px_10px_-4px_rgb(0_0_0/0.10)] dark:shadow-[0_-10px_28px_-12px_rgb(0_0_0/0.75),0_2px_10px_-4px_rgb(0_0_0/0.5)] has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.3),0_2px_12px_-4px_rgb(0_0_0/0.14)] dark:has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.85),0_2px_12px_-4px_rgb(0_0_0/0.6)]">
+      <InputGroup className="h-auto rounded-[24px] border-transparent bg-control ring-0 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.06),0_8px_28px_-6px_rgb(0_0_0/0.14)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.5),0_10px_32px_-6px_rgb(0_0_0/0.6)] has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.08),0_12px_36px_-6px_rgb(0_0_0/0.2)] dark:has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_1px_2px_rgb(0_0_0/0.55),0_14px_40px_-6px_rgb(0_0_0/0.7)]">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (
@@ -287,17 +287,17 @@ export function AgentComposer({
           onBlur={() => setMentionOpen(false)}
           placeholder={isRunning ? "Queue a message for when the agent is done…" : `Ask ${agentName} to build, fix or explain…`}
           aria-label="Message"
-          className="max-h-56 min-h-16 px-4 pt-3.5 text-[15px] leading-relaxed"
+          className="max-h-56 min-h-20 px-5 pt-4 text-[15px] leading-relaxed placeholder:text-muted-foreground/80"
         />
 
-        <InputGroupAddon align="block-end" className="gap-1.5 px-2.5 pt-1 pb-2.5">
+        <InputGroupAddon align="block-end" className="gap-2 px-3 pt-1 pb-3">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <InputGroupButton
                   size="icon-sm"
                   variant="ghost"
-                  className="size-9 rounded-full bg-muted text-foreground hover:bg-surface-hover"
+                  className="size-10 rounded-full bg-muted text-foreground hover:bg-surface-hover [&_svg]:size-4.5"
                   aria-label="Add context"
                   disabled={disabled}
                 />
@@ -398,7 +398,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
                 variant="secondary"
                 aria-label="Stop the agent"
                 onClick={onStop}
-                className="btn-tactile size-9 rounded-full"
+                className="btn-tactile size-10 rounded-full"
               />
             }
           >
@@ -418,7 +418,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className="btn-tactile size-9 rounded-full aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none"
+              className="btn-tactile size-10 rounded-full aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none"
             />
           }
         >
