@@ -94,7 +94,8 @@ const CONTENT_OUT = { duration: 0.12, ease: EASE_OUT } as const;
 const PILL_RADIUS = 16;
 const PANEL_RADIUS = 16;
 // The pill and the panel's header share this row, so the morph is seamless.
-const ROW = "flex h-8 items-center gap-1.5 pr-3 pl-2 text-xs font-medium";
+// Browcode: matches the composer toolbar pills (40px, 32px in narrow panels).
+const ROW = "flex h-10 items-center gap-1.5 px-3 text-sm font-medium @max-[30rem]:h-8 @max-[30rem]:px-2";
 
 // Ring geometry, in px: a 16px icon with a 2px stroke.
 const RING = 16;
@@ -361,7 +362,8 @@ export function ContextMeter({
             className={cn(
               ROW,
               anchor,
-              "z-10 border border-border bg-background text-foreground outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring",
+              // Browcode: no outline or fill at rest, like the other toolbar pills; the fill shows on hover.
+              "z-10 border border-transparent text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
             <motion.span layout="position" className="flex items-center gap-1.5">
