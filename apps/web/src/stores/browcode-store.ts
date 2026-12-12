@@ -18,6 +18,7 @@ import {
 import { create } from "zustand";
 import { baseName } from "../lib/language.js";
 import { MAX_MEDIA_BYTES, mediaInfo } from "../lib/media.js";
+import { pickEffort, readEffort, saveEffort, type ReasoningEffortLevel } from "../lib/effort.js";
 import type { MediaPayload } from "../components/MediaViewer.js";
 import {
   clearReconnectSession,
@@ -208,6 +209,9 @@ export interface BrowcodeState {
   selectedModels: Record<string, ModelRef>;
   /** The agent the next new chat uses. A chat keeps its agent for its whole life. */
   draftAdapterId: string;
+  /** How hard the agent should think. Mapped onto each model's own effort names when sending. */
+  reasoningEffort: ReasoningEffortLevel;
+  setReasoningEffort: (level: ReasoningEffortLevel) => void;
   agentSessions: AgentSessionSummary[];
   activeAgentSessionId: string | null;
   messagesBySession: Record<string, AgentMessage[]>;
@@ -311,6 +315,11 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   models: [],
   selectedModels: {},
   draftAdapterId: readDraftAdapter(),
+  reasoningEffort: readEffort(),
+  setReasoningEffort(level) {
+    saveEffort(level);
+    set({ reasoningEffort: level });
+  },
   agentSessions: [],
   activeAgentSessionId: null,
   messagesBySession: {},
@@ -855,11 +864,24 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     });
 
     try {
+      const adapterId = adapterOfSession(get(), sessionId);
+      const modelRef = get().selectedModels[adapterId];
+      const model = get().models.find(
+        (m) =>
+          (m.adapterId ?? "opencode") === adapterId &&
+          m.providerId === modelRef?.providerId &&
+          m.modelId === modelRef?.modelId,
+      );
       await transport.rpc.call("agent.prompt.send", {
-        adapterId: adapterOfSession(get(), sessionId),
+        adapterId,
         sessionId,
         text,
-        model: get().selectedModels[adapterOfSession(get(), sessionId)],
+        model: modelRef,
+        // ACP agents set effort per chat, not per model, so any of their models carries the list.
+        effort: pickEffort(
+          get().reasoningEffort,
+          (model ?? get().models.find((m) => (m.adapterId ?? "opencode") === adapterId && adapterId !== "opencode"))?.efforts,
+        ),
         attachments,
       });
     } catch (err) {
