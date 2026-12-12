@@ -1,4 +1,4 @@
-﻿import { parsePairingFragment } from "@browcode/crypto";
+import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
@@ -82,10 +82,10 @@ export function LandingPage() {
         <header className="mb-8 flex select-none flex-col items-start gap-4">
           <BrowcodeMark size={36} />
           <div className="space-y-1">
-            <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
+            <h1 className="text-lg font-semibold text-foreground">
               Connect to Browcode
             </h1>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Paste the pairing link or code your daemon printed.
             </p>
           </div>
@@ -97,19 +97,19 @@ export function LandingPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleResume()}
-              className="btn-tactile group flex w-full items-center gap-3 rounded-lg bg-card px-3 py-2.5 text-left shadow-xs ring-1 ring-line outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="btn-tactile group flex w-full items-center gap-3 rounded-lg bg-card px-3 py-2.5 text-left shadow-xs ring-1 ring-line outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-medium text-foreground">
+                <span className="block truncate text-sm font-medium text-foreground">
                   Resume {savedSession.workspaceName}
                 </span>
-                <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                <span className="block truncate font-mono text-xs text-muted-foreground">
                   {savedSession.roomId.slice(0, 12)}â€¦
                 </span>
               </span>
               <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
             </button>
-            <div className="my-5 flex select-none items-center gap-3 text-[11px] text-muted-foreground">
+            <div className="my-5 flex select-none items-center gap-3 text-xs text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
               or pair a new workspace
               <span className="h-px flex-1 bg-border" />
@@ -131,12 +131,12 @@ export function LandingPage() {
             placeholder="Pairing link or code"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="h-10 px-3 font-mono text-[13px] md:text-[13px]"
+            className="h-10 px-3 font-mono text-sm md:text-sm"
           />
 
           {editingRelay && (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={relayId} className="text-[12px] text-muted-foreground">
+              <label htmlFor={relayId} className="text-xs text-muted-foreground">
                 Relay server
               </label>
               <Input
@@ -146,13 +146,13 @@ export function LandingPage() {
                 value={relayUrl}
                 onChange={(e) => setRelayUrl(e.target.value)}
                 placeholder="ws://127.0.0.1:8787/ws"
-                className="h-9 px-3 font-mono text-[12px] md:text-[12px]"
+                className="h-9 px-3 font-mono text-xs md:text-xs"
               />
             </div>
           )}
 
           {error && (
-            <p id={errorId} role="alert" className="text-[12px] leading-relaxed text-destructive">
+            <p id={errorId} role="alert" className="text-xs leading-relaxed text-destructive">
               {error}
             </p>
           )}
@@ -191,7 +191,7 @@ export function LandingPage() {
         </form>
 
         <footer className="mt-10 flex flex-col gap-2 border-t border-border pt-5">
-          <span className="select-none text-[12px] text-muted-foreground">
+          <span className="select-none text-xs text-muted-foreground">
             No daemon running? Start one in your project:
           </span>
           <div className="flex items-center gap-2 rounded-lg bg-muted/60 py-1.5 pr-1.5 pl-3">
@@ -209,7 +209,7 @@ export function LandingPage() {
               {copied ? <CheckIcon /> : <CopyIcon />}
             </Button>
           </div>
-          <span className="mt-2 flex select-none items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span className="mt-2 flex select-none items-center gap-1.5 text-xs text-muted-foreground">
             <LockIcon className="size-3" />
             End-to-end encrypted. The relay only sees ciphertext.
           </span>

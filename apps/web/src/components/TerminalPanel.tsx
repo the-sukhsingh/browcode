@@ -1,4 +1,4 @@
-﻿import { FitAddon } from "@xterm/addon-fit";
+import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import type { ITheme } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
@@ -146,7 +146,7 @@ export function TerminalPanel() {
               <div
                 key={p.ptyId}
                 onClick={() => setActivePty(p.ptyId)}
-                className={`group flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded px-2 py-0.5 text-[11px] transition-colors ${
+                className={`group flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded px-2 py-0.5 text-xs ${
                   active
                     ? "bg-surface-hover text-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"

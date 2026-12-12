@@ -197,7 +197,7 @@ export function IdePage() {
               accentColor={showLeftPanel && leftPanel === "git" ? "#e8834a" : undefined}
             />
             {gitCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold tabular-nums text-primary-foreground">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
                 {gitCount}
               </span>
             )}
@@ -217,7 +217,7 @@ export function IdePage() {
             </aside>
             <div
               onMouseDown={(e) => startResize("left", e)}
-              className="-ml-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-primary/50"
+              className="-ml-0.5 w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-primary/50"
             />
           </>
         )}
@@ -231,7 +231,7 @@ export function IdePage() {
             <>
               <div
                 onMouseDown={(e) => startResize("bottom", e)}
-                className="-mt-0.5 h-1 shrink-0 cursor-row-resize bg-transparent transition-colors hover:bg-primary/50"
+                className="-mt-0.5 h-1 shrink-0 cursor-row-resize bg-transparent hover:bg-primary/50"
               />
               <div style={{ height: terminalHeight }} className="shrink-0">
                 <TerminalPanel />
@@ -245,7 +245,7 @@ export function IdePage() {
           <>
             <div
               onMouseDown={(e) => startResize("right", e)}
-              className="-mr-0.5 w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-primary/50"
+              className="-mr-0.5 w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-primary/50"
             />
             <aside style={{ width: rightWidth }} className="shrink-0">
               <AgentChatPanel />
@@ -278,7 +278,7 @@ export function IdePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setMobilePane(item.id)}
-                className={`btn-tactile flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] ${
+                className={`btn-tactile flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] ${
                   active ? "text-foreground" : "text-faint"
                 }`}
               >

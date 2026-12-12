@@ -28,7 +28,7 @@ export function StatusBar() {
   const isConnected = connectionState.status === "connected";
 
   return (
-    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-border bg-surface px-2.5 text-[11px] tabular-nums text-muted-foreground">
+    <footer className="flex h-6 shrink-0 select-none items-center justify-between border-t border-border bg-surface px-2.5 text-xs tabular-nums text-muted-foreground">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5">
           <span
@@ -99,7 +99,7 @@ export function StatusBar() {
         </div>
 
         {sessionInfo && (
-          <span className="hidden font-mono text-[10px] text-faint lg:inline">
+          <span className="hidden font-mono text-[11px] text-faint lg:inline">
             {sessionInfo.workspace.hostname}
           </span>
         )}

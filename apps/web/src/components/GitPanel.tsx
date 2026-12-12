@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import {
   CheckIcon,
@@ -47,7 +47,7 @@ export function GitPanel() {
   return (
     <div className="flex h-full select-none flex-col bg-surface">
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-3">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
           <GitBranchIcon className="h-3.5 w-3.5 text-muted-foreground" accentColor="#e8834a" />
           <span className="truncate">{gitStatus?.branch ?? "Source Control"}</span>
         </div>
@@ -89,7 +89,7 @@ export function GitPanel() {
           </form>
 
           {error && (
-            <div className="border-b border-destructive/30 bg-danger-bg px-3 py-1.5 text-[11px] text-danger-fg">
+            <div className="border-b border-destructive/30 bg-danger-bg px-3 py-1.5 text-xs text-danger-fg">
               {error}
             </div>
           )}
@@ -97,7 +97,7 @@ export function GitPanel() {
           <div className="flex-1 overflow-y-auto py-1">
             {stagedFiles.length > 0 && (
               <div className="mb-2">
-                <div className="flex items-center justify-between px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-success">
+                <div className="flex items-center justify-between px-3 py-1 text-[11px] font-semibold text-success">
                   <span className="tabular-nums">Staged ({stagedFiles.length})</span>
                   <button
                     type="button"
@@ -109,7 +109,7 @@ export function GitPanel() {
                           .then(() => undefined),
                       )
                     }
-                    className="rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                   >
                     Unstage all
                   </button>
@@ -122,7 +122,7 @@ export function GitPanel() {
                   >
                     <span className="truncate font-mono text-[11.5px]">{file.path}</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-semibold uppercase text-success">
+                      <span className="text-[11px] font-semibold text-success">
                         {file.staged?.[0]}
                       </span>
                       <button
@@ -148,7 +148,7 @@ export function GitPanel() {
             )}
 
             <div>
-              <div className="flex items-center justify-between px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center justify-between px-3 py-1 text-[11px] font-semibold text-muted-foreground">
                 <span className="tabular-nums">Changes ({unstagedFiles.length})</span>
                 {unstagedFiles.length > 0 && (
                   <button
@@ -161,7 +161,7 @@ export function GitPanel() {
                           .then(() => undefined),
                       )
                     }
-                    className="rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                   >
                     Stage all
                   </button>
@@ -178,7 +178,7 @@ export function GitPanel() {
                 >
                   <span className="truncate font-mono text-[11.5px]">{file.path}</span>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-semibold uppercase text-warning">
+                    <span className="text-[11px] font-semibold text-warning">
                       {file.unstaged === "untracked" ? "U" : file.unstaged?.[0]}
                     </span>
                     {file.unstaged !== "untracked" && (

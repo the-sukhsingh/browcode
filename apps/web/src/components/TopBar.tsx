@@ -1,4 +1,4 @@
-﻿import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
@@ -56,7 +56,7 @@ export function TopBar() {
       <div className="flex items-center gap-2.5">
         <div className="flex items-center gap-2">
           <BrowcodeMark size={22} />
-          <span className="text-xs font-semibold tracking-tight text-foreground">
+          <span className="text-xs font-semibold text-foreground">
             Browcode
           </span>
         </div>
@@ -80,7 +80,7 @@ export function TopBar() {
         </button>
 
         {gitStatus?.isRepo && gitStatus.branch && (
-          <div className="hidden items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground sm:flex">
+          <div className="hidden items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs text-muted-foreground sm:flex">
             <GitBranchIcon className="h-3 w-3 text-muted-foreground" accentColor="#e8834a" />
             <span className="font-mono">{gitStatus.branch}</span>
           </div>
@@ -96,7 +96,7 @@ export function TopBar() {
           <SearchIcon className="h-3 w-3 text-faint" accentColor="#9da5b4" />
           <span>Search files...</span>
         </span>
-        <kbd className="rounded border border-border bg-surface px-1.5 font-mono text-[10px] text-muted-foreground">
+        <kbd className="rounded border border-border bg-surface px-1.5 font-mono text-[11px] text-muted-foreground">
           Ctrl+P
         </kbd>
       </button>
@@ -104,7 +104,7 @@ export function TopBar() {
       <div className="flex items-center gap-1">
         <span
           title={`Transport: ${connDot.label}`}
-          className="mr-1 hidden items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline-flex"
+          className="mr-1 hidden items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline-flex"
         >
           <span className={`h-1.5 w-1.5 rounded-full ${connDot.dot}`} />
           {connDot.label}
@@ -173,7 +173,7 @@ export function TopBar() {
 
       {wsPickerOpen && (
         <div className="absolute left-24 top-10 z-40 w-72 rounded-lg bg-surface p-1 kumo-float">
-          <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-faint">
+          <div className="px-2 py-1 text-[11px] font-medium text-faint">
             Switch Workspace
           </div>
           <div className="max-h-60 overflow-y-auto">
@@ -186,7 +186,7 @@ export function TopBar() {
               >
                 <span className="truncate">{d.name}</span>
                 {d.isGitRepo && (
-                  <span className="rounded border border-border bg-background px-1 text-[10px] text-primary">
+                  <span className="rounded border border-border bg-background px-1 text-[11px] text-primary">
                     git
                   </span>
                 )}

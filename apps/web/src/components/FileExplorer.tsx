@@ -164,7 +164,7 @@ export function FileExplorer() {
                   }
                 }}
                 style={{ paddingLeft: `${depth * 14 + 8}px` }}
-                className={`group flex h-7 cursor-pointer select-none items-center justify-between pr-2 text-[12.5px] transition-colors ${
+                className={`group flex h-7 cursor-pointer select-none items-center justify-between pr-2 text-xs ${
                   isActive
                     ? "bg-surface-hover text-foreground font-medium"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -266,7 +266,7 @@ export function FileExplorer() {
   return (
     <div className="flex h-full select-none flex-col bg-surface">
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-3">
-        <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="truncate text-xs font-semibold text-muted-foreground">
           {workspaceName}
         </span>
         <div className="flex items-center gap-0.5">
@@ -322,7 +322,7 @@ export function FileExplorer() {
       </div>
 
       {error && (
-        <div className="border-b border-destructive/30 bg-danger-bg px-3 py-1.5 text-[11px] text-danger-fg">
+        <div className="border-b border-destructive/30 bg-danger-bg px-3 py-1.5 text-xs text-danger-fg">
           {error}
         </div>
       )}

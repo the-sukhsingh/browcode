@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { baseName } from "../lib/language.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
@@ -71,7 +71,7 @@ export function QuickOpenModal() {
             placeholder="Open file by name..."
             className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="select-none rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[10px] ring-1 ring-line text-muted-foreground">
+          <kbd className="select-none rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] ring-1 ring-line text-muted-foreground">
             ESC
           </kbd>
         </div>

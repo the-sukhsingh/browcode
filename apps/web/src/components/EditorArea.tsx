@@ -1,4 +1,4 @@
-﻿import Editor, { DiffEditor, type Monaco } from "@monaco-editor/react";
+import Editor, { DiffEditor, type Monaco } from "@monaco-editor/react";
 import type * as monacoNs from "monaco-editor";
 import { useEffect, useRef } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
@@ -137,7 +137,7 @@ export function EditorArea() {
                 key={tab.path}
                 onClick={() => setActiveTab(tab.path)}
                 title={tab.path}
-                className={`group relative flex h-full shrink-0 cursor-pointer select-none items-center gap-2 border-r border-border px-3 text-xs transition-colors ${
+                className={`group relative flex h-full shrink-0 cursor-pointer select-none items-center gap-2 border-r border-border px-3 text-xs ${
                   isActive
                     ? "bg-background text-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -176,7 +176,7 @@ export function EditorArea() {
 
         {activeTab && !diffTab && (
           <div className="flex shrink-0 items-center gap-2 border-l border-border px-2.5">
-            <span className="hidden max-w-[240px] truncate font-mono text-[11px] text-faint md:inline">
+            <span className="hidden max-w-[240px] truncate font-mono text-xs text-faint md:inline">
               {activeTab.path}
             </span>
             {activeTab.dirty && (
@@ -246,10 +246,10 @@ export function EditorArea() {
               <div className="flex items-center gap-3 border-b border-border pb-4">
                 <BrowcodeMark size={30} />
                 <div className="min-w-0 space-y-0.5">
-                  <h2 className="truncate text-sm font-semibold tracking-[-0.02em] text-foreground">
+                  <h2 className="truncate text-sm font-semibold text-foreground">
                     {sessionInfo?.workspace.name ?? "Browcode Workspace"}
                   </h2>
-                  <p className="truncate font-mono text-[11px] text-faint">
+                  <p className="truncate font-mono text-xs text-faint">
                     {sessionInfo?.workspace.rootPath ?? "Remote workspace"}
                   </p>
                 </div>
