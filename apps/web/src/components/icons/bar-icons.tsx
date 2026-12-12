@@ -25,29 +25,32 @@ function make(paths: React.ReactNode) {
   };
 }
 
-/** Panel icons: a squircle with one divider. The divider side is the side the panel sits on. */
+/**
+ * Panel icons: a squircle with one divider on the side the panel sits on.
+ * 13 units wide on the 16 grid (1.5 padding), corner radius 3.25, a 1.25 outline
+ * and a lighter 1 divider that runs edge to edge.
+ */
 export const SidebarIcon = make(
   <>
-    <rect x="2" y="2" width="12" height="12" rx="4" />
-    <path d="M6 2.2v11.6" strokeWidth="1.25" />
+    <rect x="1.5" y="1.5" width="13" height="13" rx="3.25" strokeWidth="1.25" />
+    <path d="M5.25 1.6v12.8" strokeWidth="1" />
   </>,
 );
 
 export const SidebarRightIcon = make(
   <>
-    <rect x="2" y="2" width="12" height="12" rx="4" />
-    <path d="M10 2.2v11.6" strokeWidth="1.25" />
+    <rect x="1.5" y="1.5" width="13" height="13" rx="3.25" strokeWidth="1.25" />
+    <path d="M10.75 1.6v12.8" strokeWidth="1" />
   </>,
 );
 
-/** A bare prompt, ">_", drawn heavier than the other icons so it reads at small sizes. */
+/** A bare prompt, ">_". Heavier than the outlines so it holds its weight beside them. */
 export const TerminalBarIcon = make(
   <>
-    <path d="m3.25 4.25 4.25 3.75-4.25 3.75" strokeWidth="2" />
-    <path d="M9.25 12h3.75" strokeWidth="2" />
+    <path d="m2.75 4.5 4.5 3.5-4.5 3.5" strokeWidth="1.9" />
+    <path d="M9 12.25h4.5" strokeWidth="1.9" />
   </>,
 );
-
 export const ChatBarIcon = make(<path d="M13.5 8a5.5 5.5 0 0 1-8.1 4.85l-2.9.65.7-2.7A5.5 5.5 0 1 1 13.5 8Z" />);
 
 export const SearchBarIcon = make(
