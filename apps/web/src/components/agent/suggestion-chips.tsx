@@ -70,14 +70,18 @@ export function SuggestionChips({
   };
 
   return (
-    <div className={cn("relative flex items-center gap-1", className)}>
+    // Padding lives on the outer box so the arrows centre on the pills, not on the padded area.
+    <div className={className}>
+    <div className="relative flex items-center gap-1">
       {edges.start && (
         <ScrollButton label="Show earlier suggestions" icon={ArrowLeft01Icon} onClick={() => scrollBy(-1)} className={arrowsOutside ? "lg:absolute lg:top-1/2 lg:right-full lg:mr-2 lg:-translate-y-1/2" : undefined} />
       )}
       <div
         ref={rowRef}
         onScroll={measure}
-        className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // The pills keep a few pixels of room for their shadows; the negative margin keeps their edges in line with the message box.
+        style={{ maskImage: fadeMask(edges), WebkitMaskImage: fadeMask(edges) }}
+        className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {suggestions.map((s) => (
           <button
@@ -96,7 +100,16 @@ export function SuggestionChips({
         <ScrollButton label="Show more suggestions" icon={ArrowRight01Icon} onClick={() => scrollBy(1)} className={arrowsOutside ? "lg:absolute lg:top-1/2 lg:left-full lg:ml-2 lg:-translate-y-1/2" : undefined} />
       )}
     </div>
+    </div>
   );
+}
+
+/** Fades the row out on the sides that have more pills, instead of cutting a pill mid-word. */
+function fadeMask(edges: { start: boolean; end: boolean }): string | undefined {
+  if (!edges.start && !edges.end) return undefined;
+  const start = edges.start ? "transparent, black 32px" : "black";
+  const end = edges.end ? "black calc(100% - 32px), transparent" : "black";
+  return `linear-gradient(to right, ${start}, ${end})`;
 }
 
 function ScrollButton({ label, icon, onClick, className }: { label: string; icon: IconSvgElement; onClick: () => void; className?: string }) {
