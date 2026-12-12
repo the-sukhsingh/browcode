@@ -33,6 +33,8 @@ export const AgentModelInfoSchema = z.object({
   displayName: z.string(),
   /** Context window size in tokens, when the provider reports it. */
   contextLimit: z.number().optional(),
+  /** Reasoning effort levels the model offers, as the agent names them (e.g. low, medium, high, max). */
+  efforts: z.array(z.string()).optional(),
 });
 export type AgentModelInfo = z.infer<typeof AgentModelInfoSchema>;
 
@@ -159,6 +161,8 @@ export const AgentPromptSendParamsSchema = z.object({
       modelId: z.string(),
     })
     .optional(),
+  /** One of the selected model's efforts. Agents that do not support it ignore it. */
+  effort: z.string().optional(),
   attachments: z.array(AgentContextAttachmentSchema).default([]),
 });
 export type AgentPromptSendParams = z.infer<typeof AgentPromptSendParamsSchema>;
