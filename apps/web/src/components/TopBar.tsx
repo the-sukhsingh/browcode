@@ -1,5 +1,18 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Kbd } from "@/components/ui/kbd";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import { BrowcodeMark } from "./BrowcodeLogo.js";
 import { ThemeToggle } from "./ThemeToggle.js";
@@ -13,11 +26,12 @@ import {
   WorkspaceIcon,
 } from "./icons/index.js";
 
+type WorkspaceDir = { name: string; path: string; isGitRepo: boolean };
+
 export function TopBar() {
   const navigate = useNavigate();
   const transport = useBrowcodeStore((s) => s.transport);
   const sessionInfo = useBrowcodeStore((s) => s.sessionInfo);
-  const connectionState = useBrowcodeStore((s) => s.connectionState);
   const gitStatus = useBrowcodeStore((s) => s.gitStatus);
   const showLeftPanel = useBrowcodeStore((s) => s.showLeftPanel);
   const showTerminal = useBrowcodeStore((s) => s.showTerminal);
@@ -28,12 +42,13 @@ export function TopBar() {
   const setQuickOpenVisible = useBrowcodeStore((s) => s.setQuickOpenVisible);
   const disconnect = useBrowcodeStore((s) => s.disconnect);
 
-  const [wsPickerOpen, setWsPickerOpen] = useState(false);
-  const [dirs, setDirs] = useState<Array<{ name: string; path: string; isGitRepo: boolean }>>([]);
+  const [dirs, setDirs] = React.useState<WorkspaceDir[]>([]);
+  const canSwitch = Boolean(sessionInfo?.workspace.allowWorkspaceSwitch);
+  const workspaceName = sessionInfo?.workspace.name ?? "Connecting…";
+  const rootPath = sessionInfo?.workspace.rootPath;
 
-  const openWorkspacePicker = async () => {
-    if (!transport || !sessionInfo?.workspace.allowWorkspaceSwitch) return;
-    setWsPickerOpen((v) => !v);
+  const loadWorkspaces = async (open: boolean) => {
+    if (!open || !transport) return;
     const res = await transport.rpc.call("session.workspaces.list", {});
     setDirs(res.entries);
   };
@@ -41,160 +56,156 @@ export function TopBar() {
   const switchWorkspace = async (targetPath: string) => {
     if (!transport) return;
     await transport.rpc.call("session.workspaces.switch", { path: targetPath });
-    setWsPickerOpen(false);
   };
 
-  const connDot =
-    connectionState.status === "connected"
-      ? connectionState.mode === "webrtc"
-        ? { label: "P2P", dot: "bg-success" }
-        : { label: "Relay", dot: "bg-info" }
-      : { label: connectionState.status, dot: "bg-warning" };
-
   return (
-    <header className="relative flex h-9 shrink-0 select-none items-center justify-between border-b border-border bg-surface px-3">
-      <div className="flex items-center gap-2.5">
-        <div className="flex items-center gap-2">
-          <BrowcodeMark size={22} />
-          <span className="text-xs font-semibold text-foreground">
-            Browcode
-          </span>
-        </div>
-
-        <span className="text-border-strong">/</span>
-
-        <button
-          type="button"
-          onClick={() => void openWorkspacePicker()}
-          className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-foreground ${
-            sessionInfo?.workspace.allowWorkspaceSwitch
-              ? "btn-tactile hover:bg-surface-hover"
-              : "cursor-default"
-          }`}
-          title={sessionInfo?.workspace.rootPath}
-        >
-          <WorkspaceIcon className="h-3.5 w-3.5 text-muted-foreground" accentColor="#e8834a" />
-          <span className="max-w-[160px] truncate font-medium">
-            {sessionInfo?.workspace.name ?? "Connecting..."}
-          </span>
-        </button>
-
-        {gitStatus?.isRepo && gitStatus.branch && (
-          <div className="hidden items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs text-muted-foreground sm:flex">
-            <GitBranchIcon className="h-3 w-3 text-muted-foreground" accentColor="#e8834a" />
-            <span className="font-mono">{gitStatus.branch}</span>
+    <TooltipProvider>
+      <header className="relative flex h-11 shrink-0 select-none items-center gap-3 border-b border-border bg-surface px-3">
+        {/* Left: brand, workspace, branch */}
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex items-center gap-2 pr-1">
+            <BrowcodeMark size={24} />
+            <span className="hidden text-sm font-semibold text-foreground sm:inline">Browcode</span>
           </div>
-        )}
-      </div>
 
-      <button
-        type="button"
-        onClick={() => setQuickOpenVisible(true)}
-        className="btn-tactile hidden w-64 items-center justify-between kumo-field rounded-lg px-2.5 py-1 text-xs text-faint hover:text-muted-foreground md:flex"
-      >
-        <span className="flex items-center gap-2">
-          <SearchIcon className="h-3 w-3 text-faint" accentColor="#9da5b4" />
-          <span>Search files...</span>
-        </span>
-        <kbd className="rounded border border-border bg-surface px-1.5 font-mono text-[11px] text-muted-foreground">
-          Ctrl+P
-        </kbd>
-      </button>
+          <span className="h-4 w-px shrink-0 bg-border-strong" aria-hidden="true" />
 
-      <div className="flex items-center gap-1">
-        <span
-          title={`Transport: ${connDot.label}`}
-          className="mr-1 hidden items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline-flex"
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${connDot.dot}`} />
-          {connDot.label}
-        </span>
-
-        <button
-          type="button"
-          title="Toggle Sidebar"
-          onClick={toggleLeftPanel}
-          className={`btn-tactile rounded p-1.5 ${
-            showLeftPanel
-              ? "bg-surface-hover text-foreground"
-              : "text-faint hover:bg-muted hover:text-muted-foreground"
-          }`}
-        >
-          <PanelLeftIcon
-            className="h-3.5 w-3.5"
-            accentColor={showLeftPanel ? "#e8834a" : undefined}
-          />
-        </button>
-        <button
-          type="button"
-          title="Toggle Terminal"
-          onClick={toggleTerminal}
-          className={`btn-tactile rounded p-1.5 ${
-            showTerminal
-              ? "bg-surface-hover text-foreground"
-              : "text-faint hover:bg-muted hover:text-muted-foreground"
-          }`}
-        >
-          <TerminalIcon
-            className="h-3.5 w-3.5"
-            accentColor={showTerminal ? "#e8834a" : undefined}
-          />
-        </button>
-        <button
-          type="button"
-          title="Toggle Agent Chat"
-          onClick={toggleChat}
-          className={`btn-tactile rounded p-1.5 ${
-            showChat
-              ? "bg-surface-hover text-foreground"
-              : "text-faint hover:bg-muted hover:text-muted-foreground"
-          }`}
-        >
-          <ChatIcon
-            className="h-3.5 w-3.5"
-            accentColor={showChat ? "#e8834a" : undefined}
-          />
-        </button>
-
-        <ThemeToggle />
-
-        <button
-          type="button"
-          title="Disconnect"
-          onClick={() => {
-            disconnect();
-            void navigate({ to: "/" });
-          }}
-          className="btn-tactile ml-1 rounded p-1.5 text-faint hover:bg-danger-bg hover:text-destructive"
-        >
-          <LogOutIcon className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
-      {wsPickerOpen && (
-        <div className="absolute left-24 top-10 z-40 w-72 rounded-lg bg-surface p-1 kumo-float">
-          <div className="px-2 py-1 text-[11px] font-medium text-faint">
-            Switch Workspace
-          </div>
-          <div className="max-h-60 overflow-y-auto">
-            {dirs.map((d) => (
-              <button
-                key={d.path}
-                type="button"
-                onClick={() => void switchWorkspace(d.path)}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs text-foreground hover:bg-surface-hover"
+          {canSwitch ? (
+            <DropdownMenu onOpenChange={(open) => void loadWorkspaces(open)}>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="sm" className="h-8 max-w-52 gap-1.5 px-2 text-sm" title={rootPath} />
+                }
               >
-                <span className="truncate">{d.name}</span>
-                {d.isGitRepo && (
-                  <span className="rounded border border-border bg-background px-1 text-[11px] text-primary">
-                    git
-                  </span>
-                )}
-              </button>
-            ))}
+                <WorkspaceIcon className="size-4 shrink-0 text-muted-foreground" />
+                <span className="truncate font-medium">{workspaceName}</span>
+                <CaretDownIcon className="size-3 shrink-0 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-72">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Switch workspace</DropdownMenuLabel>
+                  {dirs.length === 0 && (
+                    <div className="px-2 py-1.5 text-sm text-muted-foreground">No other workspaces found</div>
+                  )}
+                  {dirs.map((d) => (
+                    <DropdownMenuItem key={d.path} onClick={() => void switchWorkspace(d.path)}>
+                      <span className="min-w-0 flex-1 truncate">{d.name}</span>
+                      {d.path === rootPath && <CheckIcon className="size-3.5 text-primary" />}
+                      {d.isGitRepo && (
+                        <span className="rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">git</span>
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex h-8 max-w-52 items-center gap-1.5 px-2 text-sm" title={rootPath}>
+              <WorkspaceIcon className="size-4 shrink-0 text-muted-foreground" />
+              <span className="truncate font-medium">{workspaceName}</span>
+            </div>
+          )}
+
+          {gitStatus?.isRepo && gitStatus.branch && (
+            <div className="hidden h-6.5 items-center gap-1.5 rounded-md bg-control px-2 text-xs text-muted-foreground shadow-xs ring-1 ring-line md:flex">
+              <GitBranchIcon className="size-3.5" />
+              <span className="max-w-32 truncate font-mono">{gitStatus.branch}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Center: command palette */}
+        <div className="flex min-w-0 flex-1 justify-center">
+          <button
+            type="button"
+            onClick={() => setQuickOpenVisible(true)}
+            className="btn-tactile flex h-8 w-full max-w-md items-center gap-2 rounded-lg bg-control px-2.5 text-sm text-muted-foreground shadow-xs ring-1 ring-line outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Search files"
+          >
+            <SearchIcon className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-left">Search files</span>
+            <span className="hidden items-center gap-0.5 sm:flex">
+              <Kbd>Ctrl</Kbd>
+              <Kbd>P</Kbd>
+            </span>
+          </button>
+        </div>
+
+        {/* Right: panel toggles, theme, disconnect */}
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5" role="group" aria-label="Panels">
+            <PanelToggle label="Sidebar" pressed={showLeftPanel} onClick={toggleLeftPanel}>
+              <PanelLeftIcon className="size-4" />
+            </PanelToggle>
+            <PanelToggle label="Terminal" pressed={showTerminal} onClick={toggleTerminal}>
+              <TerminalIcon className="size-4" />
+            </PanelToggle>
+            <PanelToggle label="Agent chat" pressed={showChat} onClick={toggleChat}>
+              <ChatIcon className="size-4" />
+            </PanelToggle>
+          </div>
+
+          <span className="h-4 w-px shrink-0 bg-border-strong" aria-hidden="true" />
+
+          <div className="flex items-center gap-0.5">
+            <ThemeToggle />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="Disconnect"
+                    onClick={() => {
+                      disconnect();
+                      void navigate({ to: "/" });
+                    }}
+                    className="btn-tactile grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:bg-danger-bg hover:text-destructive focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                }
+              >
+                <LogOutIcon className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent>Disconnect</TooltipContent>
+            </Tooltip>
           </div>
         </div>
-      )}
-    </header>
+      </header>
+    </TooltipProvider>
+  );
+}
+
+function PanelToggle({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string;
+  pressed: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={`${pressed ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            aria-pressed={pressed}
+            onClick={onClick}
+            className={cn(
+              "btn-tactile grid h-6.5 w-8 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              pressed
+                ? "bg-control text-foreground shadow-xs ring-1 ring-line"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          />
+        }
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{pressed ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}</TooltipContent>
+    </Tooltip>
   );
 }
