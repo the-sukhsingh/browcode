@@ -116,9 +116,21 @@ export class RpcClient {
         return;
       }
 
+      // A result that does not match the schema must reject the call; throwing here would leave
+      // the caller waiting forever, since the pending entry is already gone.
       const resultSchema = RpcMethodSchemas[pending.method].result;
-      const parsedResult = resultSchema.parse(envelope.result);
-      pending.resolve(parsedResult);
+      const checked = resultSchema.safeParse(envelope.result);
+      if (checked.success) {
+        pending.resolve(checked.data);
+      } else {
+        pending.reject(
+          new RemoteRpcError(
+            "BAD_RESULT",
+            `The daemon sent an unexpected result for ${pending.method}. Restart the daemon so it matches this app version.`,
+            checked.error.issues.slice(0, 5),
+          ),
+        );
+      }
       return;
     }
 
