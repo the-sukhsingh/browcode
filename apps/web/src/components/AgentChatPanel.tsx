@@ -1,5 +1,5 @@
 import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
-import { WarningIcon as AlertTriangleIcon, RobotIcon as BotIcon, CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
+import { WarningIcon as AlertTriangleIcon, CircleNotchIcon as LoaderCircleIcon, ShieldWarningIcon as ShieldAlertIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import {
@@ -10,6 +10,7 @@ import {
   messageSources,
 } from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
+import { EmptyChat } from "@/components/agent/empty-chat";
 import { PromptQueue } from "@/components/agent/prompt-queue";
 import {
   MessageText,
@@ -22,7 +23,6 @@ import {
   CheckpointMarker,
   ContextIndicator,
   RestoredMarker,
-  Suggestions,
   TodoQueue,
 } from "@/components/agent/session-elements";
 import { AgentProgress } from "@/components/agents/loading-states/agent-progress";
@@ -30,7 +30,6 @@ import { ToolApproval } from "@/components/agents/tool-approval";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Kbd } from "@/components/ui/kbd";
 import { Message, MessageContent } from "@/components/ui/message";
@@ -48,6 +47,13 @@ import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
 const ADAPTER_ID = "opencode";
+
+const FULL_SUGGESTIONS = [
+  "Explain how this project is structured",
+  "Review my uncommitted changes",
+  "Find and fix failing tests",
+  "Write tests for the parts that have none",
+];
 
 const SUGGESTIONS = [
   "Explain how this project is structured",
@@ -183,33 +189,24 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
               <MessageScrollerContent className={full ? "mx-auto w-full max-w-3xl gap-6 px-4 py-6" : "gap-5 px-3 py-4"}>
                 {messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0 && (
                   <MessageScrollerItem className="my-auto">
-                    <Empty className="border-none p-4">
-                      <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                          <BotIcon />
-                        </EmptyMedia>
-                        <EmptyTitle className="text-[14px]">Ask OpenCode</EmptyTitle>
-                        <EmptyDescription className="text-xs">
-                          {full ? (
-                            <>
-                              Type <Kbd>@</Kbd> to attach files as context, or paste a screenshot.
-                            </>
-                          ) : (
-                            <>
-                              Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as
-                              context, or paste a screenshot.
-                            </>
-                          )}
-                        </EmptyDescription>
-                      </EmptyHeader>
-                      <EmptyContent>
-                        <Suggestions
-                          suggestions={SUGGESTIONS}
-                          disabled={!transport}
-                          onPick={(text) => void sendAgentPrompt(text, [])}
-                        />
-                      </EmptyContent>
-                    </Empty>
+                    <EmptyChat
+                      compact={!full}
+                      suggestions={full ? FULL_SUGGESTIONS : SUGGESTIONS}
+                      disabled={!transport}
+                      onPick={(text) => void sendAgentPrompt(text, [])}
+                      hint={
+                        full ? (
+                          <>
+                            <Kbd>@</Kbd> attach files · <Kbd>/</Kbd> focus the message box · paste a screenshot
+                          </>
+                        ) : (
+                          <>
+                            Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as context, or paste a
+                            screenshot.
+                          </>
+                        )
+                      }
+                    />
                   </MessageScrollerItem>
                 )}
 
