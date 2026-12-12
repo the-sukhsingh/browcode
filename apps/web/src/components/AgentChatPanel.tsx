@@ -121,7 +121,9 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const sessionPermissions = pendingPermissions.filter(
     (p) => !activeSessionId || p.sessionId === activeSessionId,
   );
-  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  // OpenCode writes one assistant message per step; a turn reads as one reply, so they render merged.
+  const turns = React.useMemo(() => mergeAssistantRuns(messages), [messages]);
+  const lastAssistant = [...turns].reverse().find((m) => m.role === "assistant");
   const lastIsUser = messages[messages.length - 1]?.role === "user";
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
 
@@ -200,8 +202,8 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
                   </MessageScrollerItem>
                 )}
 
-                {messages.map((msg, i) => {
-                  const next = messages[i + 1];
+                {turns.map((msg, i) => {
+                  const next = turns[i + 1];
                   const turnEnd = msg.role === "assistant" && next?.role === "user";
                   return (
                     <React.Fragment key={msg.id}>
@@ -215,7 +217,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
                       {turnEnd && canRestore && (
                         <MessageScrollerItem>
                           <CheckpointMarker
-                            label={checkpointLabel(messages, i)}
+                            label={checkpointLabel(turns, i)}
                             disabled={isRunning}
                             onRestore={() => void revertAgentSession(next.id)}
                           />
@@ -338,6 +340,26 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
     </TooltipProvider>
     </WorkspaceRootContext.Provider>
   );
+}
+
+/** Joins consecutive assistant messages into one, keeping the first id and the latest usage. */
+function mergeAssistantRuns(messages: AgentMessage[]): AgentMessage[] {
+  const out: AgentMessage[] = [];
+  for (const m of messages) {
+    const last = out[out.length - 1];
+    if (m.role === "assistant" && last?.role === "assistant") {
+      out[out.length - 1] = {
+        ...last,
+        parts: [...last.parts, ...m.parts],
+        usage: m.usage ?? last.usage,
+        providerId: m.providerId ?? last.providerId,
+        modelId: m.modelId ?? last.modelId,
+      };
+    } else {
+      out.push(m);
+    }
+  }
+  return out;
 }
 
 /** "Checkpoint" or "Checkpoint · 2 files changed" for the turn ending at `index`. */
