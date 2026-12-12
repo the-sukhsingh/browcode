@@ -398,7 +398,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
                 variant="secondary"
                 aria-label="Stop the agent"
                 onClick={onStop}
-                className="btn-tactile size-10 rounded-full"
+                className="btn-tactile size-10 shrink-0 rounded-full"
               />
             }
           >
@@ -413,12 +413,17 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
             <InputGroupButton
               type={stopping ? "button" : "submit"}
               size="icon-sm"
-              variant={stopping ? "secondary" : "default"}
+              variant={stopping ? "secondary" : "ghost"}
               // aria-disabled, not disabled: a natively disabled child makes the whole input group look disabled.
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className={cn("btn-tactile size-10 rounded-full", !stopping && "bg-foreground text-background hover:bg-foreground/85", "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none dark:aria-disabled:bg-foreground/10")}
+              className={cn(
+                "btn-tactile size-10 shrink-0 rounded-full",
+                // Neutral, not the blue primary: dark on light, light on dark. Empty box: a quiet grey circle.
+                !stopping && "bg-foreground text-background hover:bg-foreground/85 hover:text-background",
+                "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:hover:bg-muted aria-disabled:hover:text-muted-foreground dark:aria-disabled:bg-foreground/10 dark:aria-disabled:hover:bg-foreground/10",
+              )}
             />
           }
         >
@@ -656,7 +661,6 @@ function ModelPicker({
             size="xs"
             variant="ghost"
             aria-label={`Model: ${label}`}
-            title={current ? current.displayName : label}
             className="max-w-[14rem] gap-1 text-muted-foreground hover:text-foreground"
           />
         }
