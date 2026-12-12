@@ -151,6 +151,7 @@ function renderInline(text: string, onOpenFile: OpenFile) {
           <button
             key={idx}
             type="button"
+            data-file-link=""
             onClick={() => onOpenFile(filePath, line)}
             className="rounded-sm bg-secondary px-1 font-mono text-xs text-info-fg underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
@@ -284,7 +285,7 @@ export function StepList({
       type: "tool",
       action: /read|view/.test(part.toolName) ? "read" : part.toolName,
       target: file ? (
-        <button type="button" onClick={() => onOpenFile(file)} className="font-mono hover:underline">
+        <button type="button" data-file-link="" onClick={() => onOpenFile(file)} className="font-mono hover:underline">
           {label}
         </button>
       ) : (
@@ -452,7 +453,7 @@ function StackTraceRow({ title, stack, onOpenFile }: { title: string; stack: str
               </TraceLine>
             );
             return f.file && !/^([a-z]:)?[\\/]/i.test(f.file) ? (
-              <button key={i} type="button" onClick={() => onOpenFile(f.file!, f.line)}>
+              <button key={i} type="button" data-file-link="" onClick={() => onOpenFile(f.file!, f.line)}>
                 {line}
               </button>
             ) : (
@@ -778,7 +779,7 @@ function DiffBlock({
   return (
     <FileDiff
       file={
-        <button type="button" onClick={() => onOpenFile(diff.path)} className="font-mono hover:underline">
+        <button type="button" data-file-link="" onClick={() => onOpenFile(diff.path)} className="font-mono hover:underline">
           {rel(diff.path)}
         </button>
       }

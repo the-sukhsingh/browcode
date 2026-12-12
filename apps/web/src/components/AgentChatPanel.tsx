@@ -10,6 +10,7 @@ import {
   messageSources,
 } from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
+import { ChatTitleBar } from "@/components/agent/chat-title-bar";
 import { PromptQueue } from "@/components/agent/prompt-queue";
 import {
   MessageText,
@@ -56,7 +57,19 @@ const SUGGESTIONS = [
   "Write tests for the selected code",
 ];
 
-export function AgentChatPanel() {
+/**
+ * The agent chat. `sidebar` is the narrow panel beside the editor in IDE mode; `full` is the
+ * chats-only layout of Agent mode: a centered column, no code or file panels.
+ */
+export function AgentChatPanel({
+  layout = "sidebar",
+  onOpenChats,
+}: {
+  layout?: "sidebar" | "full";
+  onOpenChats?: () => void;
+}) {
+  const full = layout === "full";
+  const column = full ? "mx-auto w-full max-w-3xl" : "";
   const transport = useBrowcodeStore((s) => s.transport);
   const sessionInfo = useBrowcodeStore((s) => s.sessionInfo);
   const adapters = useBrowcodeStore((s) => s.adapters);
@@ -110,10 +123,12 @@ export function AgentChatPanel() {
 
   const usage = React.useMemo(() => contextUsage(allMessages, models), [allMessages, models]);
   const todos = React.useMemo(() => latestTodos(messages), [messages]);
-  const files = React.useMemo(() => changedFiles(messages), [messages]);
+  // Agent mode shows chats only, so the list of changed files (which opens code) is left out.
+  const files = React.useMemo(() => (full ? [] : changedFiles(messages)), [messages, full]);
   const showDock = todos.length > 0 || files.length > 0;
 
   const handleOpenFile = (fp: string, line?: number) => {
+    if (full) return;
     const rel = rootPath && fp.replace(/\\/g, "/").toLowerCase().startsWith(rootPath.replace(/\\/g, "/").toLowerCase())
       ? fp.replace(/\\/g, "/").slice(rootPath.replace(/\\/g, "/").replace(/\/$/, "").length + 1)
       : fp;
@@ -123,7 +138,21 @@ export function AgentChatPanel() {
   return (
     <WorkspaceRootContext.Provider value={rootPath}>
     <TooltipProvider delay={400}>
-      <div className="flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground [&_[data-slot=trace-line]]:text-sm">
+      <div
+        className={
+          full
+            ? "flex h-full min-h-0 flex-col bg-background [&_[data-slot=trace-line]]:text-sm"
+            : "flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground [&_[data-slot=trace-line]]:text-sm"
+        }
+      >
+        {full ? (
+          <ChatTitleBar
+            session={activeSession}
+            onOpenChats={onOpenChats}
+            onNewChat={() => void createAgentSession("New Chat")}
+            trailing={<ContextIndicator usage={usage} />}
+          />
+        ) : (
         <AgentHeader
           adapters={adapters}
           activeAdapterId={ADAPTER_ID}
@@ -136,6 +165,7 @@ export function AgentChatPanel() {
           onRenameSession={(id, title) => void renameAgentSession(id, title)}
           trailing={<ContextIndicator usage={usage} />}
         />
+        )}
 
         {(adapter && !adapter.available) || agentError ? (
           <div className="flex shrink-0 flex-col gap-2 border-b p-2">
@@ -164,7 +194,7 @@ export function AgentChatPanel() {
           <ScrollToEndOnSend turnId={lastUser?.id} />
           <MessageScroller className="min-h-0 flex-1">
             <MessageScrollerViewport>
-              <MessageScrollerContent className="gap-5 px-3 py-4">
+              <MessageScrollerContent className={full ? "mx-auto w-full max-w-3xl gap-6 px-4 py-6" : "gap-5 px-3 py-4"}>
                 {messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0 && (
                   <MessageScrollerItem className="my-auto">
                     <Empty className="border-none p-4">
@@ -174,8 +204,16 @@ export function AgentChatPanel() {
                         </EmptyMedia>
                         <EmptyTitle className="text-[14px]">Ask OpenCode</EmptyTitle>
                         <EmptyDescription className="text-xs">
-                          Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as
-                          context, or paste a screenshot.
+                          {full ? (
+                            <>
+                              Type <Kbd>@</Kbd> to attach files as context, or paste a screenshot.
+                            </>
+                          ) : (
+                            <>
+                              Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as
+                              context, or paste a screenshot.
+                            </>
+                          )}
                         </EmptyDescription>
                       </EmptyHeader>
                       <EmptyContent>
@@ -245,21 +283,28 @@ export function AgentChatPanel() {
         </MessageScrollerProvider>
 
         {showDock && (
-          <div className="flex max-h-[40%] shrink-0 flex-col gap-1.5 overflow-y-auto overscroll-contain border-t px-3 pt-2.5 pb-1">
+          <div
+            className={`flex max-h-[40%] shrink-0 flex-col gap-1.5 overflow-y-auto overscroll-contain px-3 pt-2.5 pb-1 ${
+              full ? column : "border-t"
+            }`}
+          >
             <TodoQueue todos={todos} live={isRunning} />
             <ChangesTree files={files} root={rootPath} onOpenFile={(p) => handleOpenFile(p)} />
           </div>
         )}
 
         {activeSessionId && (
+          <div className={column}>
           <PromptQueue
             items={queuedPrompts[activeSessionId] ?? []}
             paused={queuePaused[activeSessionId] === true}
             onRemove={(id) => removeQueuedPrompt(activeSessionId, id)}
             onResume={() => resumeAgentQueue(activeSessionId)}
           />
+          </div>
         )}
 
+        <div className={column}>
         <AgentComposer
           disabled={!transport}
           isRunning={isRunning}
@@ -268,7 +313,7 @@ export function AgentChatPanel() {
           onSelectModel={setSelectedModel}
           mode={agentMode}
           onModeChange={(m) => void setAgentMode(m)}
-          selectionContext={selectionContext}
+          selectionContext={full ? null : selectionContext}
           searchFiles={async (query) => {
             if (!transport) return [];
             const res = await transport.rpc.call("fs.searchFiles", { query, limit: 20 });
@@ -279,6 +324,7 @@ export function AgentChatPanel() {
           }
           onStop={() => void abortAgentPrompt()}
         />
+        </div>
       </div>
     </TooltipProvider>
     </WorkspaceRootContext.Provider>

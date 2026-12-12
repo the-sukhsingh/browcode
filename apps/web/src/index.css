@@ -98,6 +98,14 @@
   background: var(--primary);
 }
 
+/* Agent mode shows chats only: file links in the conversation stay as plain text. */
+[data-file-links="off"] [data-file-link] {
+  pointer-events: none;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+}
+
 /* Tactile button press feedback */
 .btn-tactile {
   transition: transform 140ms var(--ease-out-snappy);
