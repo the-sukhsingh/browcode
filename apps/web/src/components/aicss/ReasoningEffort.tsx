@@ -244,6 +244,8 @@ export function ReasoningEffort({
     const marked = el.parentElement?.closest("[data-theme]");
     const obs = new MutationObserver(read);
     if (marked) obs.observe(marked, { attributes: true, attributeFilter: ["data-theme"] });
+    // Browcode switches theme with the .dark class on <html>, so follow that too.
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     media.addEventListener("change", read);
     return () => {
