@@ -70,6 +70,22 @@ export function subscribePtyData(ptyId: string, listener: PtyDataListener): () =
   };
 }
 
+export interface QueuedPrompt {
+  id: string;
+  text: string;
+  attachments: AgentContextAttachment[];
+}
+
+type StoreGet = () => BrowcodeState;
+type StoreSet = (fn: (s: BrowcodeState) => Partial<BrowcodeState>) => void;
+
+/** Pop the first queued prompt of a session and send it. */
+function dispatchNextQueued(get: StoreGet, set: StoreSet, sessionId: string) {
+  const next = get().queuedPrompts[sessionId]?.[0];
+  if (!next) return;
+  set((s) => ({ queuedPrompts: { ...s.queuedPrompts, [sessionId]: (s.queuedPrompts[sessionId] ?? []).slice(1) } }));
+  void get().sendAgentPrompt(next.text, next.attachments, sessionId);
+}
 interface BrowcodeState {
   transport: BrowcodeClientTransport | null;
   relayUrl: string;
@@ -107,6 +123,10 @@ interface BrowcodeState {
   agentSessions: AgentSessionSummary[];
   activeAgentSessionId: string | null;
   messagesBySession: Record<string, AgentMessage[]>;
+  /** Prompts waiting for the agent to finish, per session. Sent in order. */
+  queuedPrompts: Record<string, QueuedPrompt[]>;
+  /** Sessions whose queue stopped after the user pressed stop. */
+  queuePaused: Record<string, boolean>;
   pendingPermissions: AgentPermissionRequest[];
   agentError: string | null;
 
@@ -151,7 +171,12 @@ interface BrowcodeState {
   revertAgentSession: (messageId: string) => Promise<void>;
   /** Undo the last checkpoint restore on the active session. */
   unrevertAgentSession: () => Promise<void>;
-  sendAgentPrompt: (text: string, attachments: AgentContextAttachment[]) => Promise<void>;
+  sendAgentPrompt: (text: string, attachments: AgentContextAttachment[], sessionId?: string) => Promise<void>;
+  /** Add a prompt to the active session's queue; it is sent when the agent is done. */
+  queueAgentPrompt: (text: string, attachments: AgentContextAttachment[]) => void;
+  removeQueuedPrompt: (sessionId: string, id: string) => void;
+  /** Un-pause the queue and send its next prompt. */
+  resumeAgentQueue: (sessionId: string) => void;
   abortAgentPrompt: () => Promise<void>;
   respondPermission: (permissionId: string, decision: "once" | "always" | "reject") => Promise<void>;
   setAgentMode: (mode: AgentMode) => Promise<void>;
@@ -189,6 +214,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   agentSessions: [],
   activeAgentSessionId: null,
   messagesBySession: {},
+  queuedPrompts: {},
+  queuePaused: {},
   pendingPermissions: [],
   agentError: null,
 
@@ -277,6 +304,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       agentSessions: [],
       activeAgentSessionId: null,
       messagesBySession: {},
+      queuedPrompts: {},
+      queuePaused: {},
       pendingPermissions: [],
     });
   },
@@ -574,11 +603,11 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     });
   },
 
-  async sendAgentPrompt(text, attachments) {
+  async sendAgentPrompt(text, attachments, targetSessionId) {
     const transport = get().transport;
     if (!transport) return;
 
-    let sessionId = get().activeAgentSessionId;
+    let sessionId = targetSessionId ?? get().activeAgentSessionId;
     if (!sessionId) {
       sessionId = await get().createAgentSession("New Chat");
     }
@@ -624,10 +653,32 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     }
   },
 
+  queueAgentPrompt(text, attachments) {
+    const sessionId = get().activeAgentSessionId;
+    if (!sessionId) return;
+    const item: QueuedPrompt = { id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, text, attachments };
+    set((s) => ({ queuedPrompts: { ...s.queuedPrompts, [sessionId]: [...(s.queuedPrompts[sessionId] ?? []), item] } }));
+  },
+
+  removeQueuedPrompt(sessionId, id) {
+    set((s) => ({
+      queuedPrompts: { ...s.queuedPrompts, [sessionId]: (s.queuedPrompts[sessionId] ?? []).filter((q) => q.id !== id) },
+    }));
+  },
+
+  resumeAgentQueue(sessionId) {
+    set((s) => ({ queuePaused: { ...s.queuePaused, [sessionId]: false } }));
+    if (get().agentSessions.find((x) => x.id === sessionId)?.status === "idle") dispatchNextQueued(get, set, sessionId);
+  },
+
   async abortAgentPrompt() {
     const transport = get().transport;
     const sessionId = get().activeAgentSessionId;
     if (!transport || !sessionId) return;
+    // Stopping pauses the queue so the next prompt does not start by itself.
+    if ((get().queuedPrompts[sessionId]?.length ?? 0) > 0) {
+      set((s) => ({ queuePaused: { ...s.queuePaused, [sessionId]: true } }));
+    }
     await transport.rpc.call("agent.prompt.abort", {
       adapterId: "opencode",
       sessionId,
@@ -746,12 +797,17 @@ function bindTransportEvents(
   });
 
   transport.rpc.onEvent("agent.status", ({ sessionId, status, error }) => {
+    const previous = get().agentSessions.find((sess) => sess.id === sessionId)?.status;
     set((s) => ({
       agentError: error ?? s.agentError,
       agentSessions: s.agentSessions.map((sess) =>
         sess.id === sessionId ? { ...sess, status } : sess,
       ),
     }));
+    // The turn just finished: start the next queued prompt (unless stopped or errored).
+    if (status === "idle" && (previous === "running" || previous === "waiting_permission")) {
+      if (!get().queuePaused[sessionId]) dispatchNextQueued(get, set, sessionId);
+    }
   });
 
   transport.rpc.onEvent("agent.mode.changed", ({ mode }) => {
