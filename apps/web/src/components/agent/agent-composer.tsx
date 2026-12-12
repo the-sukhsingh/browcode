@@ -200,7 +200,7 @@ export function AgentComposer({
   };
 
   return (
-    <form ref={formRef} onSubmit={submit} className="relative shrink-0 p-2">
+    <form ref={formRef} onSubmit={submit} className="@container relative shrink-0 p-2">
       <input
         ref={imageInputRef}
         type="file"
@@ -295,7 +295,7 @@ export function AgentComposer({
           className="max-h-56 min-h-20 px-5 pt-4 text-[15px] leading-relaxed placeholder:text-muted-foreground/80"
         />
 
-        <InputGroupAddon align="block-end" className="gap-2 px-3 pt-1 pb-3">
+        <InputGroupAddon align="block-end" className="min-w-0 gap-2 px-3 pt-1 pb-3 @max-[30rem]:gap-1 @max-[30rem]:px-2 @max-[30rem]:pb-2">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -463,7 +463,7 @@ function EffortPicker({ level, onChange, modelName }: EffortPickerProps) {
         }
       >
         <HugeiconsIcon icon={AiBrain01Icon} size={14} strokeWidth={1.5} />
-        {EFFORT_LABELS[level]}
+        <span className="@max-[30rem]:sr-only">{EFFORT_LABELS[level]}</span>
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="flex w-auto flex-col items-center gap-2 px-4 pt-3 pb-3.5">
         <span className="self-start text-xs font-medium text-muted-foreground">Reasoning effort</span>
@@ -494,7 +494,7 @@ function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps)
           render={<span className="inline-flex h-6 items-center gap-1 px-1.5 text-xs text-muted-foreground" />}
         >
           {icon}
-          {name}
+          <span className="@max-[30rem]:sr-only">{name}</span>
         </TooltipTrigger>
         <TooltipContent>This chat uses {name}. Start a new chat to use another agent.</TooltipContent>
       </Tooltip>
@@ -507,7 +507,7 @@ function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps)
         render={<InputGroupButton size="xs" variant="ghost" aria-label={`Agent: ${name}`} className="text-muted-foreground" />}
       >
         {icon}
-        {name}
+        <span className="@max-[30rem]:sr-only">{name}</span>
         <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-72">
@@ -558,7 +558,7 @@ function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMo
         }
       >
         <HugeiconsIcon icon={mode === "yolo" ? FlashIcon : Shield01Icon} size={14} strokeWidth={1.5} />
-        {mode === "yolo" ? "Auto" : "Ask"}
+        <span className="@max-[30rem]:sr-only">{mode === "yolo" ? "Auto" : "Ask"}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" className="w-64">
         <DropdownMenuGroup>
@@ -705,7 +705,7 @@ function ModelPicker({
             size="xs"
             variant="ghost"
             aria-label={`Model: ${label}`}
-            className="max-w-[14rem] gap-1 text-muted-foreground hover:text-foreground"
+            className="min-w-0 max-w-[14rem] shrink gap-1 text-muted-foreground hover:text-foreground"
           />
         }
       >
