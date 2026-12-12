@@ -120,7 +120,8 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
   );
 }
 
-export function TerminalPanel() {
+/** `onHide` replaces the default close button action when the terminal lives in another panel. */
+export function TerminalPanel({ onHide }: { onHide?: () => void } = {}) {
   const ptys = useBrowcodeStore((s) => s.ptys);
   const activePtyId = useBrowcodeStore((s) => s.activePtyId);
   const spawnPty = useBrowcodeStore((s) => s.spawnPty);
@@ -183,7 +184,7 @@ export function TerminalPanel() {
         <button
           type="button"
           title="Hide Terminal"
-          onClick={toggleTerminal}
+          onClick={onHide ?? toggleTerminal}
           className="btn-tactile ml-2 shrink-0 rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
         >
           <CloseIcon className="h-3.5 w-3.5" />

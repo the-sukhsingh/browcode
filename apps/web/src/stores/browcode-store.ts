@@ -87,6 +87,24 @@ function readAppMode(): AppMode {
   }
 }
 
+export type AgentPanelTab = "changes" | "git" | "terminal";
+export interface AgentPanelState {
+  open: boolean;
+  tab: AgentPanelTab;
+}
+
+const AGENT_PANEL_KEY = "browcode-agent-panel";
+
+function readAgentPanel(): AgentPanelState {
+  try {
+    const raw = JSON.parse(localStorage.getItem(AGENT_PANEL_KEY) ?? "null") as Partial<AgentPanelState> | null;
+    const tab = raw?.tab === "git" || raw?.tab === "terminal" ? raw.tab : "changes";
+    return { open: raw?.open === true, tab };
+  } catch {
+    return { open: false, tab: "changes" };
+  }
+}
+
 export interface QueuedPrompt {
   id: string;
   text: string;
@@ -118,6 +136,9 @@ interface BrowcodeState {
   /** "agent" shows only the chats; "ide" is the full workbench. */
   appMode: AppMode;
   setAppMode: (mode: AppMode) => void;
+  /** The collapsible right panel of Agent mode: changes, source control and terminal. */
+  agentPanel: AgentPanelState;
+  setAgentPanel: (patch: Partial<AgentPanelState>) => void;
   quickOpenVisible: boolean;
 
   // Workspace FS
@@ -216,6 +237,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   showTerminal: true,
   showChat: true,
   appMode: readAppMode(),
+  agentPanel: readAgentPanel(),
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -336,6 +358,15 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   toggleLeftPanel: () => set((s) => ({ showLeftPanel: !s.showLeftPanel })),
   toggleTerminal: () => set((s) => ({ showTerminal: !s.showTerminal })),
   toggleChat: () => set((s) => ({ showChat: !s.showChat })),
+  setAgentPanel(patch) {
+    const next = { ...get().agentPanel, ...patch };
+    try {
+      localStorage.setItem(AGENT_PANEL_KEY, JSON.stringify(next));
+    } catch {
+      // Storage can be blocked; the panel state still applies for this page load.
+    }
+    set({ agentPanel: next });
+  },
   setAppMode(mode) {
     try {
       localStorage.setItem(APP_MODE_KEY, mode);

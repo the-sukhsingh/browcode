@@ -9,7 +9,7 @@ import {
   UndoIcon,
 } from "./icons/index.js";
 
-export function GitPanel() {
+export function GitPanel({ onOpenDiff }: { onOpenDiff?: () => void } = {}) {
   const transport = useBrowcodeStore((s) => s.transport);
   const gitStatus = useBrowcodeStore((s) => s.gitStatus);
   const refreshGitStatus = useBrowcodeStore((s) => s.refreshGitStatus);
@@ -117,7 +117,7 @@ export function GitPanel() {
                 {stagedFiles.map((file) => (
                   <div
                     key={`staged:${file.path}`}
-                    onClick={() => void openGitDiff(file.path, true)}
+                    onClick={() => void openGitDiff(file.path, true).then(onOpenDiff)}
                     className="group flex h-7 cursor-pointer items-center justify-between px-3 text-xs text-foreground hover:bg-muted"
                   >
                     <span className="truncate font-mono text-[11.5px]">{file.path}</span>
@@ -173,7 +173,7 @@ export function GitPanel() {
               {unstagedFiles.map((file) => (
                 <div
                   key={`unstaged:${file.path}`}
-                  onClick={() => void openGitDiff(file.path, false)}
+                  onClick={() => void openGitDiff(file.path, false).then(onOpenDiff)}
                   className="group flex h-7 cursor-pointer items-center justify-between px-3 text-xs text-foreground hover:bg-muted"
                 >
                   <span className="truncate font-mono text-[11.5px]">{file.path}</span>
