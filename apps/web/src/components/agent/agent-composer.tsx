@@ -33,6 +33,7 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
+import { IconSwap } from "@/components/agents/icon-swap";
 import { Kbd } from "@/components/ui/kbd";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -360,35 +361,44 @@ export function AgentComposer({
           <ModePicker mode={mode} onChange={onModeChange} />
           <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />
 
-          {isRunning ? (
-            <InputGroupButton
-              type="button"
-              size="icon-sm"
-              variant="secondary"
-              className="rounded-full"
-              aria-label="Stop the agent"
-              onClick={onStop}
-            >
-              <SquareIcon className="size-3 fill-current" />
-            </InputGroupButton>
-          ) : (
-            <InputGroupButton
-              type="submit"
-              size="icon-sm"
-              variant="default"
-              className="rounded-full"
-              disabled={!canSend}
-              aria-label="Send"
-            >
-              <ArrowUpIcon />
-            </InputGroupButton>
-          )}
+          <SendButton isRunning={isRunning} canSend={canSend} onStop={onStop} />
         </InputGroupAddon>
       </InputGroup>
     </form>
   );
 }
 
+function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSend: boolean; onStop: () => void }) {
+  const label = isRunning ? "Stop the agent" : "Send message";
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <InputGroupButton
+            type={isRunning ? "button" : "submit"}
+            size="icon-sm"
+            variant={isRunning ? "secondary" : "default"}
+            disabled={!isRunning && !canSend}
+            aria-label={label}
+            onClick={isRunning ? onStop : undefined}
+            className={cn(
+              "btn-tactile rounded-full shadow-xs",
+              !isRunning && !canSend && "bg-muted text-muted-foreground opacity-100 shadow-none",
+            )}
+          />
+        }
+      >
+        <IconSwap id={isRunning ? "stop" : "send"}>
+          {isRunning ? <SquareIcon weight="fill" className="size-3" /> : <ArrowUpIcon weight="bold" className="size-4" />}
+        </IconSwap>
+      </TooltipTrigger>
+      <TooltipContent>
+        {label}
+        {!isRunning && <Kbd className="ml-2">↵</Kbd>}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMode) => void }) {
   return (
     <DropdownMenu>
