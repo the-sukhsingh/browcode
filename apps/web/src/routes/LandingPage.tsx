@@ -104,7 +104,7 @@ export function LandingPage() {
                   Resume {savedSession.workspaceName}
                 </span>
                 <span className="block truncate font-mono text-xs text-muted-foreground">
-                  {savedSession.roomId.slice(0, 12)}â€¦
+                  {savedSession.roomId.slice(0, 12)}…
                 </span>
               </span>
               <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
@@ -165,7 +165,7 @@ export function LandingPage() {
             {busy ? (
               <>
                 <Spinner className="size-3.5" />
-                Connectingâ€¦
+                Connecting…
               </>
             ) : (
               <>

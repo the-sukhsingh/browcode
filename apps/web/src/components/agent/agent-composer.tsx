@@ -273,7 +273,7 @@ export function AgentComposer({
           }}
           onKeyDown={onKeyDown}
           onBlur={() => setMentionOpen(false)}
-          placeholder="Ask OpenCode to change your codeâ€¦"
+          placeholder="Ask OpenCode to change your code…"
           aria-label="Message"
           className="max-h-48 min-h-14 px-3 pt-2.5 text-sm"
         />
@@ -470,7 +470,7 @@ function ModelPicker({
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-72 p-0">
         <Command>
-          <CommandInput placeholder="Search modelsâ€¦" />
+          <CommandInput placeholder="Search models…" />
           <CommandList className="max-h-72">
             <CommandEmpty>No models found.</CommandEmpty>
             {byProvider.map(([providerId, list]) => (

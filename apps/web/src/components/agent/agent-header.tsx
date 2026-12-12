@@ -87,7 +87,7 @@ export function AgentHeader({
             <DropdownMenuRadioGroup value={activeAdapterId}>
               {adapters.length === 0 && (
                 <DropdownMenuRadioItem value={activeAdapterId} disabled>
-                  Connectingâ€¦
+                  Connecting…
                 </DropdownMenuRadioItem>
               )}
               {adapters.map((a) => (
@@ -189,7 +189,7 @@ function SessionPicker({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-0">
         <Command>
-          <CommandInput placeholder="Search chatsâ€¦" />
+          <CommandInput placeholder="Search chats…" />
           <CommandList>
             <CommandEmpty>No chats yet.</CommandEmpty>
             <CommandGroup heading="Recent">
