@@ -25,17 +25,26 @@ function make(paths: React.ReactNode) {
   };
 }
 
+/** Panel icons: a squircle with one divider. The divider side is the side the panel sits on. */
 export const SidebarIcon = make(
   <>
-    <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2.5" />
-    <path d="M6.25 3v10" />
+    <rect x="2" y="2" width="12" height="12" rx="4" />
+    <path d="M6 2.2v11.6" strokeWidth="1.25" />
   </>,
 );
 
+export const SidebarRightIcon = make(
+  <>
+    <rect x="2" y="2" width="12" height="12" rx="4" />
+    <path d="M10 2.2v11.6" strokeWidth="1.25" />
+  </>,
+);
+
+/** A bare prompt, ">_", drawn heavier than the other icons so it reads at small sizes. */
 export const TerminalBarIcon = make(
   <>
-    <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2.5" />
-    <path d="m5.25 6.5 1.75 1.5-1.75 1.5M8.75 10h2" />
+    <path d="m3.25 4.25 4.25 3.75-4.25 3.75" strokeWidth="2" />
+    <path d="M9.25 12h3.75" strokeWidth="2" />
   </>,
 );
 

@@ -18,11 +18,11 @@ import { ThemeToggle } from "./ThemeToggle.js";
 import {
   BranchIcon,
   CaretDownBarIcon,
-  ChatBarIcon,
   CheckBarIcon,
   FolderBarIcon,
   SearchBarIcon,
   SidebarIcon,
+  SidebarRightIcon,
   SignOutIcon,
   TerminalBarIcon,
 } from "./icons/bar-icons.js";
@@ -134,7 +134,7 @@ export function TopBar() {
 
         {/* Right: panel toggles, theme, disconnect */}
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5" role="group" aria-label="Panels">
+          <div className="flex items-center" role="group" aria-label="Panels">
             <PanelToggle label="Sidebar" pressed={showLeftPanel} onClick={toggleLeftPanel}>
               <SidebarIcon className="size-4" />
             </PanelToggle>
@@ -142,7 +142,7 @@ export function TopBar() {
               <TerminalBarIcon className="size-4" />
             </PanelToggle>
             <PanelToggle label="Agent chat" pressed={showChat} onClick={toggleChat}>
-              <ChatBarIcon className="size-4" />
+              <SidebarRightIcon className="size-4" />
             </PanelToggle>
           </div>
 
@@ -196,10 +196,8 @@ function PanelToggle({
             aria-pressed={pressed}
             onClick={onClick}
             className={cn(
-              "btn-tactile grid h-6.5 w-8 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              pressed
-                ? "bg-control text-foreground shadow-xs ring-1 ring-line"
-                : "text-muted-foreground hover:text-foreground",
+              "btn-tactile grid size-8 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              pressed ? "text-foreground" : "text-faint hover:text-foreground",
             )}
           />
         }
