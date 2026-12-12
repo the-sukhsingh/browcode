@@ -25,17 +25,21 @@ export const SUGGESTIONS: Suggestion[] = [
 /**
  * Starting prompts as a row of pills under the message box. The row scrolls sideways
  * when it is wider than the column; arrow buttons appear on the side that has more.
+ * With `arrowsOutside` the arrows sit beyond the row's edges, so the pills line up with the message box.
  */
 export function SuggestionChips({
   suggestions = SUGGESTIONS,
   onPick,
   disabled,
   className,
+  arrowsOutside = false,
 }: {
   suggestions?: Suggestion[];
   onPick: (text: string) => void;
   disabled?: boolean;
   className?: string;
+  /** Place the arrows outside the row on wide screens; narrow screens keep them inline. */
+  arrowsOutside?: boolean;
 }) {
   const rowRef = React.useRef<HTMLDivElement>(null);
   const [edges, setEdges] = React.useState({ start: false, end: false });
@@ -68,7 +72,7 @@ export function SuggestionChips({
   return (
     <div className={cn("relative flex items-center gap-1", className)}>
       {edges.start && (
-        <ScrollButton label="Show earlier suggestions" icon={ArrowLeft01Icon} onClick={() => scrollBy(-1)} />
+        <ScrollButton label="Show earlier suggestions" icon={ArrowLeft01Icon} onClick={() => scrollBy(-1)} className={arrowsOutside ? "lg:absolute lg:top-1/2 lg:right-full lg:mr-2 lg:-translate-y-1/2" : undefined} />
       )}
       <div
         ref={rowRef}
@@ -89,19 +93,22 @@ export function SuggestionChips({
         ))}
       </div>
       {edges.end && (
-        <ScrollButton label="Show more suggestions" icon={ArrowRight01Icon} onClick={() => scrollBy(1)} />
+        <ScrollButton label="Show more suggestions" icon={ArrowRight01Icon} onClick={() => scrollBy(1)} className={arrowsOutside ? "lg:absolute lg:top-1/2 lg:left-full lg:ml-2 lg:-translate-y-1/2" : undefined} />
       )}
     </div>
   );
 }
 
-function ScrollButton({ label, icon, onClick }: { label: string; icon: IconSvgElement; onClick: () => void }) {
+function ScrollButton({ label, icon, onClick, className }: { label: string; icon: IconSvgElement; onClick: () => void; className?: string }) {
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+      className={cn(
+        "grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary",
+        className,
+      )}
     >
       <HugeiconsIcon icon={icon} size={16} strokeWidth={1.5} />
     </button>

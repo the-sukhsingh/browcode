@@ -318,6 +318,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
         {isEmpty && (
           <SuggestionChips
             className="px-2 pb-3"
+            arrowsOutside={full}
             disabled={!transport}
             onPick={(text) => void sendAgentPrompt(text, [])}
           />
