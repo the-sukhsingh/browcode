@@ -1,10 +1,10 @@
 import { CaretRightIcon as ChevronRightIcon, ArrowElbowDownRightIcon as CornerDownRightIcon, FileIcon, FlagIcon, FolderIcon, GitDiffIcon as GitCompareIcon, ListChecksIcon, ListBulletsIcon as ListTodoIcon, ArrowCounterClockwiseIcon as RotateCcwIcon, ArrowUUpLeftIcon as Undo2Icon } from "@phosphor-icons/react";
 import * as React from "react";
+import { ContextMeter } from "@/components/agents/context-meter";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
-import { Progress } from "@/components/ui/progress";
 import {
   Trace,
   TraceCollapsible,
@@ -31,83 +31,29 @@ import { PlanList } from "./message-parts";
 /* ================================================================== */
 
 export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
+  const segments = React.useMemo(
+    () =>
+      usage
+        ? [
+            { key: "input", label: "Input", tokens: usage.input },
+            { key: "output", label: "Output", tokens: usage.output },
+            { key: "reasoning", label: "Reasoning", tokens: usage.reasoning },
+            { key: "cache", label: "Cache", tokens: usage.cached },
+          ].filter((s) => s.tokens > 0)
+        : [],
+    [usage],
+  );
   if (!usage) return null;
-  const percent = usage.limit ? Math.min(100, Math.round((usage.used / usage.limit) * 100)) : null;
-  const tone = percent === null ? "" : percent >= 85 ? "text-destructive" : percent >= 65 ? "text-warning-fg" : "";
-  const rows = [
-    { label: "Input", value: usage.input },
-    { label: "Output", value: usage.output },
-    { label: "Reasoning", value: usage.reasoning },
-    { label: "Cache", value: usage.cached },
-  ].filter((r) => r.value > 0);
-
-  return (
-    <HoverCard>
-      <HoverCardTrigger
-        delay={10}
-        closeDelay={100}
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn("h-7 gap-1.5 px-1.5 text-xs text-muted-foreground tabular-nums", tone)}
-            aria-label="Context window usage"
-          />
-        }
-      >
-        <ContextRing percent={percent ?? 0} />
-        {percent !== null ? `${percent}%` : formatTokens(usage.used)}
-      </HoverCardTrigger>
-      <HoverCardContent align="end" className="flex w-64 flex-col gap-3 text-xs">
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-medium">Context</span>
-          <span className="text-muted-foreground tabular-nums">
-            {formatTokens(usage.used)}
-            {usage.limit ? ` / ${formatTokens(usage.limit)}` : " tokens"}
-          </span>
-        </div>
-        {percent !== null && <Progress value={percent} aria-label="Context used" />}
-        <div className="flex flex-col gap-1">
-          {rows.map((row) => (
-            <div key={row.label} className="flex justify-between gap-3">
-              <span className="text-muted-foreground">{row.label}</span>
-              <span className="tabular-nums">{formatTokens(row.value)}</span>
-            </div>
-          ))}
-          {usage.cost > 0 && (
-            <div className="mt-1 flex justify-between gap-3 border-t pt-2">
-              <span className="text-muted-foreground">Session cost</span>
-              <span className="tabular-nums">${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}</span>
-            </div>
-          )}
-        </div>
-        {usage.modelName && <span className="text-xs text-muted-foreground">{usage.modelName}</span>}
-      </HoverCardContent>
-    </HoverCard>
-  );
+  // The meter needs a window size; without one, show the raw token count.
+  if (!usage.limit) {
+    return (
+      <span className="px-1.5 text-xs text-muted-foreground tabular-nums" title="Tokens used in context">
+        {formatTokens(usage.used)} tokens
+      </span>
+    );
+  }
+  return <ContextMeter segments={segments} limit={usage.limit} formatTokens={formatTokens} align="end" />;
 }
-
-function ContextRing({ percent }: { percent: number }) {
-  const r = 5.5;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 14 14" className="size-3.5 -rotate-90" aria-hidden="true">
-      <circle cx="7" cy="7" r={r} fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-      <circle
-        cx="7"
-        cy="7"
-        r={r}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - percent / 100)}
-      />
-    </svg>
-  );
-}
-
 /* ================================================================== */
 /* Queue: the agent's todo list, split into left and done              */
 /* ================================================================== */
