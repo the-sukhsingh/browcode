@@ -126,7 +126,7 @@ export class RpcClient {
         pending.reject(
           new RemoteRpcError(
             "BAD_RESULT",
-            `The daemon sent an unexpected result for ${pending.method}. Restart the daemon so it matches this app version.`,
+            `The daemon sent an unexpected result for ${pending.method}. The daemon is running an older build: rebuild it (pnpm --filter @browcode/daemon build) and restart it.`,
             checked.error.issues.slice(0, 5),
           ),
         );
