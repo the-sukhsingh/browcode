@@ -1,0 +1,109 @@
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Bug01Icon,
+  GitCompareIcon,
+  HierarchySquare01Icon,
+  TestTube01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+export interface Suggestion {
+  label: string;
+  icon: IconSvgElement;
+}
+
+export const SUGGESTIONS: Suggestion[] = [
+  { label: "Explain the project structure", icon: HierarchySquare01Icon },
+  { label: "Review my uncommitted changes", icon: GitCompareIcon },
+  { label: "Find and fix failing tests", icon: Bug01Icon },
+  { label: "Write tests for untested code", icon: TestTube01Icon },
+];
+
+/**
+ * Starting prompts as a row of pills under the message box. The row scrolls sideways
+ * when it is wider than the column; arrow buttons appear on the side that has more.
+ */
+export function SuggestionChips({
+  suggestions = SUGGESTIONS,
+  onPick,
+  disabled,
+  className,
+}: {
+  suggestions?: Suggestion[];
+  onPick: (text: string) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = React.useState({ start: false, end: false });
+
+  const measure = React.useCallback(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    setEdges({
+      start: el.scrollLeft > 1,
+      end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    measure();
+    const el = rowRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  const scrollBy = (dir: 1 | -1) => {
+    const el = rowRef.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  return (
+    <div className={cn("relative flex items-center gap-1", className)}>
+      {edges.start && (
+        <ScrollButton label="Show earlier suggestions" icon={ArrowLeft01Icon} onClick={() => scrollBy(-1)} />
+      )}
+      <div
+        ref={rowRef}
+        onScroll={measure}
+        className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {suggestions.map((s) => (
+          <button
+            key={s.label}
+            type="button"
+            disabled={disabled}
+            onClick={() => onPick(s.label)}
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-muted px-3.5 text-sm font-medium text-foreground outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <HugeiconsIcon icon={s.icon} size={16} strokeWidth={1.5} className="shrink-0 text-primary" />
+            {s.label}
+          </button>
+        ))}
+      </div>
+      {edges.end && (
+        <ScrollButton label="Show more suggestions" icon={ArrowRight01Icon} onClick={() => scrollBy(1)} />
+      )}
+    </div>
+  );
+}
+
+function ScrollButton({ label, icon, onClick }: { label: string; icon: IconSvgElement; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <HugeiconsIcon icon={icon} size={16} strokeWidth={1.5} />
+    </button>
+  );
+}

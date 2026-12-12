@@ -12,6 +12,7 @@ import {
 import { AgentHeader } from "@/components/agent/agent-header";
 import { EmptyChat } from "@/components/agent/empty-chat";
 import { PromptQueue } from "@/components/agent/prompt-queue";
+import { SuggestionChips } from "@/components/agent/suggestion-chips";
 import {
   MessageText,
   Sources,
@@ -45,20 +46,6 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
-
-const FULL_SUGGESTIONS = [
-  "Explain how this project is structured",
-  "Review my uncommitted changes",
-  "Find and fix failing tests",
-  "Write tests for the parts that have none",
-];
-
-const SUGGESTIONS = [
-  "Explain how this project is structured",
-  "Review my uncommitted changes",
-  "Find and fix failing tests",
-  "Write tests for the selected code",
-];
 
 /**
  * The agent chat. `sidebar` is the narrow panel beside the editor in IDE mode; `full` is the
@@ -127,6 +114,8 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const lastIsUser = messages[messages.length - 1]?.role === "user";
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
+
+  const isEmpty = messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0;
 
   const usage = React.useMemo(() => contextUsage(allMessages, models), [allMessages, models]);
   const todos = React.useMemo(() => latestTodos(messages), [messages]);
@@ -202,13 +191,10 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           <MessageScroller className="min-h-0 flex-1">
             <MessageScrollerViewport>
               <MessageScrollerContent className={full ? "mx-auto w-full max-w-3xl gap-6 px-4 py-6" : "gap-5 px-3 py-4"}>
-                {messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0 && (
+                {isEmpty && (
                   <MessageScrollerItem className="my-auto">
                     <EmptyChat
                       compact={!full}
-                      suggestions={full ? FULL_SUGGESTIONS : SUGGESTIONS}
-                      disabled={!transport}
-                      onPick={(text) => void sendAgentPrompt(text, [])}
                       hint={
                         full ? (
                           <>
@@ -329,6 +315,13 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
             onSelect: chooseAgent,
           }}
         />
+        {isEmpty && (
+          <SuggestionChips
+            className="px-2 pb-3"
+            disabled={!transport}
+            onPick={(text) => void sendAgentPrompt(text, [])}
+          />
+        )}
         </div>
       </div>
     </TooltipProvider>
