@@ -269,14 +269,33 @@ function isRichTool(part: AgentToolCallPart) {
  * Agent Activity stream; tools with their own output (shell, edits, plans) render
  * as their own blocks in between.
  */
-/** "Thought", "Used 3 tools" or "Thought, used 3 tools", instead of beUI's "0 tool calls, 1 message". */
+/**
+ * The title and the rest of a reasoning part. Reasoning summaries usually open with a bold or
+ * heading line ("**Checking the diff**"); otherwise the first sentence is the title.
+ */
+function splitThought(text: string): { title?: string; body: string } {
+  const t = text.trim();
+  const marked = /^(?:\*\*(.+?)\*\*|#{1,6}\s+(.+?))\s*(?:\n|$)/.exec(t);
+  if (marked) return { title: (marked[1] ?? marked[2] ?? "").trim() || undefined, body: t.slice(marked[0].length).trim() };
+  const firstLine = t.split("\n")[0] ?? "";
+  const sentence = /^(.{1,90}?[.!?])(?:\s|$)/.exec(firstLine)?.[1] ?? firstLine;
+  const title = sentence.length > 64 ? `${sentence.slice(0, 61).trimEnd()}…` : sentence.replace(/[.:]$/, "");
+  const body = sentence.length > 64 ? t : t.slice(sentence.length).trim();
+  return { title: title || undefined, body };
+}
+
+/**
+ * The collapsed group's line: the latest thought's title, "Used 3 tools", or both,
+ * instead of beUI's "0 tool calls, 1 message".
+ */
 function activitySummary(items: AgentActivityItem[]): string {
   const tools = items.filter((i) => i.type === "tool").length;
-  const thoughts = items.length - tools;
-  const used = `${tools} tool${tools === 1 ? "" : "s"}`;
-  if (tools === 0) return "Thought";
-  if (thoughts === 0) return `Used ${used}`;
-  return `Thought, used ${used}`;
+  let lastTitle: string | undefined;
+  for (const i of items) if (i.type === "trace" && i.kind === "thinking") lastTitle = String(i.label);
+  const used = `used ${tools} tool${tools === 1 ? "" : "s"}`;
+  if (tools === 0) return lastTitle ?? "Thought";
+  if (!lastTitle) return used.charAt(0).toUpperCase() + used.slice(1);
+  return `${lastTitle}, ${used}`;
 }
 
 export function StepList({
@@ -313,15 +332,20 @@ export function StepList({
   parts.forEach((part, i) => {
     if (part.partType === "text") return;
     if (part.partType === "reasoning") {
+      // Some models keep their reasoning private and send an empty part; there is nothing to show.
+      if (!part.text.trim()) return;
       const live = streaming && part === lastPart;
       working ||= live;
-      group.push({
-        id: part.partId || `r${i}`,
-        type: "trace",
-        kind: "thinking",
-        label: live ? "Thinking" : "Thought",
-        detail: part.text.trim() || undefined,
-      });
+      const { title, body } = splitThought(part.text);
+      const id = part.partId || `r${i}`;
+      group.push({ id, type: "trace", kind: "thinking", label: title ?? (live ? "Thinking" : "Thought") });
+      if (body) {
+        group.push({
+          id: `${id}-body`,
+          type: "text",
+          content: <span className="block pl-6.5 text-sm whitespace-pre-wrap">{body}</span>,
+        });
+      }
       return;
     }
     if (part.partType !== "tool") return;
