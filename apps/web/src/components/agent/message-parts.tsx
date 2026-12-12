@@ -1,6 +1,8 @@
 import type { AgentMessagePart, AgentToolCallPart } from "@browcode/protocol";
 import { ArrowUpRightIcon, RobotIcon as BotIcon, CheckIcon, WarningCircleIcon as CircleAlertIcon, CheckCircleIcon as CircleCheckIcon, CircleDashedIcon, RadioButtonIcon as CircleDotIcon, CircleIcon, XCircleIcon as CircleXIcon, FileCodeIcon, PencilSimpleLineIcon as FilePenIcon, FlaskIcon as FlaskConicalIcon, MagnifyingGlassIcon as FolderSearchIcon, GlobeIcon, StackIcon as LayersIcon, CircleNotchIcon as LoaderCircleIcon, PathIcon as RouteIcon, MagnifyingGlassIcon as SearchIcon, TerminalWindowIcon as TerminalIcon, WrenchIcon, XIcon } from "@phosphor-icons/react";
 import * as React from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -75,29 +77,71 @@ function str(input: unknown, ...keys: string[]): string | undefined {
 /* Text + inline citations                                             */
 /* ================================================================== */
 
+type Children = React.ReactNode;
+
+/** Runs plain strings through the inline renderer (file paths, bare URLs) and leaves elements alone. */
+function linkify(children: Children, onOpenFile: OpenFile): Children {
+  return React.Children.map(children, (child) => (typeof child === "string" ? renderInline(child, onOpenFile) : child));
+}
+
+/**
+ * An assistant reply rendered as Markdown (GitHub flavour): headings, lists, bold, tables and
+ * fenced code. File paths and inline code that look like paths open the file; links show as citations.
+ */
 export function MessageText({ text, onOpenFile }: { text: string; onOpenFile: OpenFile }) {
-  const segments = text.split(/(```[\s\S]*?```)/g);
-  return (
-    <div className="flex min-w-0 flex-col gap-2 text-sm leading-relaxed">
-      {segments.map((seg, idx) => {
-        if (seg.startsWith("```") && seg.endsWith("```") && seg.length >= 6) {
-          const nl = seg.indexOf("\n");
-          const lang = nl > 3 ? seg.slice(3, nl).trim() : "";
-          const code = nl >= 0 ? seg.slice(nl + 1, -3) : seg.slice(3, -3);
-          return <HighlightedCode key={idx} code={code} language={lang} />;
+  const components = React.useMemo<Components>(() => {
+    const urls = extractUrls(text);
+    const heading = ({ children }: { children?: Children }) => (
+      <h3 className="mt-1 text-sm font-semibold text-foreground first:mt-0">{linkify(children, onOpenFile)}</h3>
+    );
+    return {
+      p: ({ children }) => <p className="wrap-break-word">{linkify(children, onOpenFile)}</p>,
+      h1: heading,
+      h2: heading,
+      h3: heading,
+      h4: heading,
+      h5: heading,
+      h6: heading,
+      strong: ({ children }) => <strong className="font-semibold text-foreground">{linkify(children, onOpenFile)}</strong>,
+      em: ({ children }) => <em>{linkify(children, onOpenFile)}</em>,
+      ul: ({ children }) => <ul className="flex list-disc flex-col gap-1 pl-5 marker:text-muted-foreground">{children}</ul>,
+      ol: ({ children }) => <ol className="flex list-decimal flex-col gap-1 pl-5 marker:text-muted-foreground">{children}</ol>,
+      li: ({ children }) => <li className="pl-0.5 wrap-break-word [&>ol]:mt-1 [&>ul]:mt-1">{linkify(children, onOpenFile)}</li>,
+      blockquote: ({ children }) => <blockquote className="border-l-2 border-border pl-3 text-muted-foreground">{children}</blockquote>,
+      hr: () => <hr className="border-border" />,
+      a: ({ href, children }) => {
+        if (href && /^https?:\/\//.test(href)) {
+          const label = typeof children === "string" && children !== href ? children : undefined;
+          return <InlineCitation url={href} label={label} index={urls.indexOf(href) + 1 || urls.length + 1} />;
         }
-        const clean = seg.replace(/^\s*\n|\n\s*$/g, "");
-        if (!clean.trim()) return null;
-        return (
-          <p key={idx} className="whitespace-pre-wrap wrap-break-word">
-            {renderInline(clean, onOpenFile)}
-          </p>
-        );
-      })}
+        return <span>{children}</span>;
+      },
+      // Inline code; fenced blocks are taken over by `pre` below.
+      code: ({ children }) => <>{renderInline(`\`${String(children ?? "")}\``, onOpenFile)}</>,
+      pre: ({ children }) => {
+        const el = React.Children.toArray(children)[0] as React.ReactElement<{ className?: string; children?: Children }> | undefined;
+        const lang = /language-(\S+)/.exec(el?.props.className ?? "")?.[1] ?? "";
+        const code = String(el?.props.children ?? "").replace(/\n$/, "");
+        return <HighlightedCode code={code} language={lang} />;
+      },
+      table: ({ children }) => (
+        <div className="overflow-x-auto rounded-lg ring-1 ring-border [&_tr:last-child_td]:border-b-0">
+          <table className="w-full border-collapse text-left text-sm">{children}</table>
+        </div>
+      ),
+      th: ({ children }) => <th className="border-b border-border bg-muted/50 px-3 py-1.5 font-semibold">{linkify(children, onOpenFile)}</th>,
+      td: ({ children }) => <td className="border-b border-border px-3 py-1.5 align-top">{linkify(children, onOpenFile)}</td>,
+    };
+  }, [text, onOpenFile]);
+
+  return (
+    <div className="flex min-w-0 flex-col gap-2.5 text-sm leading-relaxed">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {text}
+      </ReactMarkdown>
     </div>
   );
 }
-
 function HighlightedCode({ code, language }: { code: string; language: string }) {
   const lines = useHighlightedCode(code, language || "text");
   return (
@@ -225,6 +269,16 @@ function isRichTool(part: AgentToolCallPart) {
  * Agent Activity stream; tools with their own output (shell, edits, plans) render
  * as their own blocks in between.
  */
+/** "Thought", "Used 3 tools" or "Thought, used 3 tools", instead of beUI's "0 tool calls, 1 message". */
+function activitySummary(items: AgentActivityItem[]): string {
+  const tools = items.filter((i) => i.type === "tool").length;
+  const thoughts = items.length - tools;
+  const used = `${tools} tool${tools === 1 ? "" : "s"}`;
+  if (tools === 0) return "Thought";
+  if (thoughts === 0) return `Used ${used}`;
+  return `Thought, used ${used}`;
+}
+
 export function StepList({
   parts,
   streaming,
@@ -248,6 +302,7 @@ export function StepList({
         items={group}
         contentType="mixed"
         status={working ? "working" : "complete"}
+        summary={activitySummary(group)}
         defaultOpen={false}
       />,
     );
