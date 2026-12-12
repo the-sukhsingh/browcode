@@ -462,20 +462,6 @@ interface EffortPickerProps {
 
 function EffortPicker({ level, onChange, modelName }: EffortPickerProps) {
   return (
-    <>
-      {/* From a 44rem composer the slider sits in the toolbar. Its track fills this 32px box; the label bump grows up out of it while dragging. */}
-      <div className="relative hidden h-[32px] w-[224px] shrink-0 @min-[44rem]:block">
-        <div className="absolute bottom-0 left-0">
-          <ReasoningEffort value={level} onChange={(next) => onChange(next)} model={modelName} />
-        </div>
-      </div>
-      <EffortPopover level={level} onChange={onChange} modelName={modelName} />
-    </>
-  );
-}
-
-function EffortPopover({ level, onChange, modelName }: EffortPickerProps) {
-  return (
     <Popover>
       <PopoverTrigger
         render={
@@ -483,7 +469,7 @@ function EffortPopover({ level, onChange, modelName }: EffortPickerProps) {
             size="xs"
             variant="ghost"
             aria-label={`Reasoning effort: ${EFFORT_LABELS[level]}`}
-            className={cn(TOOLBAR_PILL, "text-muted-foreground hover:text-foreground @min-[44rem]:hidden")}
+            className={cn(TOOLBAR_PILL, "text-muted-foreground hover:text-foreground")}
           />
         }
       >
