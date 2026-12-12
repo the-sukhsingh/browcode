@@ -150,7 +150,7 @@ export function AgentActivity({
       previous === "working" && next === "complete" ? !collapseOnComplete : undefined,
   });
   const working = status === "working";
-  const expanded = working || currentOpen;
+  const expanded = currentOpen; // collapsed by default, even while working
   const contentType = items.length
     ? getContentType(items)
     : (initialContentType ?? "mixed");

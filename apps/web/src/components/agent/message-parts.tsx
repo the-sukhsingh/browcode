@@ -247,6 +247,7 @@ export function StepList({
         items={group}
         contentType="mixed"
         status={working ? "working" : "complete"}
+        defaultOpen={false}
       />,
     );
     group = [];
@@ -334,7 +335,7 @@ function TerminalRow({ part }: { part: AgentToolCallPart }) {
       kind="terminal"
       meta={part.exitCode ? `exit ${part.exitCode}` : undefined}
       copyText={output || undefined}
-      defaultOpen={status !== "success"}
+      defaultOpen={false}
       collapseOnComplete={false}
       maxHeight={256}
     >
@@ -358,7 +359,7 @@ function TestResultsRow({ part }: { part: AgentToolCallPart }) {
     .join(", ");
 
   return (
-    <TraceCollapsible defaultOpen={failed}>
+    <TraceCollapsible defaultOpen={false}>
       <TraceCollapsibleTrigger>
         <TraceLine status={failed ? "error" : undefined}>
           <TraceIcon>
@@ -371,7 +372,7 @@ function TestResultsRow({ part }: { part: AgentToolCallPart }) {
         <span className="font-mono text-xs">$ {command}</span>
         <Trace className="gap-1.5">
           {run.suites.map((suite) => (
-            <TraceCollapsible key={suite.name} defaultOpen={suite.failures.length > 0}>
+            <TraceCollapsible key={suite.name} defaultOpen={false}>
               <TraceCollapsibleTrigger>
                 <TraceLine status={suite.failed ? "error" : undefined}>
                   <TraceIcon>{suite.failed ? <XIcon /> : <CheckIcon />}</TraceIcon>
@@ -422,7 +423,7 @@ function StackTraceRow({ title, stack, onOpenFile }: { title: string; stack: str
   const app = parsed.frames.filter((f) => !f.internal);
   const internal = parsed.frames.filter((f) => f.internal);
   return (
-    <TraceCollapsible defaultOpen>
+    <TraceCollapsible defaultOpen={false}>
       <TraceCollapsibleTrigger>
         <TraceLine status="error">
           <TraceIcon>
@@ -498,7 +499,7 @@ function planItems(todos: Todo[]): TodoItem[] {
 /** The agent's plan as a beUI Todo List. */
 export function PlanList({ todos }: { todos: Todo[] }) {
   const items = React.useMemo(() => planItems(todos), [todos]);
-  return <TodoList items={items} title="Plan" collapseOnComplete={false} />;
+  return <TodoList items={items} title="Plan" defaultOpen={false} collapseOnComplete={false} />;
 }
 
 function PlanRow({ part }: { part: AgentToolCallPart }) {
@@ -518,7 +519,7 @@ function SubagentRow({ part }: { part: AgentToolCallPart }) {
   const [open, setOpen] = React.useState<boolean>();
 
   return (
-    <TraceCollapsible open={open ?? status === "running"} onOpenChange={setOpen}>
+    <TraceCollapsible open={open ?? false} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>
         <TraceLine status={status}>
           <TraceIcon>{status === "running" ? <LoaderCircleIcon className="animate-spin" /> : <BotIcon />}</TraceIcon>
@@ -643,7 +644,7 @@ const statusVerb: Record<AgentToolCallPart["status"], string> = {
 };
 
 function GenericToolRow({ part, onOpenFile }: { part: AgentToolCallPart; onOpenFile: OpenFile }) {
-  const [open, setOpen] = React.useState(part.status === "error");
+  const [open, setOpen] = React.useState(false);
   const status = toolStatus(part);
   const rel = useRel();
   const edit = isEditTool(part.toolName);
@@ -785,6 +786,7 @@ function DiffBlock({
       status={running ? "streaming" : "complete"}
       language={diffLanguage(diff.path)}
       copyText={diff.patch}
+      defaultOpen={false}
       collapseOnComplete={false}
       maxHeight={224}
     />

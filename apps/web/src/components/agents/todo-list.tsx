@@ -251,7 +251,7 @@ export function TodoList({
     defaultOpen,
     onOpenChange,
     decide: (wasComplete, isComplete) => {
-      if (wasComplete && !isComplete) return true;
+      // Stay collapsed when new tasks arrive; the user opens it.
       if (!wasComplete && isComplete && collapseOnComplete) return false;
       return undefined;
     },

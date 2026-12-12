@@ -212,7 +212,7 @@ export function ToolResult({
     defaultOpen,
     onOpenChange,
     decide: (previous, next) => {
-      if (previous !== "running" && next === "running") return true;
+      // Stay collapsed while running; the user opens it.
       if (previous === "running" && next !== "running" && collapseOnComplete) return false;
       return undefined;
     },

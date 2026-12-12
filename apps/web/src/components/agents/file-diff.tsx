@@ -157,7 +157,7 @@ export function FileDiff({
     defaultOpen,
     onOpenChange,
     decide: (previous, next) => {
-      if (previous !== "streaming" && next === "streaming") return true;
+      // Stay collapsed while streaming; the user opens it.
       if (previous === "streaming" && next === "complete" && collapseOnComplete) return false;
       return undefined;
     },
