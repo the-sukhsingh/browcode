@@ -634,10 +634,17 @@ function ModelPicker({
   const row = (m: AgentModelInfo, valuePrefix = "") => {
     const isSel = m.providerId === selected?.providerId && m.modelId === selected?.modelId;
     return (
-      <CommandItem key={`${valuePrefix}${modelKey(m)}`} value={valuePrefix + searchValue(m)} onSelect={() => choose(m)}>
+      <CommandItem
+        key={`${valuePrefix}${modelKey(m)}`}
+        value={valuePrefix + searchValue(m)}
+        onSelect={() => choose(m)}
+        // CommandItem appends its own check mark; this picker has the checkbox on the left, so hide it
+        // and let the context size reach the right edge, under the "Context" heading.
+        className="[&>svg:last-child]:hidden"
+      >
         <ModelCheckbox checked={isSel} />
         <span className="min-w-0 flex-1 truncate">{modelName(m)}</span>
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Context window">
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
           {m.contextLimit ? formatTokens(m.contextLimit) : ""}
         </span>
       </CommandItem>
