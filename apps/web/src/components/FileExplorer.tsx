@@ -13,7 +13,7 @@ import {
   Folder01Icon,
   FolderAddIcon,
   FolderOpenIcon,
-  RefreshIcon,
+  ReloadIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
@@ -305,7 +305,7 @@ export function FileExplorer() {
             onClick={() => void loadDir("")}
             className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
-            <HIcon icon={RefreshIcon} size={16} />
+            <HIcon icon={ReloadIcon} size={16} />
           </button>
           <input
             ref={uploadInputRef}
