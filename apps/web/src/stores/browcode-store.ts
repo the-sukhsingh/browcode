@@ -116,6 +116,9 @@ function readAgentPanel(): AgentPanelState {
   }
 }
 
+/** OpenCode loads its provider catalogue on first start, which can take longer than a normal call. */
+const MODELS_TIMEOUT_MS = 90_000;
+
 const AGENT_ADAPTER_KEY = "browcode-agent-adapter";
 
 /** The agent new chats use. Remembered; OpenCode until the user picks another. */
@@ -261,6 +264,8 @@ export interface BrowcodeState {
   startNewChat: () => void;
   setDraftAdapter: (adapterId: string) => void;
   clearAgentError: () => void;
+  /** Load (or reload) one agent's model list. */
+  refreshModels: (adapterId: string) => Promise<void>;
   selectAgentSession: (sessionId: string) => Promise<void>;
   deleteAgentSession: (sessionId: string) => Promise<void>;
   renameAgentSession: (sessionId: string, title: string) => Promise<void>;
@@ -646,28 +651,23 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     if (ready.length === 0) return;
 
     // Each agent lists its own chats and models; one failing agent does not hide the others.
-    const results = await Promise.allSettled(
-      ready.map(async (a) => {
-        const [modelsRes, sessionsRes] = await Promise.all([
-          transport.rpc.call("agent.models.list", { adapterId: a.id }),
-          transport.rpc.call("agent.sessions.list", { adapterId: a.id }),
-        ]);
-        return {
-          models: modelsRes.models.map((m) => ({ ...m, adapterId: m.adapterId ?? a.id })),
-          sessions: sessionsRes.sessions,
-        };
-      }),
-    );
+    // Models and chats load separately per agent, so a slow model list (OpenCode fetches its
+    // provider catalogue on first start) cannot take the chats down with it, or the other way round.
+    const [modelResults, sessionResults] = await Promise.all([
+      Promise.allSettled(ready.map((a) => transport.rpc.call("agent.models.list", { adapterId: a.id }, MODELS_TIMEOUT_MS))),
+      Promise.allSettled(ready.map((a) => transport.rpc.call("agent.sessions.list", { adapterId: a.id }))),
+    ]);
     const models: AgentModelInfo[] = [];
     const allSessions: AgentSessionSummary[] = [];
     const errors: string[] = [];
-    results.forEach((r, i) => {
-      if (r.status === "fulfilled") {
-        models.push(...r.value.models);
-        allSessions.push(...r.value.sessions);
-      } else {
-        errors.push(`${ready[i]!.displayName}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`);
-      }
+    const reason = (r: PromiseRejectedResult) => (r.reason instanceof Error ? r.reason.message : String(r.reason));
+    ready.forEach((a, i) => {
+      const m = modelResults[i]!;
+      if (m.status === "fulfilled") models.push(...m.value.models.map((x) => ({ ...x, adapterId: x.adapterId ?? a.id })));
+      else errors.push(`${a.displayName} models: ${reason(m)}`);
+      const s = sessionResults[i]!;
+      if (s.status === "fulfilled") allSessions.push(...s.value.sessions);
+      else errors.push(`${a.displayName} chats: ${reason(s)}`);
     });
 
     const sessions = allSessions.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -701,6 +701,28 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   startNewChat: () => set({ activeAgentSessionId: null, agentError: null }),
 
   clearAgentError: () => set({ agentError: null }),
+
+  async refreshModels(adapterId) {
+    const transport = get().transport;
+    if (!transport) return;
+    try {
+      const res = await transport.rpc.call("agent.models.list", { adapterId }, MODELS_TIMEOUT_MS);
+      set((s) => {
+        const models = [
+          ...s.models.filter((m) => (m.adapterId ?? "opencode") !== adapterId),
+          ...res.models.map((m) => ({ ...m, adapterId: m.adapterId ?? adapterId })),
+        ];
+        const selectedModels = { ...s.selectedModels };
+        const first = res.models[0];
+        if (adapterId === "opencode" && !selectedModels.opencode && first) {
+          selectedModels.opencode = { providerId: first.providerId, modelId: first.modelId };
+        }
+        return { models, selectedModels };
+      });
+    } catch (err) {
+      set({ agentError: err instanceof Error ? err.message : String(err) });
+    }
+  },
 
   setDraftAdapter(adapterId) {
     try {
@@ -797,12 +819,22 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     const transport = get().transport;
     const trimmed = title.trim();
     if (!transport || !trimmed) return;
-    const updated = await transport.rpc.call("agent.sessions.rename", {
-      adapterId: adapterOfSession(get(), sessionId),
-      sessionId,
-      title: trimmed,
-    });
-    set((s) => ({ agentSessions: s.agentSessions.map((x) => (x.id === sessionId ? { ...x, ...updated } : x)) }));
+    const previous = get().agentSessions.find((x) => x.id === sessionId)?.title;
+    // Show the new name at once; put the old one back only if the agent refuses it.
+    set((s) => ({ agentSessions: s.agentSessions.map((x) => (x.id === sessionId ? { ...x, title: trimmed } : x)) }));
+    try {
+      const updated = await transport.rpc.call("agent.sessions.rename", {
+        adapterId: adapterOfSession(get(), sessionId),
+        sessionId,
+        title: trimmed,
+      });
+      set((s) => ({ agentSessions: s.agentSessions.map((x) => (x.id === sessionId ? { ...x, ...updated } : x)) }));
+    } catch (err) {
+      set((s) => ({
+        agentError: `Could not rename the chat: ${err instanceof Error ? err.message : String(err)}`,
+        agentSessions: s.agentSessions.map((x) => (x.id === sessionId && previous ? { ...x, title: previous } : x)),
+      }));
+    }
   },
 
   async deleteAgentSession(sessionId) {
