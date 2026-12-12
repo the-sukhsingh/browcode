@@ -381,10 +381,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
             disabled={!isRunning && !canSend}
             aria-label={label}
             onClick={isRunning ? onStop : undefined}
-            className={cn(
-              "btn-tactile rounded-full shadow-xs",
-              !isRunning && !canSend && "bg-muted text-muted-foreground opacity-100 shadow-none",
-            )}
+            className="btn-tactile rounded-full disabled:opacity-40 disabled:saturate-50"
           />
         }
       >
