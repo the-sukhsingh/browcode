@@ -142,6 +142,16 @@ function startFlight(launch: Launch, first: HTMLElement): Flight {
     `background:transparent;border-color:transparent;color:${style.color};`;
   overlay.append(clip, ghost);
   document.body.append(overlay);
+
+  // A short prompt starts as wide as its own text, not the whole composer, so the
+  // bubble lifts off around the words instead of as a wide, mostly empty pill.
+  ghost.style.fontSize = `${launch.fontSize}px`;
+  ghost.style.lineHeight = `${launch.lineHeight}px`;
+  ghost.style.width = "max-content";
+  // A prompt that fits on one line stays on one line: its width follows the text as
+  // the type eases down, instead of wrapping when the width shrinks first.
+  const singleLine = ghost.offsetWidth < from.width;
+  if (singleLine) ghost.style.whiteSpace = "pre";
   // Hides the composer's placeholder while the text lifts out of it.
   launch.card.setAttribute("data-send-flight", "");
 
@@ -163,13 +173,13 @@ function startFlight(launch: Launch, first: HTMLElement): Flight {
     if (target.isConnected) last = target.getBoundingClientRect();
     const to = last;
 
-    const width = lerp(from.width, to.width, e);
+    const width = singleLine ? 0 : lerp(from.width, to.width, e);
     const left = lerp(from.left, to.left, e);
     const top = lerp(from.top, to.top, e);
     ghost.style.transform = `translate(${left}px, ${top}px)`;
-    ghost.style.width = `${width}px`;
+    if (!singleLine) ghost.style.width = `${width}px`;
     const height = ghost.offsetHeight;
-    place(bubble, left, top, width, height);
+    place(bubble, left, top, singleLine ? ghost.offsetWidth : width, height);
 
     const card = launch.card.isConnected ? launch.card.getBoundingClientRect() : null;
     if (card) {
