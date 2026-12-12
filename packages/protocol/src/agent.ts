@@ -8,6 +8,8 @@ export const AgentCapabilitiesSchema = z.object({
   modelSelection: z.boolean(),
   imageAttachments: z.boolean(),
   ptyFallback: z.boolean(),
+  /** Restore a chat to an earlier message (with its file changes). Absent means supported. */
+  checkpoints: z.boolean().optional(),
 });
 export type AgentCapabilities = z.infer<typeof AgentCapabilitiesSchema>;
 
@@ -17,11 +19,15 @@ export const AgentAdapterInfoSchema = z.object({
   available: z.boolean(),
   version: z.string().optional(),
   reason: z.string().optional(),
+  /** The vendor's terms of service for this agent. */
+  termsUrl: z.string().optional(),
   capabilities: AgentCapabilitiesSchema,
 });
 export type AgentAdapterInfo = z.infer<typeof AgentAdapterInfoSchema>;
 
 export const AgentModelInfoSchema = z.object({
+  /** The agent that offers this model. */
+  adapterId: z.string().optional(),
   providerId: z.string(),
   modelId: z.string(),
   displayName: z.string(),
