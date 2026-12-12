@@ -302,7 +302,7 @@ export function AgentComposer({
                 <InputGroupButton
                   size="icon-sm"
                   variant="ghost"
-                  className="size-10 rounded-full bg-muted text-foreground hover:bg-surface-hover dark:bg-foreground/10 dark:hover:bg-foreground/15 [&_svg]:size-4.5"
+                  className="size-10 rounded-full bg-muted @max-[30rem]:size-8 text-foreground hover:bg-surface-hover dark:bg-foreground/10 dark:hover:bg-foreground/15 [&_svg]:size-4.5"
                   aria-label="Add context"
                   disabled={disabled}
                 />
@@ -404,7 +404,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
                 variant="secondary"
                 aria-label="Stop the agent"
                 onClick={onStop}
-                className="btn-tactile size-10 shrink-0 rounded-full"
+                className="btn-tactile size-10 shrink-0 rounded-full @max-[30rem]:size-8"
               />
             }
           >
@@ -426,7 +426,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className="btn-tactile size-10 shrink-0 rounded-full aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground aria-disabled:hover:bg-card"
+              className="btn-tactile size-10 shrink-0 rounded-full @max-[30rem]:size-8 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground aria-disabled:hover:bg-card"
             />
           }
         >
@@ -442,6 +442,12 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
     </>
   );
 }
+/**
+ * The toolbar's text buttons (agent, approvals, model, effort): as tall as the round add and send
+ * buttons and fully rounded, so the hover fill reads as a pill in line with them.
+ */
+const TOOLBAR_PILL = "h-10 gap-1.5 rounded-full px-3 text-sm @max-[30rem]:h-8 @max-[30rem]:px-2";
+
 interface EffortPickerProps {
   level: ReasoningEffortLevel;
   onChange: (level: ReasoningEffortLevel) => void;
@@ -458,7 +464,7 @@ function EffortPicker({ level, onChange, modelName }: EffortPickerProps) {
             size="xs"
             variant="ghost"
             aria-label={`Reasoning effort: ${EFFORT_LABELS[level]}`}
-            className="text-muted-foreground hover:text-foreground"
+            className={cn(TOOLBAR_PILL, "text-muted-foreground hover:text-foreground")}
           />
         }
       >
@@ -491,7 +497,7 @@ function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps)
     return (
       <Tooltip>
         <TooltipTrigger
-          render={<span className="inline-flex h-6 items-center gap-1 px-1.5 text-xs text-muted-foreground" />}
+          render={<span className={cn(TOOLBAR_PILL, "inline-flex items-center text-muted-foreground")} />}
         >
           {icon}
           <span className="@max-[30rem]:sr-only">{name}</span>
@@ -504,7 +510,7 @@ function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<InputGroupButton size="xs" variant="ghost" aria-label={`Agent: ${name}`} className="text-muted-foreground" />}
+        render={<InputGroupButton size="xs" variant="ghost" aria-label={`Agent: ${name}`} className={cn(TOOLBAR_PILL, "text-muted-foreground")} />}
       >
         {icon}
         <span className="@max-[30rem]:sr-only">{name}</span>
@@ -553,7 +559,7 @@ function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMo
             size="xs"
             variant="ghost"
             aria-label={`Tool approvals: ${mode === "yolo" ? "auto-accept" : "ask"}`}
-            className={cn("ml-auto", mode === "yolo" && "text-warning-fg hover:text-warning-fg")}
+            className={cn(TOOLBAR_PILL, "ml-auto", mode === "yolo" && "text-warning-fg hover:text-warning-fg")}
           />
         }
       >
@@ -705,7 +711,7 @@ function ModelPicker({
             size="xs"
             variant="ghost"
             aria-label={`Model: ${label}`}
-            className="min-w-0 max-w-[14rem] shrink gap-1 text-muted-foreground hover:text-foreground"
+            className={cn(TOOLBAR_PILL, "min-w-0 max-w-[14rem] shrink gap-1 text-muted-foreground hover:text-foreground")}
           />
         }
       >
