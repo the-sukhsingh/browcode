@@ -15,6 +15,7 @@ import {
 } from "../components/icons/index.js";
 import { QuickOpenModal } from "../components/QuickOpenModal.js";
 import { SearchPanel } from "../components/SearchPanel.js";
+import { ChatBarIcon, CodeBarIcon, FilesBarIcon, TerminalBarIcon } from "../components/icons/bar-icons.js";
 import { StatusBar } from "../components/StatusBar.js";
 import { TerminalPanel } from "../components/TerminalPanel.js";
 import { TopBar } from "../components/TopBar.js";
@@ -262,13 +263,16 @@ export function IdePage() {
           {mobilePane === "terminal" && <TerminalPanel />}
           {mobilePane === "chat" && <AgentChatPanel />}
         </div>
-        <nav className="flex h-11 shrink-0 select-none items-center justify-around border-t border-border bg-surface">
+        <nav
+          aria-label="Panels"
+          className="grid shrink-0 select-none grid-cols-4 border-t border-border bg-surface px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+        >
           {(
             [
-              { id: "files", label: "Files", icon: FilesIcon },
-              { id: "editor", label: "Editor", icon: CodeIcon },
-              { id: "terminal", label: "Term", icon: TerminalIcon },
-              { id: "chat", label: "Agent", icon: ChatIcon },
+              { id: "files", label: "Files", icon: FilesBarIcon },
+              { id: "editor", label: "Editor", icon: CodeBarIcon },
+              { id: "terminal", label: "Terminal", icon: TerminalBarIcon },
+              { id: "chat", label: "Agent", icon: ChatBarIcon },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -277,16 +281,18 @@ export function IdePage() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => setMobilePane(item.id)}
-                className={`btn-tactile flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] ${
-                  active ? "text-foreground" : "text-faint"
-                }`}
+                className="btn-tactile group flex flex-col items-center gap-1 rounded-lg py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Icon
-                  className="h-4 w-4"
-                  accentColor={active ? "#e8834a" : undefined}
-                />
-                <span>{item.label}</span>
+                <span
+                  className={`grid h-7 w-14 place-items-center rounded-full ${
+                    active ? "bg-primary/12 text-primary" : "text-muted-foreground group-hover:bg-muted"
+                  }`}
+                >
+                  <Icon className="size-5" />
+                </span>
+                <span className={active ? "font-medium text-foreground" : "text-muted-foreground"}>{item.label}</span>
               </button>
             );
           })}
