@@ -479,6 +479,16 @@ function readRecentModels(): string[] {
   }
 }
 
+/** A group heading; the first one also labels the context-window column. */
+function groupHeading(title: string, withColumnLabel: boolean) {
+  return (
+    <span className="flex items-center justify-between gap-2">
+      <span>{title}</span>
+      {withColumnLabel && <span className="mr-6 font-normal">Context</span>}
+    </span>
+  );
+}
+
 const modelKey = (m: { providerId: string; modelId: string }) => `${m.providerId}::${m.modelId}`;
 
 function ModelPicker({
@@ -531,17 +541,12 @@ function ModelPicker({
     return (
       <CommandItem key={`${valuePrefix}${modelKey(m)}`} value={valuePrefix + searchValue(m)} onSelect={() => choose(m)}>
         <span className="min-w-0 flex-1 truncate">{modelName(m)}</span>
-        {m.contextLimit ? (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Context window">
-            {formatTokens(m.contextLimit)}
-          </span>
-        ) : null}
-        <HugeiconsIcon
-          icon={Tick01Icon}
-          size={14}
-          strokeWidth={1.75}
-          className={cn("shrink-0 text-primary", isSel ? "opacity-100" : "opacity-0")}
-        />
+        <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums" title="Context window">
+          {m.contextLimit ? formatTokens(m.contextLimit) : ""}
+        </span>
+        <span className="grid size-4 shrink-0 place-items-center">
+          {isSel && <HugeiconsIcon icon={Tick01Icon} size={14} strokeWidth={1.75} className="text-primary" />}
+        </span>
       </CommandItem>
     );
   };
@@ -576,28 +581,23 @@ function ModelPicker({
         ) : (
           <Command loop defaultValue={current ? searchValue(current) : undefined}>
             <CommandInput autoFocus placeholder="Search models" value={search} onValueChange={setSearch} />
-            <CommandList className="max-h-80">
+            <CommandList className="max-h-[min(20rem,60vh)]">
               <CommandEmpty>No models match “{search}”.</CommandEmpty>
               {!search && recentModels.length > 0 && (
-                <CommandGroup heading="Recent">{recentModels.map((m) => row(m, "recent "))}</CommandGroup>
+                <CommandGroup heading={groupHeading("Recent", true)}>
+                  {recentModels.map((m) => row(m, "recent "))}
+                </CommandGroup>
               )}
-              {byProvider.map(([providerId, list]) => (
-                <CommandGroup key={providerId} heading={providerName(list[0]!)}>
+              {byProvider.map(([providerId, list], i) => (
+                <CommandGroup
+                  key={providerId}
+                  heading={groupHeading(providerName(list[0]!), i === 0 && (search !== "" || recentModels.length === 0))}
+                >
                   {list.map((m) => row(m))}
                 </CommandGroup>
               ))}
             </CommandList>
-            <div className="flex shrink-0 items-center gap-3 border-t border-border px-2.5 py-1.5 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd> move
-              </span>
-              <span className="flex items-center gap-1">
-                <Kbd>↵</Kbd> choose
-              </span>
-              <span className="ml-auto">Context window</span>
-            </div>
-          </Command>
+</Command>
         )}
       </PopoverContent>
     </Popover>
