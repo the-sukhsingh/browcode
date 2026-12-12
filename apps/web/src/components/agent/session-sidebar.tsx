@@ -68,7 +68,7 @@ export function SessionSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const activeId = useBrowcodeStore((s) => s.activeAgentSessionId);
   const queued = useBrowcodeStore((s) => s.queuedPrompts);
   const select = useBrowcodeStore((s) => s.selectAgentSession);
-  const create = useBrowcodeStore((s) => s.createAgentSession);
+  const startNewChat = useBrowcodeStore((s) => s.startNewChat);
   const rename = useBrowcodeStore((s) => s.renameAgentSession);
   const remove = useBrowcodeStore((s) => s.deleteAgentSession);
 
@@ -100,7 +100,7 @@ export function SessionSidebar({ onNavigate }: { onNavigate?: () => void }) {
           size="sm"
           className="h-8 w-full justify-start gap-2 px-2.5 text-sm"
           onClick={() => {
-            void create("New Chat");
+            startNewChat();
             onNavigate?.();
           }}
         >

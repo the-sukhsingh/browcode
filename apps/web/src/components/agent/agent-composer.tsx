@@ -1,6 +1,6 @@
-import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
+import type { AgentAdapterInfo, AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
 import { ArrowUpIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
-import { ArrowDown01Icon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, BotIcon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
@@ -65,6 +65,7 @@ export function AgentComposer({
   onSend,
   onStop,
   extras,
+  agent,
 }: {
   disabled?: boolean;
   isRunning: boolean;
@@ -79,6 +80,8 @@ export function AgentComposer({
   onStop: () => void;
   /** Extra controls in the toolbar, before the send button (e.g. the context meter). */
   extras?: React.ReactNode;
+  /** The agent picker. Locked once the chat has messages, since a chat keeps its agent. */
+  agent?: AgentPickerProps;
 }) {
   const [text, setText] = React.useState("");
   const [attachments, setAttachments] = React.useState<AgentContextAttachment[]>([]);
@@ -365,8 +368,9 @@ export function AgentComposer({
             </Tooltip>
           )}
 
+          {agent && <AgentPicker {...agent} />}
           <ModePicker mode={mode} onChange={onModeChange} />
-          <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />
+          {models.length > 0 && <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />}
 
           {extras}
           <SendButton isRunning={isRunning} canSend={canSend} onStop={onStop} />
@@ -429,6 +433,74 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
     </>
   );
 }
+interface AgentPickerProps {
+  adapters: AgentAdapterInfo[];
+  activeId: string;
+  locked: boolean;
+  onSelect: (adapterId: string) => void;
+}
+
+function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps) {
+  const name = adapters.find((a) => a.id === activeId)?.displayName ?? activeId;
+  const icon = <HugeiconsIcon icon={BotIcon} size={14} strokeWidth={1.5} />;
+
+  if (locked) {
+    return (
+      <Tooltip>
+        <TooltipTrigger
+          render={<span className="inline-flex h-6 items-center gap-1 px-1.5 text-xs text-muted-foreground" />}
+        >
+          {icon}
+          {name}
+        </TooltipTrigger>
+        <TooltipContent>This chat uses {name}. Start a new chat to use another agent.</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<InputGroupButton size="xs" variant="ghost" aria-label={`Agent: ${name}`} className="text-muted-foreground" />}
+      >
+        {icon}
+        {name}
+        <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side="top" className="w-72">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Agent for this chat</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={activeId} onValueChange={(v) => onSelect(String(v))}>
+            {adapters.map((a) => (
+              <DropdownMenuRadioItem key={a.id} value={a.id} disabled={!a.available} closeOnClick>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex items-center gap-2">
+                    {a.displayName}
+                    {a.termsUrl && (
+                      <a
+                        href={a.termsUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        onClick={(e) => e.stopPropagation()}
+                        className="pointer-events-auto text-xs text-muted-foreground underline-offset-2 hover:underline"
+                      >
+                        Terms
+                      </a>
+                    )}
+                  </span>
+                  <span className="text-xs whitespace-normal text-muted-foreground">
+                    {a.available ? (a.version ? `Ready, version ${a.version}` : "Ready") : (a.reason ?? "Unavailable")}
+                  </span>
+                </div>
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMode) => void }) {
   return (
     <DropdownMenu>

@@ -46,8 +46,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
-const ADAPTER_ID = "opencode";
-
 const FULL_SUGGESTIONS = [
   "Explain how this project is structured",
   "Review my uncommitted changes",
@@ -74,7 +72,8 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const adapters = useBrowcodeStore((s) => s.adapters);
   const agentMode = useBrowcodeStore((s) => s.agentMode);
   const models = useBrowcodeStore((s) => s.models);
-  const selectedModel = useBrowcodeStore((s) => s.selectedModel);
+  const selectedModels = useBrowcodeStore((s) => s.selectedModels);
+  const draftAdapterId = useBrowcodeStore((s) => s.draftAdapterId);
   const sessions = useBrowcodeStore((s) => s.agentSessions);
   const activeSessionId = useBrowcodeStore((s) => s.activeAgentSessionId);
   const messagesBySession = useBrowcodeStore((s) => s.messagesBySession);
@@ -83,7 +82,8 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const selectionContext = useBrowcodeStore((s) => s.selectionContext);
 
   const openFile = useBrowcodeStore((s) => s.openFile);
-  const createAgentSession = useBrowcodeStore((s) => s.createAgentSession);
+  const startNewChat = useBrowcodeStore((s) => s.startNewChat);
+  const setDraftAdapter = useBrowcodeStore((s) => s.setDraftAdapter);
   const selectAgentSession = useBrowcodeStore((s) => s.selectAgentSession);
   const deleteAgentSession = useBrowcodeStore((s) => s.deleteAgentSession);
   const renameAgentSession = useBrowcodeStore((s) => s.renameAgentSession);
@@ -100,8 +100,16 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const setAgentMode = useBrowcodeStore((s) => s.setAgentMode);
   const setSelectedModel = useBrowcodeStore((s) => s.setSelectedModel);
 
-  const adapter = adapters.find((a) => a.id === ADAPTER_ID);
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
+  // A chat keeps the agent it started with; with no chat open, the picker's choice applies.
+  const activeAdapterId = activeSession?.adapterId ?? draftAdapterId;
+  const adapter = adapters.find((a) => a.id === activeAdapterId);
+  const agentModels = React.useMemo(
+    () => models.filter((m) => (m.adapterId ?? "opencode") === activeAdapterId),
+    [models, activeAdapterId],
+  );
+  const selectedModel = selectedModels[activeAdapterId] ?? null;
+  const canRestore = adapter?.capabilities.checkpoints !== false;
   const allMessages = activeSessionId ? (messagesBySession[activeSessionId] ?? []) : [];
   const isRunning = activeSession?.status === "running";
   const rootPath = sessionInfo?.workspace?.rootPath;
@@ -126,6 +134,12 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const files = React.useMemo(() => (full ? [] : changedFiles(messages)), [messages, full]);
   const showDock = todos.length > 0 || files.length > 0;
 
+  const chooseAgent = (adapterId: string) => {
+    setDraftAdapter(adapterId);
+    // An empty chat belongs to the agent it was made with, so switching starts a fresh one.
+    if (activeSession && activeSession.adapterId !== adapterId) startNewChat();
+  };
+
   const handleOpenFile = (fp: string, line?: number) => {
     if (full) return;
     const rel = rootPath && fp.replace(/\\/g, "/").toLowerCase().startsWith(rootPath.replace(/\\/g, "/").toLowerCase())
@@ -147,12 +161,13 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
         {!full && (
         <AgentHeader
           adapters={adapters}
-          activeAdapterId={ADAPTER_ID}
+          activeAdapterId={activeAdapterId}
+          onSelectAdapter={allMessages.length === 0 ? chooseAgent : undefined}
           isRunning={isRunning}
           sessions={sessions}
           activeSession={activeSession}
           onSelectSession={(id) => void selectAgentSession(id)}
-          onNewSession={() => void createAgentSession("New Chat")}
+          onNewSession={startNewChat}
           onDeleteSession={(id) => void deleteAgentSession(id)}
           onRenameSession={(id, title) => void renameAgentSession(id, title)}
           trailing={<ContextIndicator usage={usage} />}
@@ -164,9 +179,9 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
             {adapter && !adapter.available && (
               <Alert className="border-warning/40 bg-warning/10 text-warning-fg">
                 <AlertTriangleIcon />
-                <AlertTitle>OpenCode is unavailable</AlertTitle>
+                <AlertTitle>{adapter.displayName} is unavailable</AlertTitle>
                 <AlertDescription className="font-mono text-xs text-warning-fg/85">
-                  {adapter.reason ?? "opencode not in PATH"}
+                  {adapter.reason ?? "The agent could not be found."}
                 </AlertDescription>
               </Alert>
             )}
@@ -222,7 +237,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
                           onOpenFile={handleOpenFile}
                         />
                       </MessageScrollerItem>
-                      {turnEnd && (
+                      {turnEnd && canRestore && (
                         <MessageScrollerItem>
                           <CheckpointMarker
                             label={checkpointLabel(messages, i)}
@@ -291,7 +306,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
         <AgentComposer
           disabled={!transport}
           isRunning={isRunning}
-          models={models}
+          models={agentModels}
           selectedModel={selectedModel}
           onSelectModel={setSelectedModel}
           mode={agentMode}
@@ -307,6 +322,12 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           }
           onStop={() => void abortAgentPrompt()}
           extras={full ? <ContextIndicator usage={usage} side="top" /> : undefined}
+          agent={{
+            adapters,
+            activeId: activeAdapterId,
+            locked: allMessages.length > 0,
+            onSelect: chooseAgent,
+          }}
         />
         </div>
       </div>

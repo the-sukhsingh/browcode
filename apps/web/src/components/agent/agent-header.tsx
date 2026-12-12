@@ -42,6 +42,7 @@ function StatusDot({ status }: { status: "ok" | "busy" | "off" }) {
 export function AgentHeader({
   adapters,
   activeAdapterId,
+  onSelectAdapter,
   isRunning,
   sessions,
   activeSession,
@@ -53,6 +54,8 @@ export function AgentHeader({
 }: {
   adapters: AgentAdapterInfo[];
   activeAdapterId: string;
+  /** Set while the chat is empty; a chat with messages keeps its agent. */
+  onSelectAdapter?: (adapterId: string) => void;
   isRunning: boolean;
   sessions: AgentSessionSummary[];
   activeSession: AgentSessionSummary | null;
@@ -90,15 +93,20 @@ export function AgentHeader({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-60">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Agent</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={activeAdapterId}>
+            <DropdownMenuLabel>{onSelectAdapter ? "Agent for this chat" : "This chat's agent"}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={activeAdapterId} onValueChange={(v) => onSelectAdapter?.(String(v))}>
               {adapters.length === 0 && (
                 <DropdownMenuRadioItem value={activeAdapterId} disabled>
                   Connecting…
                 </DropdownMenuRadioItem>
               )}
               {adapters.map((a) => (
-                <DropdownMenuRadioItem key={a.id} value={a.id} disabled={!a.available} closeOnClick>
+                <DropdownMenuRadioItem
+                  key={a.id}
+                  value={a.id}
+                  disabled={!a.available || (!onSelectAdapter && a.id !== activeAdapterId)}
+                  closeOnClick
+                >
                   <div className="flex min-w-0 flex-col">
                     <span>{a.displayName}</span>
                     <span className="truncate text-xs text-muted-foreground">

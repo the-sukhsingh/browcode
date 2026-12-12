@@ -77,7 +77,7 @@ export function useAppShortcuts() {
           toggleSidePanelTab("git");
         } else if (mod && e.altKey && !e.shiftKey && e.code === "KeyN") {
           e.preventDefault();
-          void st.createAgentSession("New Chat");
+          st.startNewChat();
         } else if (e.altKey && !mod && !e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
           e.preventDefault();
           stepChat(e.key === "ArrowDown" ? 1 : -1);
