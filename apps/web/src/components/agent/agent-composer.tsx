@@ -1,6 +1,6 @@
 import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
 import { ArrowUpIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
-import { ArrowDown01Icon, FlashIcon, Shield01Icon, Tick01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/input-group";
 import { IconSwap } from "@/components/agents/icon-swap";
 import { Kbd } from "@/components/ui/kbd";
+import { CheckBarIcon } from "../icons/bar-icons.js";
 import { formatTokens } from "./agent-data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -479,12 +480,27 @@ function readRecentModels(): string[] {
   }
 }
 
+/** The selection mark: a dark rounded square with a white check, empty when not chosen. */
+function ModelCheckbox({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid size-4 shrink-0 place-items-center rounded-[5px] ring-1",
+        checked ? "bg-foreground text-background ring-foreground" : "bg-control ring-line",
+      )}
+    >
+      {checked && <CheckBarIcon className="size-3" strokeWidth={2} />}
+    </span>
+  );
+}
+
 /** A group heading; the first one also labels the context-window column. */
 function groupHeading(title: string, withColumnLabel: boolean) {
   return (
     <span className="flex items-center justify-between gap-2">
       <span>{title}</span>
-      {withColumnLabel && <span className="mr-6 font-normal">Context</span>}
+      {withColumnLabel && <span className="font-normal">Context</span>}
     </span>
   );
 }
@@ -540,12 +556,10 @@ function ModelPicker({
     const isSel = m.providerId === selected?.providerId && m.modelId === selected?.modelId;
     return (
       <CommandItem key={`${valuePrefix}${modelKey(m)}`} value={valuePrefix + searchValue(m)} onSelect={() => choose(m)}>
+        <ModelCheckbox checked={isSel} />
         <span className="min-w-0 flex-1 truncate">{modelName(m)}</span>
-        <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums" title="Context window">
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Context window">
           {m.contextLimit ? formatTokens(m.contextLimit) : ""}
-        </span>
-        <span className="grid size-4 shrink-0 place-items-center">
-          {isSel && <HugeiconsIcon icon={Tick01Icon} size={14} strokeWidth={1.75} className="text-primary" />}
         </span>
       </CommandItem>
     );
