@@ -36,13 +36,14 @@ export interface AgentProgressProps {
 }
 
 function formatElapsed(totalSeconds: number, locale?: string) {
-  const safeSeconds = Math.max(0, totalSeconds);
+  // Whole seconds only (Browcode): a tenths counter is noise while the agent works.
+  const safeSeconds = Math.floor(Math.max(0, totalSeconds));
   const minutes = Math.floor(safeSeconds / 60);
   const remainder = safeSeconds % 60;
 
   // Without a locale keep the exact English text so server and client match.
   if (!locale) {
-    const seconds = remainder.toFixed(1);
+    const seconds = String(remainder);
     return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
   }
 
@@ -50,8 +51,7 @@ function formatElapsed(totalSeconds: number, locale?: string) {
     style: "unit",
     unit: "second",
     unitDisplay: "narrow",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 0,
   }).format(remainder);
   if (minutes === 0) return seconds;
   const minuteText = new Intl.NumberFormat(locale, {
@@ -82,7 +82,7 @@ export function AgentProgress({
     const startedAt = performance.now() - initialSeconds * 1000;
     const timer = window.setInterval(() => {
       setInternalSeconds((performance.now() - startedAt) / 1000);
-    }, 100);
+    }, 250);
 
     return () => window.clearInterval(timer);
   }, [elapsedSeconds, initialSeconds, running]);
