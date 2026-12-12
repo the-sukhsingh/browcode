@@ -11,8 +11,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { KeyboardIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@/lib/utils";
 import { shortcutKeys } from "../lib/shortcuts.js";
 import { useIsDesktop } from "../hooks/use-is-desktop.js";
@@ -24,6 +22,7 @@ import {
   CaretDownBarIcon,
   CheckBarIcon,
   FolderBarIcon,
+  KeyboardBarIcon,
   SearchBarIcon,
   SidebarIcon,
   SidebarRightIcon,
@@ -205,7 +204,7 @@ export function TopBar() {
                   />
                 }
               >
-                <HugeiconsIcon icon={KeyboardIcon} size={16} strokeWidth={1.25} />
+                <KeyboardBarIcon className="size-4" />
               </TooltipTrigger>
               <TooltipContent>
                 Keyboard shortcuts

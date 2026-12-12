@@ -121,3 +121,9 @@ export const FilesBarIcon = make(
 );
 
 export const CodeBarIcon = make(<path d="m5.75 4.75-3 3.25 3 3.25M10.25 4.75l3 3.25-3 3.25" />);
+export const KeyboardBarIcon = make(
+  <>
+    <rect x="1.75" y="3.75" width="12.5" height="8.5" rx="2.25" />
+    <path d="M4.75 6.75h.5M7.75 6.75h.5M10.75 6.75h.5M5.5 9.5h5" />
+  </>,
+);
