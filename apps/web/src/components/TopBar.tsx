@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { shortcutKeys } from "../lib/shortcuts.js";
 import { useIsDesktop } from "../hooks/use-is-desktop.js";
 import { useBrowcodeStore, type AppMode } from "../stores/browcode-store.js";
-import { BrowcodeMark } from "./BrowcodeLogo.js";
+import { BrowcodeMark, BrowcodeWordmark } from "./BrowcodeLogo.js";
 import { ThemeToggle } from "./ThemeToggle.js";
 import {
   BranchIcon,
@@ -81,7 +81,7 @@ export function TopBar() {
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex items-center gap-2 pr-1">
             <BrowcodeMark size={24} />
-            <span className="hidden text-sm font-semibold text-foreground sm:inline">Browcode</span>
+            <BrowcodeWordmark className="hidden text-lg text-foreground sm:inline" />
           </div>
 
           {!ide && (
