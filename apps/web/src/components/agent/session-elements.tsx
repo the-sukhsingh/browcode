@@ -52,7 +52,7 @@ export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
       </span>
     );
   }
-  return <ContextMeter segments={segments} limit={usage.limit} formatTokens={formatTokens} align="end" />;
+  return <ContextMeter segments={segments} limit={usage.limit} formatTokens={formatTokens} side="bottom" align="end" />;
 }
 /* ================================================================== */
 /* Queue: the agent's todo list, split into left and done              */
