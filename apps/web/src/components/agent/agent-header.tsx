@@ -1,6 +1,6 @@
 import type { AgentAdapterInfo, AgentSessionSummary } from "@browcode/protocol";
 import { RobotIcon as BotIcon, CheckIcon, CaretUpDownIcon as ChevronsUpDownIcon, ClockCounterClockwiseIcon as HistoryIcon } from "@phosphor-icons/react";
-import { BubbleChatAddIcon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { BubbleChatAddIcon, Delete02Icon, Edit02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +48,7 @@ export function AgentHeader({
   onSelectSession,
   onNewSession,
   onDeleteSession,
+  onRenameSession,
   trailing,
 }: {
   adapters: AgentAdapterInfo[];
@@ -58,11 +59,15 @@ export function AgentHeader({
   onSelectSession: (id: string) => void;
   onNewSession: () => void;
   onDeleteSession: (id: string) => void;
+  onRenameSession: (id: string, title: string) => void;
   /** Extra controls shown before the chat actions, e.g. the context indicator. */
   trailing?: React.ReactNode;
 }) {
   const activeAdapter = adapters.find((a) => a.id === activeAdapterId);
   const agentStatus = !activeAdapter?.available ? "off" : isRunning ? "busy" : "ok";
+  const [renaming, setRenaming] = React.useState(false);
+  // Leave rename mode when the user switches to another chat.
+  React.useEffect(() => setRenaming(false), [activeSession?.id]);
 
   return (
     <div className="flex h-10 min-w-0 shrink-0 items-center gap-1 border-b px-1.5">
@@ -112,11 +117,22 @@ export function AgentHeader({
       </span>
 
       {/* Session picker */}
-      <SessionPicker
-        sessions={sessions}
-        activeSession={activeSession}
-        onSelect={onSelectSession}
-      />
+      {renaming && activeSession ? (
+        <RenameField
+          initial={activeSession.title}
+          onCommit={(title) => {
+            setRenaming(false);
+            if (title && title !== activeSession.title) onRenameSession(activeSession.id, title);
+          }}
+          onCancel={() => setRenaming(false)}
+        />
+      ) : (
+        <SessionPicker
+          sessions={sessions}
+          activeSession={activeSession}
+          onSelect={onSelectSession}
+        />
+      )}
 
       <div className="flex shrink-0 items-center">
         {trailing}
@@ -130,6 +146,18 @@ export function AgentHeader({
           </TooltipTrigger>
           <TooltipContent>New chat</TooltipContent>
         </Tooltip>
+        {activeSession && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button variant="ghost" size="icon-sm" aria-label="Rename chat" onClick={() => setRenaming(true)} />
+              }
+            >
+              <HugeiconsIcon icon={Edit02Icon} size={16} strokeWidth={1.5} />
+            </TooltipTrigger>
+            <TooltipContent>Rename chat</TooltipContent>
+          </Tooltip>
+        )}
         {activeSession && (
           <Tooltip>
             <TooltipTrigger
@@ -219,5 +247,41 @@ function SessionPicker({
         </Command>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function RenameField({
+  initial,
+  onCommit,
+  onCancel,
+}: {
+  initial: string;
+  onCommit: (title: string) => void;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = React.useState(initial);
+  // Enter and blur both commit; Escape cancels first, so blur after Escape must not commit.
+  const done = React.useRef(false);
+  const finish = (commit: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    if (commit) onCommit(value.trim());
+    else onCancel();
+  };
+  return (
+    <input
+      autoFocus
+      aria-label="Chat name"
+      value={value}
+      maxLength={200}
+      onChange={(e) => setValue(e.target.value)}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={() => finish(true)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") finish(true);
+        else if (e.key === "Escape") finish(false);
+      }}
+      className="h-7 min-w-0 flex-1 rounded-md bg-control px-2 text-sm shadow-xs ring-1 ring-line outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    />
   );
 }

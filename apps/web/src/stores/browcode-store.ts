@@ -171,6 +171,7 @@ interface BrowcodeState {
   createAgentSession: (title?: string) => Promise<string | null>;
   selectAgentSession: (sessionId: string) => Promise<void>;
   deleteAgentSession: (sessionId: string) => Promise<void>;
+  renameAgentSession: (sessionId: string, title: string) => Promise<void>;
   /** Roll the active session (messages and file edits) back to before `messageId`. */
   revertAgentSession: (messageId: string) => Promise<void>;
   /** Undo the last checkpoint restore on the active session. */
@@ -612,6 +613,18 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     } catch (err) {
       set({ agentError: err instanceof Error ? err.message : String(err) });
     }
+  },
+
+  async renameAgentSession(sessionId, title) {
+    const transport = get().transport;
+    const trimmed = title.trim();
+    if (!transport || !trimmed) return;
+    const updated = await transport.rpc.call("agent.sessions.rename", {
+      adapterId: "opencode",
+      sessionId,
+      title: trimmed,
+    });
+    set((s) => ({ agentSessions: s.agentSessions.map((x) => (x.id === sessionId ? { ...x, ...updated } : x)) }));
   },
 
   async deleteAgentSession(sessionId) {

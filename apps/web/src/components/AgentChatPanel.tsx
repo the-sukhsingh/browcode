@@ -74,6 +74,7 @@ export function AgentChatPanel() {
   const createAgentSession = useBrowcodeStore((s) => s.createAgentSession);
   const selectAgentSession = useBrowcodeStore((s) => s.selectAgentSession);
   const deleteAgentSession = useBrowcodeStore((s) => s.deleteAgentSession);
+  const renameAgentSession = useBrowcodeStore((s) => s.renameAgentSession);
   const revertAgentSession = useBrowcodeStore((s) => s.revertAgentSession);
   const unrevertAgentSession = useBrowcodeStore((s) => s.unrevertAgentSession);
   const sendAgentPrompt = useBrowcodeStore((s) => s.sendAgentPrompt);
@@ -132,6 +133,7 @@ export function AgentChatPanel() {
           onSelectSession={(id) => void selectAgentSession(id)}
           onNewSession={() => void createAgentSession("New Chat")}
           onDeleteSession={(id) => void deleteAgentSession(id)}
+          onRenameSession={(id, title) => void renameAgentSession(id, title)}
           trailing={<ContextIndicator usage={usage} />}
         />
 
