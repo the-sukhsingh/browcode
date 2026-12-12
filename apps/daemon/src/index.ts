@@ -1,6 +1,8 @@
 import path from "node:path";
 import { formatPairingFragment } from "@browcode/crypto";
 import type { EventPayload, EventTopic } from "@browcode/protocol";
+import { AcpAdapter } from "./agent/acp-adapter.js";
+import { ACP_AGENT_PRESETS } from "./agent/acp-presets.js";
 import { AgentHost } from "./agent/host.js";
 import { OpenCodeAdapter } from "./agent/opencode-adapter.js";
 import { FsService } from "./fs-service.js";
@@ -14,6 +16,8 @@ export * from "./git-service.js";
 export * from "./pty-manager.js";
 export * from "./agent/types.js";
 export * from "./agent/opencode-adapter.js";
+export * from "./agent/acp-adapter.js";
+export * from "./agent/acp-presets.js";
 export * from "./agent/host.js";
 export * from "./rpc-router.js";
 export * from "./transport-host.js";
@@ -49,6 +53,7 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
     new OpenCodeAdapter(
       options.openCodeBaseUrl ? { baseUrl: options.openCodeBaseUrl } : {},
     ),
+    ...ACP_AGENT_PRESETS.map((preset) => new AcpAdapter(preset)),
   ]);
   await agentHost.init(fsService.jail.root);
 

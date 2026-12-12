@@ -312,11 +312,8 @@ export class RpcRouter {
         return { ok: true as const };
       }
       case "agent.config.setMode": {
-        const adapter = this.opts.agentHost.getAdapterSync(
-          typeof params.adapterId === "string" ? params.adapterId : "opencode",
-        );
         const mode = params.mode as "ask" | "yolo";
-        adapter.setMode(mode);
+        this.opts.agentHost.setModeAll(mode);
         return { mode };
       }
     }

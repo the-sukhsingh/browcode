@@ -60,6 +60,7 @@ export class AgentHost {
         available: health.available,
         version: health.version,
         reason: health.reason,
+        termsUrl: adapter.termsUrl,
         capabilities: adapter.capabilities,
       });
     }
@@ -84,6 +85,11 @@ export class AgentHost {
       this.started.add(adapterId);
     }
     return adapter;
+  }
+
+  /** Ask/auto-approve applies to every agent, so switching chats keeps the same mode. */
+  setModeAll(mode: AgentMode): void {
+    for (const adapter of this.adapters.values()) adapter.setMode(mode);
   }
 
   getAdapterSync(adapterId = "opencode"): AgentAdapter {

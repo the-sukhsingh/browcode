@@ -31,6 +31,8 @@ export interface AgentAdapter {
   readonly id: string;
   readonly displayName: string;
   readonly capabilities: AgentCapabilities;
+  /** Link to the vendor's terms, shown next to the agent in the picker. */
+  readonly termsUrl?: string;
 
   start(workspaceRoot: string): Promise<void>;
   stop(): Promise<void>;
