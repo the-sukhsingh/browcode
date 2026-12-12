@@ -168,7 +168,7 @@ export function CheckpointMarker({
   disabled?: boolean;
 }) {
   return (
-    <Marker variant="separator" className="text-xs">
+    <Marker variant="separator" className="min-h-7 py-1 text-xs">
       <MarkerContent className="inline-flex items-center gap-2">
         <MarkerIcon>
           <FlagIcon className="size-3" />
@@ -178,7 +178,7 @@ export function CheckpointMarker({
           <Button
             size="xs"
             variant="outline"
-            className="h-5 gap-1 px-1.5 text-xs"
+            className="h-6 gap-1 px-2 text-xs"
             disabled={disabled}
             aria-label={`Restore to checkpoint: ${label}`}
             onClick={onRestore}
@@ -194,10 +194,10 @@ export function CheckpointMarker({
 
 export function RestoredMarker({ hidden, onUndo }: { hidden: number; onUndo: () => void }) {
   return (
-    <Marker variant="separator" className="text-xs">
+    <Marker variant="separator" className="min-h-7 py-1 text-xs">
       <MarkerContent className="inline-flex items-center gap-2 text-warning-fg">
         Restored to checkpoint, {hidden} message{hidden === 1 ? "" : "s"} hidden
-        <Button size="xs" variant="outline" className="h-5 gap-1 px-1.5 text-xs" onClick={onUndo}>
+        <Button size="xs" variant="outline" className="h-6 gap-1 px-2 text-xs" onClick={onUndo}>
           <Undo2Icon className="size-3" />
           Undo
         </Button>
