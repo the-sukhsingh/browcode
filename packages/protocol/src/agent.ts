@@ -215,6 +215,12 @@ export const AgentMessageUpdatedEventSchema = z.object({
   modelId: z.string().optional(),
 });
 
+export const AgentSessionRenameParamsSchema = z.object({
+  adapterId: z.string().default("opencode"),
+  sessionId: z.string(),
+  title: z.string().trim().min(1).max(200),
+});
+
 export const AgentSessionRevertParamsSchema = z.object({
   adapterId: z.string().default("opencode"),
   sessionId: z.string(),

@@ -10,6 +10,7 @@ import {
   AgentPromptSendParamsSchema,
   AgentSessionCreateParamsSchema,
   AgentSessionIdParamsSchema,
+  AgentSessionRenameParamsSchema,
   AgentSessionSummarySchema,
   AgentSetModeParamsSchema,
   AgentStatusEventSchema,
@@ -121,6 +122,10 @@ export const RpcMethodSchemas = {
   "agent.sessions.delete": {
     params: AgentSessionIdParamsSchema,
     result: OkResultSchema,
+  },
+  "agent.sessions.rename": {
+    params: AgentSessionRenameParamsSchema,
+    result: AgentSessionSummarySchema,
   },
   "agent.sessions.revert": {
     params: AgentSessionRevertParamsSchema,
