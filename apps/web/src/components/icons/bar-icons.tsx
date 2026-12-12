@@ -94,3 +94,12 @@ export const MoonBarIcon = make(<path d="M13 9.4A5.25 5.25 0 0 1 6.6 3a5.25 5.25
 export const CaretDownBarIcon = make(<path d="m4.5 6.25 3.5 3.5 3.5-3.5" />);
 
 export const CheckBarIcon = make(<path d="m3.5 8.5 3 3 6-7" />);
+
+export const FilesBarIcon = make(
+  <>
+    <path d="M4.25 2.75h4.5l3 3v7a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z" />
+    <path d="M8.5 2.9v2.6a.5.5 0 0 0 .5.5h2.6" />
+  </>,
+);
+
+export const CodeBarIcon = make(<path d="m5.75 4.75-3 3.25 3 3.25M10.25 4.75l3 3.25-3 3.25" />);
