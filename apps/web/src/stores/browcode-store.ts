@@ -155,6 +155,8 @@ interface BrowcodeState {
   /** The chat list drawer on narrow screens. Closed on every load. */
   chatsDrawerOpen: boolean;
   setChatsDrawerOpen: (open: boolean) => void;
+  shortcutsOpen: boolean;
+  setShortcutsOpen: (open: boolean) => void;
   quickOpenVisible: boolean;
 
   // Workspace FS
@@ -256,6 +258,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   agentPanel: readAgentPanel(),
   agentSidebarOpen: readStoredBool(AGENT_SIDEBAR_KEY, true),
   chatsDrawerOpen: false,
+  shortcutsOpen: false,
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -385,6 +388,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     set({ agentSidebarOpen: open });
   },
   setChatsDrawerOpen: (open) => set({ chatsDrawerOpen: open }),
+  setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
   setAgentPanel(patch) {
     const next = { ...get().agentPanel, ...patch };
     try {
