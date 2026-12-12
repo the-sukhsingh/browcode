@@ -1,4 +1,4 @@
-﻿import { loader } from "@monaco-editor/react";
+import { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 import cssWorker from "monaco-editor/esm/vs/language/css/css.worker?worker";
@@ -28,18 +28,18 @@ export function ensureMonacoSetup(): void {
     inherit: true,
     rules: [],
     colors: {
-      "editor.background": "#030303",
+      "editor.background": "#191919",
       "editor.foreground": "#f5f5f5",
-      "editor.lineHighlightBackground": "#0f0f0f",
+      "editor.lineHighlightBackground": "#212121",
       "editor.selectionBackground": "#1e3a8a66",
       "editor.inactiveSelectionBackground": "#26262699",
       "editorLineNumber.foreground": "#737373",
       "editorLineNumber.activeForeground": "#e5e5e5",
-      "editorGutter.background": "#030303",
-      "editorIndentGuide.background1": "#1a1a1a",
+      "editorGutter.background": "#191919",
+      "editorIndentGuide.background1": "#2a2a2a",
       "editorIndentGuide.activeBackground1": "#333333",
       "editorCursor.foreground": "#2b7fff",
-      "editorWidget.background": "#0f0f0f",
+      "editorWidget.background": "#212121",
       "editorWidget.border": "#262626",
       "diffEditor.insertedTextBackground": "#3fb95022",
       "diffEditor.removedTextBackground": "#f8514922",

@@ -8,7 +8,7 @@ import { CloseIcon, PlusIcon, TerminalIcon } from "./icons/index.js";
 
 const TERMINAL_THEMES: Record<Theme, ITheme> = {
   dark: {
-    background: "#030303",
+    background: "#191919",
     foreground: "#f5f5f5",
     cursor: "#2b7fff",
     selectionBackground: "rgba(43, 127, 255, 0.3)",
