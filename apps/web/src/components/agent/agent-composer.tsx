@@ -1,5 +1,7 @@
 import type { AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
-import { ArrowUpIcon, CheckIcon, CaretDownIcon as ChevronDownIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, ShieldCheckIcon, SquareIcon, XIcon, LightningIcon as ZapIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon, CheckIcon, CaretDownIcon as ChevronDownIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
+import { FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
   Attachment,
@@ -438,7 +440,7 @@ function ModePicker({ mode, onChange }: { mode: AgentMode; onChange: (m: AgentMo
           />
         }
       >
-        {mode === "yolo" ? <ZapIcon /> : <ShieldCheckIcon />}
+        <HugeiconsIcon icon={mode === "yolo" ? FlashIcon : Shield01Icon} size={14} strokeWidth={1.5} />
         {mode === "yolo" ? "Auto" : "Ask"}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" className="w-64">
