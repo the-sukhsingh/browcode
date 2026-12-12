@@ -480,6 +480,10 @@ function readRecentModels(): string[] {
   }
 }
 
+/** Keeps the current provider heading pinned to the top of the list while its models scroll. */
+const STICKY_GROUP =
+  "overflow-visible **:[[cmdk-group-heading]]:sticky **:[[cmdk-group-heading]]:top-0 **:[[cmdk-group-heading]]:z-10 **:[[cmdk-group-heading]]:bg-popover";
+
 /** The selection mark: a dark rounded square with a white check, empty when not chosen. */
 function ModelCheckbox({ checked }: { checked: boolean }) {
   return (
@@ -598,12 +602,13 @@ function ModelPicker({
             <CommandList className="max-h-[min(20rem,60vh)]">
               <CommandEmpty>No models match “{search}”.</CommandEmpty>
               {!search && recentModels.length > 0 && (
-                <CommandGroup heading={groupHeading("Recent", true)}>
+                <CommandGroup heading={groupHeading("Recent", true)} className={STICKY_GROUP}>
                   {recentModels.map((m) => row(m, "recent "))}
                 </CommandGroup>
               )}
               {byProvider.map(([providerId, list], i) => (
                 <CommandGroup
+                  className={STICKY_GROUP}
                   key={providerId}
                   heading={groupHeading(providerName(list[0]!), i === 0 && (search !== "" || recentModels.length === 0))}
                 >
