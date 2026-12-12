@@ -1,60 +1,55 @@
+import { useId } from "react";
+
 interface BrowcodeMarkProps {
   size?: number;
+  /** On a blue rounded tile (the app icon). Off draws just the glyph in the current text color. */
   framed?: boolean;
   className?: string;
 }
 
 /**
- * Geometric Browcode monogram:
- * - Alabaster `#eceef2` browser spine and upper canopy
- * - Signal Copper `#e8834a` lower code core separated by crisp negative space
+ * The Browcode mark: a lowercase "b" in one even line. The bowl is a rounded
+ * square, which reads as a browser window; the stem is the cursor of code.
+ * Framed, it sits on the brand blue.
  */
-export function BrowcodeMark({
-  size = 24,
-  framed = true,
-  className = "",
-}: BrowcodeMarkProps) {
+export function BrowcodeMark({ size = 24, framed = true, className = "" }: BrowcodeMarkProps) {
+  const gradientId = `bc-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const glyph = (
+    <>
+      <path d="M11 7v18.5" />
+      <rect x="11" y="12.5" width="11.5" height="13" rx="4.5" />
+    </>
+  );
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={framed ? "0 0 32 32" : "5.3 5 22 22"}
+      viewBox={framed ? "0 0 32 32" : "5.7 5.2 22 22"}
       width={size}
       height={size}
       fill="none"
       aria-hidden="true"
       className={`shrink-0 ${className}`.trim()}
     >
-      {framed && (
+      {framed ? (
         <>
-          <rect
-            x="1"
-            y="1"
-            width="30"
-            height="30"
-            rx="8"
-            fill="#181c24"
-            stroke="#2d3444"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M 8.5 1.8 H 23.5"
-            stroke="#eceef2"
-            strokeOpacity="0.14"
-            strokeWidth="0.8"
-            strokeLinecap="round"
-          />
+          <defs>
+            <linearGradient id={gradientId} x1="16" y1="0" x2="16" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#4f80ff" />
+              <stop offset="1" stopColor="#1f4de0" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`} />
+          <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" stroke="#fff" strokeOpacity="0.16" />
+          <g stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            {glyph}
+          </g>
         </>
+      ) : (
+        <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          {glyph}
+        </g>
       )}
-      <path
-        d="M 8.2 8 Q 8.2 6.4 9.8 6.4 H 17.8 A 4.6 4.6 0 0 1 22.06 12.72 L 19.28 11.6 A 1.6 1.6 0 0 0 17.8 9.4 H 11.4 V 25.6 H 9.8 Q 8.2 25.6 8.2 24 Z"
-        fill="#eceef2"
-      />
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M 13 14.4 H 18.8 A 5.6 5.6 0 0 1 18.8 25.6 H 13 V 22.6 H 18.8 A 2.6 2.6 0 0 0 18.8 17.4 H 13 Z"
-        fill="#e8834a"
-      />
     </svg>
   );
 }
