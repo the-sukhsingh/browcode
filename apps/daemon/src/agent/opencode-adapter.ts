@@ -27,6 +27,7 @@ import {
   type ToolPart,
 } from "@opencode-ai/sdk";
 import { DaemonServiceError } from "../fs-service.js";
+import { killTree, needsShell, quoteForShell } from "./process-utils.js";
 import type { AgentAdapter, NormalizedAgentEvent } from "./types.js";
 
 const execFileAsync = promisify(execFile);
@@ -66,27 +67,6 @@ function resolveBundledOpenCode(): string | null {
     // opencode-ai not installed
   }
   return null;
-}
-
-/** Only npm-style .cmd/.bat shims need a shell on Windows; real executables must not use one. */
-function needsShell(command: string): boolean {
-  return process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
-}
-
-function quoteForShell(command: string): string {
-  return needsShell(command) && /\s/.test(command) ? `"${command}"` : command;
-}
-
-function killTree(proc: ChildProcess): void {
-  if (process.platform === "win32" && proc.pid) {
-    try {
-      spawn("taskkill", ["/pid", String(proc.pid), "/T", "/F"], { windowsHide: true });
-      return;
-    } catch {
-      // fall through
-    }
-  }
-  proc.kill();
 }
 
 function parseMajor(version: string): number | null {
@@ -163,6 +143,7 @@ export class OpenCodeAdapter implements AgentAdapter {
     modelSelection: true,
     imageAttachments: true,
     ptyFallback: false,
+    checkpoints: true,
   };
 
   private readonly listeners = new Set<(event: NormalizedAgentEvent) => void>();
@@ -286,6 +267,7 @@ export class OpenCodeAdapter implements AgentAdapter {
       if (connected.size > 0 && !connected.has(provider.id)) continue;
       for (const model of Object.values(provider.models ?? {})) {
         models.push({
+          adapterId: this.id,
           providerId: provider.id,
           modelId: model.id,
           displayName: `${provider.name} / ${model.name}`,

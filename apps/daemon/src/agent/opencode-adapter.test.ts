@@ -179,6 +179,7 @@ describe("OpenCodeAdapter", () => {
     const models = await adapter.listModels();
     expect(models).toEqual([
       {
+        adapterId: "opencode",
         providerId: "anthropic",
         modelId: "claude-sonnet-4",
         displayName: "Anthropic / Claude Sonnet 4",
