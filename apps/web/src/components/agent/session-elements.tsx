@@ -30,7 +30,7 @@ import { PlanList } from "./message-parts";
 /* Context: how much of the context window is used                     */
 /* ================================================================== */
 
-export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
+export function ContextIndicator({ usage, side = "bottom" }: { usage: ContextUsage | null; side?: "top" | "bottom" }) {
   const segments = React.useMemo(
     () =>
       usage
@@ -52,7 +52,7 @@ export function ContextIndicator({ usage }: { usage: ContextUsage | null }) {
       </span>
     );
   }
-  return <ContextMeter segments={segments} limit={usage.limit} formatTokens={formatTokens} side="bottom" align="end" />;
+  return <ContextMeter segments={segments} limit={usage.limit} formatTokens={formatTokens} side={side} align="end" />;
 }
 /* ================================================================== */
 /* Queue: the agent's todo list, split into left and done              */

@@ -60,6 +60,7 @@ export function AgentComposer({
   searchFiles,
   onSend,
   onStop,
+  extras,
 }: {
   disabled?: boolean;
   isRunning: boolean;
@@ -72,6 +73,8 @@ export function AgentComposer({
   searchFiles: (query: string) => Promise<string[]>;
   onSend: (text: string, attachments: AgentContextAttachment[]) => Promise<void> | void;
   onStop: () => void;
+  /** Extra controls in the toolbar, before the send button (e.g. the context meter). */
+  extras?: React.ReactNode;
 }) {
   const [text, setText] = React.useState("");
   const [attachments, setAttachments] = React.useState<AgentContextAttachment[]>([]);
@@ -361,6 +364,7 @@ export function AgentComposer({
           <ModePicker mode={mode} onChange={onModeChange} />
           <ModelPicker models={models} selected={selectedModel} onSelect={onSelectModel} />
 
+          {extras}
           <SendButton isRunning={isRunning} canSend={canSend} onStop={onStop} />
         </InputGroupAddon>
       </InputGroup>

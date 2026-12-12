@@ -10,7 +10,6 @@ import {
   messageSources,
 } from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
-import { ChatTitleBar } from "@/components/agent/chat-title-bar";
 import { PromptQueue } from "@/components/agent/prompt-queue";
 import {
   MessageText,
@@ -61,13 +60,7 @@ const SUGGESTIONS = [
  * The agent chat. `sidebar` is the narrow panel beside the editor in IDE mode; `full` is the
  * chats-only layout of Agent mode: a centered column, no code or file panels.
  */
-export function AgentChatPanel({
-  layout = "sidebar",
-  onOpenChats,
-}: {
-  layout?: "sidebar" | "full";
-  onOpenChats?: () => void;
-}) {
+export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "full" }) {
   const full = layout === "full";
   const column = full ? "mx-auto w-full max-w-3xl" : "";
   const transport = useBrowcodeStore((s) => s.transport);
@@ -145,14 +138,7 @@ export function AgentChatPanel({
             : "flex h-full min-h-0 flex-col border-l bg-sidebar text-sidebar-foreground [&_[data-slot=trace-line]]:text-sm"
         }
       >
-        {full ? (
-          <ChatTitleBar
-            session={activeSession}
-            onOpenChats={onOpenChats}
-            onNewChat={() => void createAgentSession("New Chat")}
-            trailing={<ContextIndicator usage={usage} />}
-          />
-        ) : (
+        {!full && (
         <AgentHeader
           adapters={adapters}
           activeAdapterId={ADAPTER_ID}
@@ -323,6 +309,7 @@ export function AgentChatPanel({
             isRunning ? queueAgentPrompt(text, attachments) : sendAgentPrompt(text, attachments)
           }
           onStop={() => void abortAgentPrompt()}
+          extras={full ? <ContextIndicator usage={usage} side="top" /> : undefined}
         />
         </div>
       </div>
