@@ -7,6 +7,7 @@ import {
 import { ConnectPage } from "./routes/ConnectPage.js";
 import { IdePage } from "./routes/IdePage.js";
 import { LandingPage } from "./routes/LandingPage.js";
+import { LogosPage } from "./routes/LogosPage.js";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -34,7 +35,13 @@ const ideRoute = createRoute({
   component: IdePage,
 });
 
-const routeTree = rootRoute.addChildren([landingRoute, connectRoute, ideRoute]);
+const logosRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/logos",
+  component: LogosPage,
+});
+
+const routeTree = rootRoute.addChildren([landingRoute, connectRoute, ideRoute, logosRoute]);
 
 export const router = createRouter({ routeTree });
 
