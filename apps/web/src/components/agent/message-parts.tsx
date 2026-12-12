@@ -28,6 +28,7 @@ import {
   TraceTitle,
 } from "@/components/ui/trace";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";
+import { cn } from "@/lib/utils";
 import {
   extractUrls,
   hostOf,
@@ -312,8 +313,22 @@ export function StepList({
   const out: React.ReactNode[] = [];
   let group: AgentActivityItem[] = [];
   let working = false;
+  // A run of edits or of shell commands in a row folds into one group.
+  let batch: { kind: BatchKind; parts: AgentToolCallPart[] } | null = null;
+
+  const flushBatch = () => {
+    if (!batch) return;
+    const first = batch.parts[0]!;
+    if (batch.parts.length === 1) {
+      out.push(<ToolRow key={first.callId} part={first} onOpenFile={onOpenFile} />);
+    } else {
+      out.push(<ToolBatch key={`b-${first.callId}`} kind={batch.kind} parts={batch.parts} onOpenFile={onOpenFile} />);
+    }
+    batch = null;
+  };
 
   const flush = () => {
+    flushBatch();
     if (group.length === 0) return;
     out.push(
       <AgentActivity
@@ -334,6 +349,7 @@ export function StepList({
     if (part.partType === "reasoning") {
       // Some models keep their reasoning private and send an empty part; there is nothing to show.
       if (!part.text.trim()) return;
+      flushBatch();
       const live = streaming && part === lastPart;
       working ||= live;
       const { title, body } = splitThought(part.text);
@@ -350,10 +366,20 @@ export function StepList({
     }
     if (part.partType !== "tool") return;
     if (isRichTool(part)) {
+      const kind = batchKind(part);
+      if (kind && batch?.kind === kind) {
+        batch.parts.push(part);
+        return;
+      }
       flush();
+      if (kind) {
+        batch = { kind, parts: [part] };
+        return;
+      }
       out.push(<ToolRow key={part.callId || `t${i}`} part={part} onOpenFile={onOpenFile} />);
       return;
     }
+    flushBatch();
     const live = toolStatus(part) === "running";
     working ||= live;
     const subject = part.title ?? str(part.input, "filePath", "path", "pattern", "query", "url") ?? part.toolName;
@@ -374,7 +400,68 @@ export function StepList({
   });
   flush();
 
-  return <div className="flex min-w-0 flex-col gap-2">{out}</div>;
+  return <div className="flex min-w-0 flex-col gap-1">{out}</div>;
+}
+
+type BatchKind = "edit" | "shell";
+
+/** Edits and plain shell commands can be batched; test runs, stack traces and errors keep their own rows. */
+function batchKind(part: AgentToolCallPart): BatchKind | null {
+  const name = part.toolName.toLowerCase();
+  if (part.status === "error") return null;
+  if (isEditTool(part.toolName) && (part.diffs?.length ?? 0) > 0) return "edit";
+  if ((name === "bash" || name === "shell") && !parseTestRun(`${part.output ?? ""}`)) return "shell";
+  return null;
+}
+
+/** "Edited home-hero.tsx 3 times", "Edited 4 files" or "Ran 3 commands", opening to the rows. */
+function ToolBatch({ kind, parts, onOpenFile }: { kind: BatchKind; parts: AgentToolCallPart[]; onOpenFile: OpenFile }) {
+  const rel = useRel();
+  const [open, setOpen] = React.useState(false);
+  const running = parts.some((p) => toolStatus(p) === "running");
+  const files = [...new Set(parts.flatMap((p) => p.diffs?.map((d) => d.path) ?? []))];
+  const label =
+    kind === "shell"
+      ? `${running ? "Running" : "Ran"} ${parts.length} commands`
+      : files.length === 1
+        ? `${running ? "Editing" : "Edited"} ${rel(files[0]!).split("/").pop()} ${parts.length} times`
+        : `${running ? "Editing" : "Edited"} ${files.length} files`;
+  const diffs = kind === "edit" ? parts.flatMap((p) => p.diffs ?? []) : [];
+  return (
+    <div className="flex min-w-0 flex-col">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="group flex h-8 w-fit max-w-full items-center gap-2 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span className="grid size-4 shrink-0 place-items-center [&>svg]:size-4">
+          {running ? <LoaderCircleIcon className="animate-spin" /> : kind === "shell" ? <TerminalIcon /> : <FilePenIcon />}
+        </span>
+        <span className="truncate">{label}</span>
+        {diffs.length > 0 && <DiffStat diffs={diffs} />}
+        <svg
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          className={cn("size-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </button>
+      {open && (
+        <div className="flex min-w-0 flex-col gap-0.5 pl-6">
+          {parts.map((p) => (
+            <ToolRow key={p.callId} part={p} onOpenFile={onOpenFile} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /* ================================================================== */
