@@ -10,6 +10,10 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@/components/ui/code-block";
+import { AgentActivity, type AgentActivityItem } from "@/components/agents/agent-activity";
+import { FileDiff, type FileDiffLine, type FileDiffProps } from "@/components/agents/file-diff";
+import { TodoList, type TodoItem } from "@/components/agents/todo-list";
+import { ToolResult, ToolResultOutput, type ToolResultStatus } from "@/components/agents/tool-result";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
   Trace,
@@ -197,70 +201,29 @@ function InlineCitation({ url, label, index }: { url: string; label?: string; in
 }
 
 /* ================================================================== */
-/* Reasoning                                                           */
+/* Steps: reasoning and exploration fold into beUI Agent Activity      */
 /* ================================================================== */
 
-export function ReasoningLine({ text, running }: { text: string; running: boolean }) {
-  const [open, setOpen] = React.useState<boolean>();
-  const line = (
-    <TraceLine status={running ? "running" : undefined}>
-      <TraceIcon>{running ? <LoaderCircleIcon className="animate-spin" /> : <CircleCheckIcon />}</TraceIcon>
-      <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
-    </TraceLine>
-  );
-  if (!text.trim()) return line;
+function isRichTool(part: AgentToolCallPart) {
+  const n = part.toolName.toLowerCase();
   return (
-    <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
-      <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-      <TraceCollapsibleContent className="text-xs whitespace-pre-wrap">{text}</TraceCollapsibleContent>
-    </TraceCollapsible>
+    n === "todowrite" ||
+    n === "todoread" ||
+    n === "task" ||
+    n === "webfetch" ||
+    n === "websearch" ||
+    n === "bash" ||
+    n === "shell" ||
+    isEditTool(part.toolName) ||
+    part.status === "error"
   );
 }
 
-/* ================================================================== */
-/* Chain of Thought: a summary that expands into the steps             */
-/* ================================================================== */
-
-export function ChainOfThought({
-  parts,
-  streaming,
-  answering,
-  onOpenFile,
-}: {
-  parts: AgentMessagePart[];
-  streaming: boolean;
-  answering: boolean;
-  onOpenFile: OpenFile;
-}) {
-  const [open, setOpen] = React.useState<boolean>();
-  const tools = parts.filter((p): p is AgentToolCallPart => p.partType === "tool");
-  const failed = tools.filter((t) => toolStatus(t) === "error").length;
-  const running = streaming && !answering;
-  const status: Status = running ? "running" : failed > 0 ? "error" : undefined;
-  const steps = groupSteps(parts);
-
-  return (
-    <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
-      <TraceCollapsibleTrigger>
-        <TraceLine status={status}>
-          <TraceIcon>
-            <StatusIcon status={status} />
-          </TraceIcon>
-          <TraceTitle>
-            {running
-              ? "Working"
-              : `Worked through ${steps.length} step${steps.length === 1 ? "" : "s"}${failed > 0 ? `, ${failed} failed` : ""}`}
-          </TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent keepMounted className="border-l-0 pl-0 ml-0">
-        <StepList parts={parts} streaming={streaming} onOpenFile={onOpenFile} />
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
-  );
-}
-
-/** The step rows of a turn, with runs of read/search tools folded into one Task. */
+/**
+ * The step rows of a turn. Reasoning and read/search tools collapse into one
+ * Agent Activity stream; tools with their own output (shell, edits, plans) render
+ * as their own blocks in between.
+ */
 export function StepList({
   parts,
   streaming,
@@ -270,105 +233,67 @@ export function StepList({
   streaming: boolean;
   onOpenFile: OpenFile;
 }) {
-  const steps = groupSteps(parts);
+  const rel = useRel();
   const lastPart = parts[parts.length - 1];
-  return (
-    <Trace className="gap-1.5 text-xs">
-      {steps.map((step) => {
-        if (step.kind === "task") {
-          return <TaskRow key={step.key} parts={step.parts} onOpenFile={onOpenFile} />;
-        }
-        const part = step.part;
-        if (part.partType === "reasoning") {
-          return (
-            <ReasoningLine key={step.key} text={part.text} running={streaming && part === lastPart} />
-          );
-        }
-        if (part.partType === "tool") {
-          return <ToolRow key={step.key} part={part} onOpenFile={onOpenFile} />;
-        }
-        return null;
-      })}
-    </Trace>
-  );
-}
+  const out: React.ReactNode[] = [];
+  let group: AgentActivityItem[] = [];
+  let working = false;
 
-type Step =
-  | { kind: "single"; key: string; part: AgentMessagePart }
-  | { kind: "task"; key: string; parts: AgentToolCallPart[] };
+  const flush = () => {
+    if (group.length === 0) return;
+    out.push(
+      <AgentActivity
+        key={`a-${group[0]!.id}`}
+        items={group}
+        contentType="mixed"
+        status={working ? "working" : "complete"}
+      />,
+    );
+    group = [];
+    working = false;
+  };
 
-function groupSteps(parts: AgentMessagePart[]): Step[] {
-  const steps: Step[] = [];
   parts.forEach((part, i) => {
     if (part.partType === "text") return;
-    const key = part.partType === "tool" ? part.callId || `s${i}` : part.partId || `s${i}`;
-    if (part.partType === "tool" && isExploreTool(part.toolName)) {
-      const prev = steps[steps.length - 1];
-      if (prev?.kind === "task") {
-        prev.parts.push(part);
-        return;
-      }
-      if (prev?.kind === "single" && prev.part.partType === "tool" && isExploreTool(prev.part.toolName)) {
-        steps[steps.length - 1] = { kind: "task", key: prev.key, parts: [prev.part, part] };
-        return;
-      }
+    if (part.partType === "reasoning") {
+      const live = streaming && part === lastPart;
+      working ||= live;
+      group.push({
+        id: part.partId || `r${i}`,
+        type: "trace",
+        kind: "thinking",
+        label: live ? "Thinking" : "Thought",
+        detail: part.text.trim() || undefined,
+      });
+      return;
     }
-    steps.push({ kind: "single", key, part });
+    if (part.partType !== "tool") return;
+    if (isRichTool(part)) {
+      flush();
+      out.push(<ToolRow key={part.callId || `t${i}`} part={part} onOpenFile={onOpenFile} />);
+      return;
+    }
+    const live = toolStatus(part) === "running";
+    working ||= live;
+    const subject = part.title ?? str(part.input, "filePath", "path", "pattern", "query", "url") ?? part.toolName;
+    const file = part.filePaths?.[0];
+    const label = rel(subject);
+    group.push({
+      id: part.callId || `t${i}`,
+      type: "tool",
+      action: /read|view/.test(part.toolName) ? "read" : part.toolName,
+      target: file ? (
+        <button type="button" onClick={() => onOpenFile(file)} className="font-mono hover:underline">
+          {label}
+        </button>
+      ) : (
+        <span className="font-mono">{label}</span>
+      ),
+    });
   });
-  return steps;
-}
+  flush();
 
-/* ================================================================== */
-/* Task: several exploration steps as one line                         */
-/* ================================================================== */
-
-function TaskRow({ parts, onOpenFile }: { parts: AgentToolCallPart[]; onOpenFile: OpenFile }) {
-  const rel = useRel();
-  const [open, setOpen] = React.useState<boolean>();
-  const running = parts.some((p) => toolStatus(p) === "running");
-  const failed = parts.some((p) => toolStatus(p) === "error");
-  const status: Status = running ? "running" : failed ? "error" : undefined;
-  const reads = parts.filter((p) => /read|view/.test(p.toolName)).length;
-  const searches = parts.length - reads;
-  const summary = [
-    reads > 0 && `read ${reads} file${reads === 1 ? "" : "s"}`,
-    searches > 0 && `ran ${searches} search${searches === 1 ? "" : "es"}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return (
-    <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
-      <TraceCollapsibleTrigger>
-        <TraceLine status={status}>
-          <TraceIcon>{running ? <LoaderCircleIcon className="animate-spin" /> : <FolderSearchIcon />}</TraceIcon>
-          <TraceTitle>{running ? "Exploring the codebase" : `Explored: ${summary}`}</TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent keepMounted>
-        <Trace className="gap-1.5">
-          {parts.map((p) => {
-            const target = str(p.input, "filePath", "path", "pattern", "query");
-            const st = toolStatus(p);
-            const line = (
-              <TraceLine status={st === "running" ? "running" : st === "error" ? "error" : undefined}>
-                <TraceIcon>{/read|view/.test(p.toolName) ? <FileCodeIcon /> : <SearchIcon />}</TraceIcon>
-                <TraceTitle className="font-mono text-[11.5px]">{rel(p.title ?? target ?? p.toolName)}</TraceTitle>
-              </TraceLine>
-            );
-            const file = p.filePaths?.[0];
-            return file ? (
-              <button key={p.callId} type="button" onClick={() => onOpenFile(file)}>
-                {line}
-              </button>
-            ) : (
-              <React.Fragment key={p.callId}>{line}</React.Fragment>
-            );
-          })}
-        </Trace>
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
-  );
+  return <div className="flex min-w-0 flex-col gap-2">{out}</div>;
 }
 
 /* ================================================================== */
@@ -398,47 +323,23 @@ export function ToolRow({ part, onOpenFile }: { part: AgentToolCallPart; onOpenF
 
 function TerminalRow({ part }: { part: AgentToolCallPart }) {
   const command = str(part.input, "command") ?? part.title ?? "command";
-  const status = toolStatus(part);
-  const output = part.status === "error" ? part.error ?? "" : part.output ?? "";
-  const [open, setOpen] = React.useState<boolean>();
-  const title =
-    status === "running"
-      ? "Running"
-      : part.status === "error"
-        ? "Failed to run"
-        : part.exitCode && part.exitCode !== 0
-          ? `Exited ${part.exitCode}:`
-          : "Ran";
-
-  const line = (
-    <TraceLine status={status}>
-      <TraceIcon>{status === "running" ? <LoaderCircleIcon className="animate-spin" /> : <TerminalIcon />}</TraceIcon>
-      <TraceTitle className="shrink-0">{title}</TraceTitle>
-      <TraceDescription className="min-w-0 shrink truncate font-mono text-[11.5px] text-foreground/80">
-        {command}
-      </TraceDescription>
-    </TraceLine>
-  );
-  if (!output.trim()) return line;
+  const raw = toolStatus(part);
+  const status: ToolResultStatus = raw === "running" ? "running" : raw === "error" ? "error" : "success";
+  const output = part.status === "error" ? (part.error ?? "") : (part.output ?? "");
   return (
-    <TraceCollapsible open={open ?? (status === "running" || status === "error")} onOpenChange={setOpen}>
-      <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>
-        <CodeBlock size="sm" variant={status === "error" ? "destructive" : "default"}>
-          <CodeBlockHeader>
-            <CodeBlockTitle className="font-mono">
-              <TerminalIcon />$ {command}
-            </CodeBlockTitle>
-            <CodeBlockActions>
-              <CodeBlockCopyButton value={output} />
-            </CodeBlockActions>
-          </CodeBlockHeader>
-          <CodeBlockContent wrap className="max-h-64 text-[11.5px]">
-            {output}
-          </CodeBlockContent>
-        </CodeBlock>
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
+    <ToolResult
+      tool="Shell"
+      title={<span className="font-mono">{command}</span>}
+      status={status}
+      kind="terminal"
+      meta={part.exitCode ? `exit ${part.exitCode}` : undefined}
+      copyText={output || undefined}
+      defaultOpen={status !== "success"}
+      collapseOnComplete={false}
+      maxHeight={256}
+    >
+      <ToolResultOutput language="text">{output.trim() ? output : "(no output)"}</ToolResultOutput>
+    </ToolResult>
   );
 }
 
@@ -586,57 +487,24 @@ function StackTraceRow({ title, stack, onOpenFile }: { title: string; stack: str
 
 /* ---------------- Plan (todowrite) ---------------- */
 
-export function TodoLine({ todo, live }: { todo: Todo; live: boolean }) {
-  const cancelled = todo.status === "cancelled";
-  return (
-    <TraceLine
-      status={todo.status === "pending" ? "pending" : live && todo.status === "in_progress" ? "running" : undefined}
-    >
-      <TraceIcon>
-        {todo.status === "completed" ? (
-          <CircleCheckIcon className="text-success" />
-        ) : todo.status === "in_progress" ? (
-          <CircleDotIcon className="text-primary" />
-        ) : cancelled ? (
-          <CircleXIcon />
-        ) : (
-          <CircleIcon />
-        )}
-      </TraceIcon>
-      <TraceTitle className={cancelled || todo.status === "completed" ? "line-through decoration-muted-foreground/50" : undefined}>
-        {todo.content}
-      </TraceTitle>
-    </TraceLine>
-  );
+function planItems(todos: Todo[]): TodoItem[] {
+  return todos.map((t) => ({
+    id: t.id || t.content,
+    title: t.content,
+    status: t.status === "in_progress" ? "in-progress" : t.status,
+  }));
+}
+
+/** The agent's plan as a beUI Todo List. */
+export function PlanList({ todos }: { todos: Todo[] }) {
+  const items = React.useMemo(() => planItems(todos), [todos]);
+  return <TodoList items={items} title="Plan" collapseOnComplete={false} />;
 }
 
 function PlanRow({ part }: { part: AgentToolCallPart }) {
   const todos = parseTodos(part);
   if (!todos || todos.length === 0) return <GenericToolRow part={part} onOpenFile={() => {}} />;
-  const done = todos.filter((t) => t.status === "completed").length;
-  const running = part.status === "running" || part.status === "pending";
-  return (
-    <TraceCollapsible defaultOpen={false}>
-      <TraceCollapsibleTrigger>
-        <TraceLine status={running ? "running" : undefined}>
-          <TraceIcon>
-            <RouteIcon />
-          </TraceIcon>
-          <TraceTitle>Updated the plan</TraceTitle>
-          <TraceDescription>
-            {done} of {todos.length} done
-          </TraceDescription>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>
-        <Trace className="gap-1.5">
-          {todos.map((t) => (
-            <TodoLine key={t.id || t.content} todo={t} live={false} />
-          ))}
-        </Trace>
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
-  );
+  return <PlanList todos={todos} />;
 }
 
 /* ---------------- Subagent (task) ---------------- */
@@ -785,6 +653,18 @@ function GenericToolRow({ part, onOpenFile }: { part: AgentToolCallPart; onOpenF
   const verb = edit ? (status === "running" ? "Editing" : status === "error" ? "Failed to edit" : "Edited") : statusVerb[part.status];
   const hasDetails = part.input !== undefined || !!part.output || !!part.error || (part.diffs?.length ?? 0) > 0;
 
+  // Edits with diffs render as beUI File Diff blocks, which are their own disclosures.
+  if (edit && part.diffs && part.diffs.length > 0) {
+    return (
+      <div className="flex min-w-0 flex-col gap-2">
+        {part.diffs.map((d, i) => (
+          <DiffBlock key={`${d.path}:${i}`} diff={d} running={status === "running"} onOpenFile={onOpenFile} />
+        ))}
+        {part.error && <ToolBlock title="Error" value={part.error} destructive />}
+      </div>
+    );
+  }
+
   const line = (
     <TraceLine status={status}>
       <TraceIcon>
@@ -804,7 +684,7 @@ function GenericToolRow({ part, onOpenFile }: { part: AgentToolCallPart; onOpenF
     <TraceCollapsible open={open} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
       <TraceCollapsibleContent className="flex flex-col gap-2 text-xs">
-        {part.diffs?.map((d, i) => <DiffBlock key={`${d.path}:${i}`} diff={d} onOpenFile={onOpenFile} />)}
+        {part.diffs?.map((d, i) => <DiffBlock key={`${d.path}:${i}`} diff={d} running={status === "running"} onOpenFile={onOpenFile} />)}
         {!part.diffs && part.input !== undefined && <ToolBlock title="Input" value={JSON.stringify(part.input, null, 2)} />}
         {part.output && !edit && <ToolBlock title="Output" value={part.output} />}
         {part.error && <ToolBlock title="Error" value={part.error} destructive />}
@@ -848,40 +728,65 @@ function ToolBlock({ title, value, destructive }: { title: string; value: string
   );
 }
 
-function DiffBlock({ diff, onOpenFile }: { diff: NonNullable<AgentToolCallPart["diffs"]>[number]; onOpenFile: OpenFile }) {
-  const rel = useRel();
-  const lines: Array<{ text: string; variant: "default" | "added" | "removed" }> = [];
+function diffLines(diff: NonNullable<AgentToolCallPart["diffs"]>[number]): FileDiffLine[] {
+  const out: FileDiffLine[] = [];
+  let oldN = 1;
+  let newN = 1;
+  const push = (type: FileDiffLine["type"], content: string, oldLine?: number, newLine?: number) =>
+    out.push({ id: `l${out.length}`, type, oldLine, newLine, content });
   if (diff.patch) {
-    for (const l of diff.patch.split("\n")) {
-      if (l.startsWith("+++") || l.startsWith("---") || l.startsWith("Index:") || l.startsWith("====")) continue;
-      if (l.startsWith("+")) lines.push({ text: l.slice(1), variant: "added" });
-      else if (l.startsWith("-")) lines.push({ text: l.slice(1), variant: "removed" });
-      else lines.push({ text: l.startsWith(" ") ? l.slice(1) : l, variant: "default" });
-    }
+    const rows = diff.patch.split("\n");
+    rows.forEach((l, i) => {
+      const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(l);
+      if (hunk) {
+        oldN = Number(hunk[1]);
+        newN = Number(hunk[2]);
+        return;
+      }
+      if (l.startsWith("+++") || l.startsWith("---") || l.startsWith("Index:") || l.startsWith("====") || l.startsWith("\\")) return;
+      if (l === "" && i === rows.length - 1) return;
+      if (l.startsWith("+")) push("added", l.slice(1), undefined, newN++);
+      else if (l.startsWith("-")) push("removed", l.slice(1), oldN++, undefined);
+      else push("context", l.startsWith(" ") ? l.slice(1) : l, oldN++, newN++);
+    });
   } else {
-    if (diff.before !== undefined) for (const l of diff.before.slice(0, 2000).split("\n")) lines.push({ text: l, variant: "removed" });
-    if (diff.after !== undefined) for (const l of diff.after.slice(0, 2000).split("\n")) lines.push({ text: l, variant: "added" });
+    if (diff.before !== undefined) for (const l of diff.before.slice(0, 2000).split("\n")) push("removed", l, oldN++);
+    if (diff.after !== undefined) for (const l of diff.after.slice(0, 2000).split("\n")) push("added", l, undefined, newN++);
   }
+  return out;
+}
+
+function diffLanguage(path: string): FileDiffProps["language"] {
+  if (/\.tsx?$/.test(path)) return path.endsWith("x") ? "tsx" : "typescript";
+  if (/\.json$/.test(path)) return "json";
+  if (/\.(sh|bash)$/.test(path)) return "bash";
+  return "text";
+}
+
+function DiffBlock({
+  diff,
+  running,
+  onOpenFile,
+}: {
+  diff: NonNullable<AgentToolCallPart["diffs"]>[number];
+  running: boolean;
+  onOpenFile: OpenFile;
+}) {
+  const rel = useRel();
+  const lines = React.useMemo(() => diffLines(diff), [diff]);
   return (
-    <CodeBlock size="sm">
-      <CodeBlockHeader>
-        <CodeBlockTitle>
-          <button type="button" onClick={() => onOpenFile(diff.path)} className="font-mono text-info underline-offset-2 hover:underline">
-            {rel(diff.path)}
-          </button>
-        </CodeBlockTitle>
-      </CodeBlockHeader>
-      <CodeBlockContent className="max-h-56 text-[11.5px]">
-        {lines.map((l, i) => (
-          <CodeBlockLine
-            key={i}
-            variant={l.variant}
-            className={l.variant === "added" ? "bg-success/12 after:text-success" : undefined}
-          >
-            {l.text}
-          </CodeBlockLine>
-        ))}
-      </CodeBlockContent>
-    </CodeBlock>
+    <FileDiff
+      file={
+        <button type="button" onClick={() => onOpenFile(diff.path)} className="font-mono hover:underline">
+          {rel(diff.path)}
+        </button>
+      }
+      lines={lines}
+      status={running ? "streaming" : "complete"}
+      language={diffLanguage(diff.path)}
+      copyText={diff.patch}
+      collapseOnComplete={false}
+      maxHeight={224}
+    />
   );
 }

@@ -11,7 +11,6 @@ import {
 } from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
 import {
-  ChainOfThought,
   MessageText,
   Sources,
   StepList,
@@ -25,6 +24,8 @@ import {
   Suggestions,
   TodoQueue,
 } from "@/components/agent/session-elements";
+import { ThinkingShimmer } from "@/components/agents/loading-states/thinking-shimmer";
+import { ToolApproval } from "@/components/agents/tool-approval";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
@@ -274,16 +275,7 @@ function checkpointLabel(messages: AgentMessage[], index: number) {
 }
 
 function WorkingLine() {
-  return (
-    <Trace>
-      <TraceLine status="running">
-        <TraceIcon>
-          <LoaderCircleIcon className="animate-spin" />
-        </TraceIcon>
-        <TraceTitle>Working</TraceTitle>
-      </TraceLine>
-    </Trace>
-  );
+  return <ThinkingShimmer className="text-sm">Working</ThinkingShimmer>;
 }
 
 function ChatMessage({
@@ -338,19 +330,6 @@ function ChatMessage({
             return <MessageText key={block.key} text={block.text} onOpenFile={onOpenFile} />;
           }
           const active = streaming && block === lastBlock;
-          // Long runs fold into a Chain of Thought summary; short ones stay inline.
-          if (block.parts.length >= 3) {
-            return (
-              <Trace key={block.key} className="text-xs">
-                <ChainOfThought
-                  parts={block.parts}
-                  streaming={active}
-                  answering={!active}
-                  onOpenFile={onOpenFile}
-                />
-              </Trace>
-            );
-          }
           return <StepList key={block.key} parts={block.parts} streaming={active} onOpenFile={onOpenFile} />;
         })}
         {!streaming && <Sources urls={sources} />}
@@ -373,28 +352,15 @@ function PermissionPrompt({
   // OpenCode often puts the command in both the title and the pattern; show it once.
   const showPattern = pattern && !permission.title.includes(pattern);
   return (
-    <Item variant="outline" size="sm" className="flex-wrap gap-y-2.5 border-warning/35 bg-warning/6">
-      <ItemMedia variant="icon" className="text-warning-fg">
-        <ShieldAlertIcon />
-      </ItemMedia>
-      <ItemContent className="min-w-0">
-        <ItemTitle className="text-sm font-medium">Allow this action?</ItemTitle>
-        <ItemDescription className="font-mono text-[11.5px] break-all text-foreground/85">
-          {permission.title}
-          {showPattern && <span className="block text-muted-foreground">{pattern}</span>}
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions className="w-full justify-end gap-1.5">
-        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => onRespond("reject")}>
-          Deny
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => onRespond("always")}>
-          Always allow
-        </Button>
-        <Button size="sm" variant="default" onClick={() => onRespond("once")}>
-          Allow once
-        </Button>
-      </ItemActions>
-    </Item>
+    <ToolApproval
+      tool={permission.title}
+      title="Allow this action?"
+      parameters={
+        showPattern ? [{ id: "pattern", label: "Pattern", value: <span className="font-mono">{pattern}</span> }] : undefined
+      }
+      onApprove={() => onRespond("once")}
+      onAlwaysAllow={() => onRespond("always")}
+      onDeny={() => onRespond("reject")}
+    />
   );
 }

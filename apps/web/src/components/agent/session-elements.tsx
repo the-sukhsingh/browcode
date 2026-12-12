@@ -24,7 +24,7 @@ import {
   formatTokens,
   type Todo,
 } from "./agent-data";
-import { TodoLine } from "./message-parts";
+import { PlanList } from "./message-parts";
 
 /* ================================================================== */
 /* Context: how much of the context window is used                     */
@@ -112,52 +112,9 @@ function ContextRing({ percent }: { percent: number }) {
 /* Queue: the agent's todo list, split into left and done              */
 /* ================================================================== */
 
-export function TodoQueue({ todos, live }: { todos: Todo[]; live: boolean }) {
-  const pending = todos.filter((t) => t.status !== "completed" && t.status !== "cancelled");
-  const done = todos.filter((t) => t.status === "completed" || t.status === "cancelled");
+export function TodoQueue({ todos }: { todos: Todo[]; live?: boolean }) {
   if (todos.length === 0) return null;
-  return (
-    <Trace className="gap-1.5 text-xs">
-      {pending.length > 0 && (
-        <TraceCollapsible defaultOpen>
-          <TraceCollapsibleTrigger>
-            <TraceLine>
-              <TraceIcon>
-                <ListTodoIcon />
-              </TraceIcon>
-              <TraceTitle>{pending.length} to do</TraceTitle>
-            </TraceLine>
-          </TraceCollapsibleTrigger>
-          <TraceCollapsibleContent className="max-h-40 overflow-y-auto overscroll-contain">
-            <Trace className="gap-1.5">
-              {pending.map((t) => (
-                <TodoLine key={t.id || t.content} todo={t} live={live} />
-              ))}
-            </Trace>
-          </TraceCollapsibleContent>
-        </TraceCollapsible>
-      )}
-      {done.length > 0 && (
-        <TraceCollapsible defaultOpen={pending.length === 0}>
-          <TraceCollapsibleTrigger>
-            <TraceLine>
-              <TraceIcon>
-                <ListChecksIcon />
-              </TraceIcon>
-              <TraceTitle>{done.length} completed</TraceTitle>
-            </TraceLine>
-          </TraceCollapsibleTrigger>
-          <TraceCollapsibleContent className="max-h-32 overflow-y-auto overscroll-contain">
-            <Trace className="gap-1.5">
-              {done.map((t) => (
-                <TodoLine key={t.id || t.content} todo={t} live={false} />
-              ))}
-            </Trace>
-          </TraceCollapsibleContent>
-        </TraceCollapsible>
-      )}
-    </Trace>
-  );
+  return <PlanList todos={todos} />;
 }
 
 /* ================================================================== */
