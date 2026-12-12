@@ -239,7 +239,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="h-auto rounded-[22px] border-transparent bg-control ring-1 ring-line shadow-[0_10px_30px_-16px_rgb(0_0_0/0.35)] has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/20">
+      <InputGroup className="h-auto rounded-[22px] border-transparent bg-control ring-1 ring-line shadow-[0_-12px_24px_-14px_rgb(0_0_0/0.3)] dark:shadow-[0_-12px_24px_-14px_rgb(0_0_0/0.7)] has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/20">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (
