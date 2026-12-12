@@ -13,8 +13,11 @@ import {
   Image01Icon,
   JavaScriptIcon,
   Jsx01Icon,
+  Music01Icon,
+  Pdf01Icon,
   PythonIcon,
   Typescript01Icon,
+  Video01Icon,
   Xml01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -66,6 +69,20 @@ const EXT_SPECS: Record<string, FileIconSpec> = {
   sh: SHELL,
   bash: SHELL,
   ps1: { ...SHELL, color: "#3b82f6" },
+  bmp: { icon: Image01Icon, color: "#16a34a" },
+  ico: { icon: Image01Icon, color: "#16a34a" },
+  avif: { icon: Image01Icon, color: "#16a34a" },
+  mp3: { icon: Music01Icon, color: "#ec4899" },
+  wav: { icon: Music01Icon, color: "#ec4899" },
+  ogg: { icon: Music01Icon, color: "#ec4899" },
+  m4a: { icon: Music01Icon, color: "#ec4899" },
+  flac: { icon: Music01Icon, color: "#ec4899" },
+  aac: { icon: Music01Icon, color: "#ec4899" },
+  mp4: { icon: Video01Icon, color: "#8b5cf6" },
+  m4v: { icon: Video01Icon, color: "#8b5cf6" },
+  webm: { icon: Video01Icon, color: "#8b5cf6" },
+  mov: { icon: Video01Icon, color: "#8b5cf6" },
+  pdf: { icon: Pdf01Icon, color: "#ef4444" },
   lock: { icon: FileLockIcon, color: "#64748b" },
 };
 
