@@ -239,7 +239,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="h-auto rounded-[24px] border-transparent bg-control ring-0 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-0 shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_3px_rgb(0_0_0/0.04),0_4px_14px_-2px_rgb(0_0_0/0.06)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.5),0_10px_32px_-6px_rgb(0_0_0/0.6)] has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_3px_rgb(0_0_0/0.05),0_6px_20px_-2px_rgb(0_0_0/0.09)] dark:has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_1px_2px_rgb(0_0_0/0.55),0_14px_40px_-6px_rgb(0_0_0/0.7)]">
+      <InputGroup className="h-auto rounded-[24px] border-transparent bg-control ring-0 dark:bg-muted has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-0 shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_3px_rgb(0_0_0/0.04),0_4px_14px_-2px_rgb(0_0_0/0.06)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.5),0_10px_32px_-6px_rgb(0_0_0/0.6)] has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_3px_rgb(0_0_0/0.05),0_6px_20px_-2px_rgb(0_0_0/0.09)] dark:has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_1px_2px_rgb(0_0_0/0.55),0_14px_40px_-6px_rgb(0_0_0/0.7)]">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (
@@ -297,7 +297,7 @@ export function AgentComposer({
                 <InputGroupButton
                   size="icon-sm"
                   variant="ghost"
-                  className="size-10 rounded-full bg-muted text-foreground hover:bg-surface-hover [&_svg]:size-4.5"
+                  className="size-10 rounded-full bg-muted text-foreground hover:bg-surface-hover dark:bg-foreground/10 dark:hover:bg-foreground/15 [&_svg]:size-4.5"
                   aria-label="Add context"
                   disabled={disabled}
                 />
@@ -418,7 +418,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className={cn("btn-tactile size-10 rounded-full", !stopping && "bg-foreground text-background hover:bg-foreground/85", "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none")}
+              className={cn("btn-tactile size-10 rounded-full", !stopping && "bg-foreground text-background hover:bg-foreground/85", "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none dark:aria-disabled:bg-foreground/10")}
             />
           }
         >
