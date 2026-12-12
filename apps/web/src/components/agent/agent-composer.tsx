@@ -100,6 +100,7 @@ export function AgentComposer({
       ?.scrollIntoView({ block: "nearest" });
   }, [mentionIndex]);
 
+  const agentName = agent?.adapters.find((a) => a.id === agent.activeId)?.displayName ?? "the agent";
   const canSend = !disabled && (text.trim().length > 0 || attachments.length > 0);
 
   const updateMentions = async (value: string) => {
@@ -238,7 +239,7 @@ export function AgentComposer({
         </div>
       )}
 
-      <InputGroup className="rounded-xl border-transparent bg-control ring-1 ring-line shadow-xs has-[[data-slot=input-group-control]:focus-visible]:shadow-none">
+      <InputGroup className="h-auto rounded-[22px] border-transparent bg-control ring-1 ring-line shadow-[0_10px_30px_-16px_rgb(0_0_0/0.35)] has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/20">
         {attachments.length > 0 && (
           <InputGroupAddon align="block-start" className="flex-wrap gap-1.5">
             {attachments.map((att, idx) => (
@@ -284,19 +285,19 @@ export function AgentComposer({
           }}
           onKeyDown={onKeyDown}
           onBlur={() => setMentionOpen(false)}
-          placeholder={isRunning ? "Queue a message for when the agent is done…" : "Ask OpenCode to change your code…"}
+          placeholder={isRunning ? "Queue a message for when the agent is done…" : `Ask ${agentName} to build, fix or explain…`}
           aria-label="Message"
-          className="max-h-48 min-h-14 px-3 pt-2.5 text-sm"
+          className="max-h-56 min-h-16 px-4 pt-3.5 text-[15px] leading-relaxed"
         />
 
-        <InputGroupAddon align="block-end" className="gap-1 px-1.5 pb-1.5">
+        <InputGroupAddon align="block-end" className="gap-1.5 px-2.5 pt-1 pb-2.5">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <InputGroupButton
                   size="icon-sm"
                   variant="ghost"
-                  className="rounded-full"
+                  className="size-9 rounded-full bg-muted text-foreground hover:bg-surface-hover"
                   aria-label="Add context"
                   disabled={disabled}
                 />
@@ -397,7 +398,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
                 variant="secondary"
                 aria-label="Stop the agent"
                 onClick={onStop}
-                className="btn-tactile rounded-full"
+                className="btn-tactile size-9 rounded-full"
               />
             }
           >
@@ -417,7 +418,7 @@ function SendButton({ isRunning, canSend, onStop }: { isRunning: boolean; canSen
               aria-disabled={!isRunning && !canSend}
               aria-label={label}
               onClick={stopping ? onStop : undefined}
-              className="btn-tactile rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:saturate-50"
+              className="btn-tactile size-9 rounded-full aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none"
             />
           }
         >
