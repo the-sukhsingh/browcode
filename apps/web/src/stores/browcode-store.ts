@@ -74,6 +74,19 @@ export function subscribePtyData(ptyId: string, listener: PtyDataListener): () =
   };
 }
 
+export type AppMode = "agent" | "ide";
+
+const APP_MODE_KEY = "browcode-app-mode";
+
+/** Agent mode is the default; the last choice is remembered. */
+function readAppMode(): AppMode {
+  try {
+    return localStorage.getItem(APP_MODE_KEY) === "ide" ? "ide" : "agent";
+  } catch {
+    return "agent";
+  }
+}
+
 export interface QueuedPrompt {
   id: string;
   text: string;
@@ -102,6 +115,9 @@ interface BrowcodeState {
   showLeftPanel: boolean;
   showTerminal: boolean;
   showChat: boolean;
+  /** "agent" shows only the chats; "ide" is the full workbench. */
+  appMode: AppMode;
+  setAppMode: (mode: AppMode) => void;
   quickOpenVisible: boolean;
 
   // Workspace FS
@@ -199,6 +215,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   showLeftPanel: true,
   showTerminal: true,
   showChat: true,
+  appMode: readAppMode(),
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -319,6 +336,14 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   toggleLeftPanel: () => set((s) => ({ showLeftPanel: !s.showLeftPanel })),
   toggleTerminal: () => set((s) => ({ showTerminal: !s.showTerminal })),
   toggleChat: () => set((s) => ({ showChat: !s.showChat })),
+  setAppMode(mode) {
+    try {
+      localStorage.setItem(APP_MODE_KEY, mode);
+    } catch {
+      // Storage can be blocked; the mode still applies for this page load.
+    }
+    set({ appMode: mode });
+  },
   setQuickOpenVisible: (quickOpenVisible) => set({ quickOpenVisible }),
 
   async loadDir(dirPath) {
