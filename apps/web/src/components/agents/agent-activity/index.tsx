@@ -1,7 +1,7 @@
 "use client";
 // beui.dev/components/agents/agent-activity
 
-import { ChevronDown } from "lucide-react";
+import { ArrowDown as ChevronDown } from "@/components/icons/huge";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { AgentDisclosure } from "@/components/agents/agent-disclosure";

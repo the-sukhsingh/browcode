@@ -1,16 +1,4 @@
-import {
-  Brain,
-  Check,
-  Circle,
-  FileText,
-  Globe2,
-  ImageIcon,
-  MessageSquare,
-  PencilLine,
-  Search,
-  SquareTerminal,
-  Wrench,
-} from "lucide-react";
+import { AiBrain as Brain, Tick as Check, Circle, FileText, Globe as Globe2, Image as ImageIcon, Message as MessageSquare, PencilEdit as PencilLine, Search, Terminal as SquareTerminal, Wrench } from "@/components/icons/huge";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IconSwap } from "@/components/agents/icon-swap";
 import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease";

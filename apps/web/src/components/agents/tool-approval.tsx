@@ -1,14 +1,7 @@
 "use client";
 // beui.dev/components/agents/tool-approval
 
-import {
-  Check,
-  ChevronDown,
-  CircleAlert,
-  LoaderCircle,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { Tick as Check, ArrowDown as ChevronDown, AlertCircle as CircleAlert, Loading as LoaderCircle, SecurityCheck as ShieldCheck, Cancel as X } from "@/components/icons/huge";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useId } from "react";
 import {

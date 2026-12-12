@@ -1,13 +1,7 @@
 "use client";
 // beui.dev/components/agents/file-diff
 
-import {
-  Check,
-  ChevronDown,
-  Copy,
-  FileCode2,
-  LoaderCircle,
-} from "lucide-react";
+import { Tick as Check, ArrowDown as ChevronDown, Copy, FileCode as FileCode2, Loading as LoaderCircle } from "@/components/icons/huge";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import {

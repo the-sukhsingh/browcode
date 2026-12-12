@@ -1,19 +1,7 @@
 "use client";
 // beui.dev/components/agents/tool-result
 
-import {
-  Ban,
-  Braces,
-  Check,
-  ChevronDown,
-  CircleCheck,
-  CircleX,
-  Copy,
-  LoaderCircle,
-  RotateCcw,
-  SquareTerminal,
-  Wrench,
-} from "lucide-react";
+import { Unavailable as Ban, SourceCode as Braces, Tick as Check, ArrowDown as ChevronDown, CheckmarkCircle as CircleCheck, CancelCircle as CircleX, Copy, Loading as LoaderCircle, RotateLeft as RotateCcw, Terminal as SquareTerminal, Wrench } from "@/components/icons/huge";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import {

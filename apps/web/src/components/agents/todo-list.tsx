@@ -1,7 +1,7 @@
 "use client";
 // beui.dev/components/agents/todo-list
 
-import { ChevronDown, ListTodo } from "lucide-react";
+import { ArrowDown as ChevronDown, CheckList as ListTodo } from "@/components/icons/huge";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { ClipResizeFrame } from "@/components/agents/clip-resize-frame";
