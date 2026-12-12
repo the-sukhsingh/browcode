@@ -3,18 +3,23 @@ import { useRef, useState } from "react";
 import { FileTypeBadge } from "../lib/file-icons.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  EditIcon,
+  ArrowDown01Icon,
+  ArrowRight01Icon,
+  Delete02Icon,
+  Edit02Icon,
+  File01Icon,
   FileAddIcon,
-  FileIcon,
+  FileUploadIcon,
+  Folder01Icon,
   FolderAddIcon,
-  FolderIcon,
   FolderOpenIcon,
   RefreshIcon,
-  TrashIcon,
-  UploadIcon,
-} from "./icons/index.js";
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+
+function HIcon({ icon, size = 14, className }: { icon: IconSvgElement; size?: number; className?: string }) {
+  return <HugeiconsIcon icon={icon} size={size} strokeWidth={1.5} className={className} aria-hidden="true" />;
+}
 
 export function FileExplorer() {
   const transport = useBrowcodeStore((s) => s.transport);
@@ -128,9 +133,9 @@ export function FileExplorer() {
             style={{ paddingLeft: `${depth * 14 + 10}px` }}
           >
             {creating.type === "dir" ? (
-              <FolderIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" accentColor="#e8834a" />
+              <HIcon icon={Folder01Icon} size={16} className="shrink-0 text-muted-foreground" />
             ) : (
-              <FileIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" accentColor="#e8834a" />
+              <HIcon icon={File01Icon} size={16} className="shrink-0 text-muted-foreground" />
             )}
             <input
               autoFocus
@@ -174,20 +179,14 @@ export function FileExplorer() {
                   {isDir ? (
                     <>
                       {isExpanded ? (
-                        <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
+                        <HIcon icon={ArrowDown01Icon} size={14} className="shrink-0 text-faint" />
                       ) : (
-                        <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
+                        <HIcon icon={ArrowRight01Icon} size={14} className="shrink-0 text-faint" />
                       )}
                       {isExpanded ? (
-                        <FolderOpenIcon
-                          className="h-3.5 w-3.5 shrink-0 text-foreground"
-                          accentColor="#e8834a"
-                        />
+                        <HIcon icon={FolderOpenIcon} size={16} className="shrink-0 text-foreground" />
                       ) : (
-                        <FolderIcon
-                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                          accentColor="#e8834a"
-                        />
+                        <HIcon icon={Folder01Icon} size={16} className="shrink-0 text-muted-foreground" />
                       )}
                     </>
                   ) : (
@@ -230,7 +229,7 @@ export function FileExplorer() {
                       }}
                       className="btn-tactile rounded p-1 text-faint hover:bg-border-strong hover:text-foreground"
                     >
-                      <FileAddIcon className="h-3 w-3" accentColor="#e8834a" />
+                      <HIcon icon={FileAddIcon} size={14} />
                     </button>
                   )}
                   <button
@@ -242,7 +241,7 @@ export function FileExplorer() {
                     }}
                     className="btn-tactile rounded p-1 text-faint hover:bg-border-strong hover:text-foreground"
                   >
-                    <EditIcon className="h-3 w-3" />
+                    <HIcon icon={Edit02Icon} size={14} />
                   </button>
                   <button
                     type="button"
@@ -250,7 +249,7 @@ export function FileExplorer() {
                     onClick={() => void handleDelete(entry)}
                     className="btn-tactile rounded p-1 text-faint hover:bg-danger-bg hover:text-destructive"
                   >
-                    <TrashIcon className="h-3 w-3" />
+                    <HIcon icon={Delete02Icon} size={14} />
                   </button>
                 </div>
               </div>
@@ -279,7 +278,7 @@ export function FileExplorer() {
             }}
             className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
-            <FileAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
+            <HIcon icon={FileAddIcon} size={16} />
           </button>
           <button
             type="button"
@@ -290,7 +289,7 @@ export function FileExplorer() {
             }}
             className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
-            <FolderAddIcon className="h-3.5 w-3.5" accentColor="#e8834a" />
+            <HIcon icon={FolderAddIcon} size={16} />
           </button>
           <button
             type="button"
@@ -298,7 +297,7 @@ export function FileExplorer() {
             onClick={() => uploadInputRef.current?.click()}
             className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
-            <UploadIcon className="h-3.5 w-3.5" />
+            <HIcon icon={FileUploadIcon} size={16} />
           </button>
           <button
             type="button"
@@ -306,7 +305,7 @@ export function FileExplorer() {
             onClick={() => void loadDir("")}
             className="btn-tactile rounded p-1 text-faint hover:bg-surface-hover hover:text-foreground"
           >
-            <RefreshIcon className="h-3.5 w-3.5" />
+            <HIcon icon={RefreshIcon} size={16} />
           </button>
           <input
             ref={uploadInputRef}
