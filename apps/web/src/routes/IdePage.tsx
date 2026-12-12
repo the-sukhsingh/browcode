@@ -7,14 +7,13 @@ import { GitPanel } from "../components/GitPanel.js";
 import {
   ChatIcon,
   CodeIcon,
-  FilesIcon,
-  GitBranchIcon,
-  SearchIcon,
   SpinnerIcon,
   TerminalIcon,
 } from "../components/icons/index.js";
 import { QuickOpenModal } from "../components/QuickOpenModal.js";
 import { SearchPanel } from "../components/SearchPanel.js";
+import { Files01Icon, GitBranchIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { ChatBarIcon, CodeBarIcon, FilesBarIcon, TerminalBarIcon } from "../components/icons/bar-icons.js";
 import { StatusBar } from "../components/StatusBar.js";
 import { TerminalPanel } from "../components/TerminalPanel.js";
@@ -163,10 +162,7 @@ export function IdePage() {
                 : "text-faint hover:bg-muted hover:text-foreground"
             }`}
           >
-            <FilesIcon
-              className="h-4 w-4"
-              accentColor={showLeftPanel && leftPanel === "files" ? "#e8834a" : undefined}
-            />
+            <HugeiconsIcon icon={Files01Icon} size={18} strokeWidth={1.5} />
           </button>
           <button
             type="button"
@@ -178,10 +174,7 @@ export function IdePage() {
                 : "text-faint hover:bg-muted hover:text-foreground"
             }`}
           >
-            <SearchIcon
-              className="h-4 w-4"
-              accentColor={showLeftPanel && leftPanel === "search" ? "#e8834a" : undefined}
-            />
+            <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.5} />
           </button>
           <button
             type="button"
@@ -193,10 +186,7 @@ export function IdePage() {
                 : "text-faint hover:bg-muted hover:text-foreground"
             }`}
           >
-            <GitBranchIcon
-              className="h-4 w-4"
-              accentColor={showLeftPanel && leftPanel === "git" ? "#e8834a" : undefined}
-            />
+            <HugeiconsIcon icon={GitBranchIcon} size={18} strokeWidth={1.5} />
             {gitCount > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
                 {gitCount}
