@@ -10,6 +10,7 @@ import {
   messageSources,
 } from "@/components/agent/agent-data";
 import { AgentHeader } from "@/components/agent/agent-header";
+import { PromptQueue } from "@/components/agent/prompt-queue";
 import {
   MessageText,
   Sources,
@@ -39,6 +40,7 @@ import {
   MessageScrollerContent,
   MessageScrollerItem,
   MessageScrollerProvider,
+  useMessageScroller,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -75,6 +77,11 @@ export function AgentChatPanel() {
   const revertAgentSession = useBrowcodeStore((s) => s.revertAgentSession);
   const unrevertAgentSession = useBrowcodeStore((s) => s.unrevertAgentSession);
   const sendAgentPrompt = useBrowcodeStore((s) => s.sendAgentPrompt);
+  const queueAgentPrompt = useBrowcodeStore((s) => s.queueAgentPrompt);
+  const removeQueuedPrompt = useBrowcodeStore((s) => s.removeQueuedPrompt);
+  const resumeAgentQueue = useBrowcodeStore((s) => s.resumeAgentQueue);
+  const queuedPrompts = useBrowcodeStore((s) => s.queuedPrompts);
+  const queuePaused = useBrowcodeStore((s) => s.queuePaused);
   const abortAgentPrompt = useBrowcodeStore((s) => s.abortAgentPrompt);
   const respondPermission = useBrowcodeStore((s) => s.respondPermission);
   const setAgentMode = useBrowcodeStore((s) => s.setAgentMode);
@@ -151,7 +158,8 @@ export function AgentChatPanel() {
           </div>
         ) : null}
 
-        <MessageScrollerProvider>
+        <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+          <ScrollToEndOnSend turnId={lastUser?.id} />
           <MessageScroller className="min-h-0 flex-1">
             <MessageScrollerViewport>
               <MessageScrollerContent className="gap-5 px-3 py-4">
@@ -184,7 +192,7 @@ export function AgentChatPanel() {
                   const turnEnd = msg.role === "assistant" && next?.role === "user";
                   return (
                     <React.Fragment key={msg.id}>
-                      <MessageScrollerItem messageId={msg.id} scrollAnchor={msg.role === "user"}>
+                      <MessageScrollerItem messageId={msg.id}>
                         <ChatMessage
                           message={msg}
                           streaming={isRunning && msg.id === lastAssistant?.id}
@@ -241,6 +249,15 @@ export function AgentChatPanel() {
           </div>
         )}
 
+        {activeSessionId && (
+          <PromptQueue
+            items={queuedPrompts[activeSessionId] ?? []}
+            paused={queuePaused[activeSessionId] === true}
+            onRemove={(id) => removeQueuedPrompt(activeSessionId, id)}
+            onResume={() => resumeAgentQueue(activeSessionId)}
+          />
+        )}
+
         <AgentComposer
           disabled={!transport}
           isRunning={isRunning}
@@ -255,7 +272,9 @@ export function AgentChatPanel() {
             const res = await transport.rpc.call("fs.searchFiles", { query, limit: 20 });
             return res.files;
           }}
-          onSend={(text, attachments) => sendAgentPrompt(text, attachments)}
+          onSend={(text, attachments) =>
+            isRunning ? queueAgentPrompt(text, attachments) : sendAgentPrompt(text, attachments)
+          }
           onStop={() => void abortAgentPrompt()}
         />
       </div>
@@ -277,6 +296,17 @@ function checkpointLabel(messages: AgentMessage[], index: number) {
     }
   }
   return files.size > 0 ? `Checkpoint · ${files.size} file${files.size === 1 ? "" : "s"} changed` : "Checkpoint";
+}
+
+/** Jumps to the newest content when the user sends a message, even if they had scrolled up. */
+function ScrollToEndOnSend({ turnId }: { turnId?: string }) {
+  const { scrollToEnd } = useMessageScroller();
+  const seen = React.useRef(turnId);
+  React.useEffect(() => {
+    if (turnId && turnId !== seen.current) scrollToEnd({ behavior: "smooth" });
+    seen.current = turnId;
+  }, [turnId, scrollToEnd]);
+  return null;
 }
 
 /** The agent's loading state: an activity glyph, a verb and a live timer from when the turn started. */
