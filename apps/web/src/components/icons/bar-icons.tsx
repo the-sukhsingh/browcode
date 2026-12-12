@@ -101,7 +101,13 @@ export const SunBarIcon = make(
   </>,
 );
 
-export const MoonBarIcon = make(<path d="M13 9.4A5.25 5.25 0 0 1 6.6 3a5.25 5.25 0 1 0 6.4 6.4Z" />);
+/**
+ * The crescent's mass sits low and to the left of its circle, so drawn as-is it jumps sideways
+ * when swapped with the centered sun. The offset moves its visual center close to (8, 8).
+ */
+export const MoonBarIcon = make(
+  <path transform="translate(0.9 -0.9)" d="M13 9.4A5.25 5.25 0 0 1 6.6 3a5.25 5.25 0 1 0 6.4 6.4Z" />,
+);
 
 export const CaretDownBarIcon = make(<path d="m4.5 6.25 3.5 3.5 3.5-3.5" />);
 
