@@ -298,7 +298,7 @@
 .dark {
   --background: #191919;
   --foreground: oklch(97% 0 0);
-  --card: oklch(17% 0 0);
+  --card: #191919;
   --card-foreground: oklch(97% 0 0);
   --popover: oklch(21% 0.006 285.885);
   --popover-foreground: oklch(97% 0 0);
@@ -320,9 +320,9 @@
   --hairline: oklch(26.9% 0 0);
   --input: oklch(32% 0 0);
   --ring: oklch(93.5% 0 0);
-  --surface: oklch(12% 0 0);
+  --surface: #191919;
   --surface-hover: oklch(26.9% 0 0);
-  --sunken: oklch(15% 0 0);
+  --sunken: #191919;
   --success: oklch(76.5% 0.177 163.223);
   --success-fg: oklch(90.5% 0.093 164.15);
   --warning: oklch(64.5% 0.168 50);
@@ -338,7 +338,7 @@
   --chart-3: oklch(76.5% 0.177 163.223);
   --chart-4: oklch(64.5% 0.168 50);
   --chart-5: oklch(57.7% 0.245 27.325);
-  --sidebar: oklch(12% 0 0);
+  --sidebar: #191919;
   --sidebar-foreground: oklch(97% 0 0);
   --sidebar-primary: color-mix(in oklch, oklch(0.5772 0.2324 260), black 10%);
   --sidebar-primary-foreground: #fff;
