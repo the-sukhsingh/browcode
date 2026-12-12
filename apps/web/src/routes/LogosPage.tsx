@@ -1,70 +1,82 @@
-import { LOGO_OPTIONS, type LogoOption } from "../components/logo-options.js";
+import { useEffect } from "react";
+import {
+  BLOCK_TOKENS,
+  BlockIcon,
+  CURRENT_FACE,
+  WORDMARK_FACES,
+  Wordmark,
+  type WordmarkFace,
+} from "../components/logo-options.js";
 
-const SIZES = [48, 32, 24, 16];
+const FONT_LINKS = [
+  "https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Michroma&display=swap",
+  "https://api.fontshare.com/v2/css?f[]=clash-grotesk@600&f[]=technor@700&f[]=satoshi@700&f[]=supreme@700&display=swap",
+];
 
-/** A review page for logo candidates: each at large size, on light and dark, small, as a lockup and as a favicon. */
+/** Grounds for the review, as tokens: white and near-black. */
+const GROUNDS = { "--ground-light": "#ffffff", "--ground-dark": "#0c0c0d" } as React.CSSProperties;
+
+function useReviewFonts() {
+  useEffect(() => {
+    for (const href of FONT_LINKS) {
+      if (document.querySelector(`link[href="${href}"]`)) continue;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      document.head.appendChild(link);
+    }
+  }, []);
+}
+
+/** Review page for the Block logo's wordmark: the name set in each candidate face, on light and dark. */
 export function LogosPage() {
+  useReviewFonts();
   return (
-    <div className="h-full overflow-y-auto bg-background text-foreground">
-      <div className="mx-auto max-w-6xl px-6 py-10">
-        <header className="mb-8 flex flex-col gap-1">
-          <h1 className="text-xl font-semibold">Logo options</h1>
-          <p className="text-sm text-muted-foreground">
-            Five flat marks. Each is shown large on light and dark, at four sizes, next to the name, and as a browser tab
-            icon. Tell me the number you like and what to change.
+    <div className="h-full overflow-y-auto bg-background text-foreground" style={{ ...GROUNDS, ...BLOCK_TOKENS }}>
+      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-10">
+        <header className="flex flex-col gap-1">
+          <h1 className="text-xl font-semibold">Block: the wordmark</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            The Block icon with the name set in five typefaces. The current face is last for comparison. Pick a number.
           </p>
         </header>
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {LOGO_OPTIONS.map((option) => (
-            <Card key={option.id} option={option} />
-          ))}
-        </div>
+        {WORDMARK_FACES.map((face) => (
+          <Candidate key={face.id} face={face} />
+        ))}
+        <Candidate face={CURRENT_FACE} />
       </div>
     </div>
   );
 }
 
-function Card({ option }: { option: LogoOption }) {
-  const { Mark } = option;
+function Candidate({ face }: { face: WordmarkFace }) {
   return (
-    <section className="flex flex-col overflow-hidden rounded-2xl bg-surface shadow-xs ring-1 ring-line">
-      <div className="grid grid-cols-2">
-        <div className="flex h-44 items-center justify-center bg-white">
-          <Mark size={104} />
-        </div>
-        <div className="flex h-44 items-center justify-center bg-[#0b0c0f]">
-          <Mark size={104} />
-        </div>
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold">
+          {face.id === 0 ? "Current" : face.id}. {face.name}
+        </h2>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          {face.why} {face.source}, free for commercial use.
+        </p>
       </div>
-
-      <div className="flex flex-col gap-4 p-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-base font-semibold">
-            {option.id}. {option.name}
-          </h2>
-          <p className="text-sm text-muted-foreground">{option.idea}</p>
-        </div>
-
-        <div className="flex items-end gap-4">
-          {SIZES.map((s) => (
-            <div key={s} className="flex flex-col items-center gap-1.5">
-              <Mark size={s} />
-              <span className="text-xs text-muted-foreground tabular-nums">{s}</span>
+      <div className="grid overflow-hidden rounded-2xl ring-1 ring-line md:grid-cols-2">
+        {(["light", "dark"] as const).map((ground) => (
+          <div
+            key={ground}
+            className="flex flex-col gap-8 p-8"
+            style={{ background: ground === "light" ? "var(--ground-light)" : "var(--ground-dark)" }}
+          >
+            <div className="flex items-center gap-3">
+              <BlockIcon size={44} />
+              <Wordmark face={face} size={38} ground={ground} />
             </div>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-background px-3 py-2 ring-1 ring-line">
-          <div className="flex items-center gap-2">
-            <Mark size={24} />
-            <span className="text-sm font-semibold">Browcode</span>
+            <div className="flex items-center gap-2">
+              <BlockIcon size={22} />
+              <Wordmark face={face} size={18} ground={ground} />
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 rounded-t-md bg-muted px-2.5 py-1 text-xs text-muted-foreground">
-            <Mark size={16} />
-            <span>Browcode</span>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );
