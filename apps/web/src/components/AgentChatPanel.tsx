@@ -24,7 +24,7 @@ import {
   Suggestions,
   TodoQueue,
 } from "@/components/agent/session-elements";
-import { ThinkingShimmer } from "@/components/agents/loading-states/thinking-shimmer";
+import { AgentProgress } from "@/components/agents/loading-states/agent-progress";
 import { ToolApproval } from "@/components/agents/tool-approval";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -98,6 +98,7 @@ export function AgentChatPanel() {
   );
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const lastIsUser = messages[messages.length - 1]?.role === "user";
+  const lastUser = [...messages].reverse().find((m) => m.role === "user");
 
   const usage = React.useMemo(() => contextUsage(allMessages, models), [allMessages, models]);
   const todos = React.useMemo(() => latestTodos(messages), [messages]);
@@ -218,9 +219,13 @@ export function AgentChatPanel() {
                   </MessageScrollerItem>
                 ))}
 
-                {isRunning && (lastIsUser || !lastAssistant) && (
+                {isRunning && (
                   <MessageScrollerItem>
-                    <WorkingLine />
+                    <RunProgress
+                      key={lastUser?.id ?? "run"}
+                      startedAt={lastUser?.createdAt}
+                      label={lastIsUser || !lastAssistant ? "Thinking" : "Working"}
+                    />
                   </MessageScrollerItem>
                 )}
               </MessageScrollerContent>
@@ -274,8 +279,11 @@ function checkpointLabel(messages: AgentMessage[], index: number) {
   return files.size > 0 ? `Checkpoint · ${files.size} file${files.size === 1 ? "" : "s"} changed` : "Checkpoint";
 }
 
-function WorkingLine() {
-  return <ThinkingShimmer className="text-sm">Working</ThinkingShimmer>;
+/** The agent's loading state: an activity glyph, a verb and a live timer from when the turn started. */
+function RunProgress({ startedAt, label }: { startedAt?: number; label: string }) {
+  // Computed once per turn (the parent keys this by the user message), then ticked by AgentProgress.
+  const [initialSeconds] = React.useState(() => (startedAt ? Math.max(0, (Date.now() - startedAt) / 1000) : 0));
+  return <AgentProgress label={label} initialSeconds={initialSeconds} className="px-0.5 py-1" />;
 }
 
 function ChatMessage({
@@ -303,7 +311,7 @@ function ChatMessage({
     );
   }
 
-  if (message.parts.length === 0) return streaming ? <WorkingLine /> : null;
+  if (message.parts.length === 0) return null;
 
   // Split the turn into text and runs of steps (reasoning + tools).
   const blocks: Array<
