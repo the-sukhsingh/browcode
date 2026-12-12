@@ -478,7 +478,7 @@ function EffortPicker({ level, onChange, modelName }: EffortPickerProps) {
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="flex w-auto flex-col items-center gap-2 px-4 pt-3 pb-3.5">
         <span className="self-start text-xs font-medium text-muted-foreground">Reasoning effort</span>
-        <ReasoningEffort value={level} onChange={(next) => onChange(next)} model={modelName} />
+        <ReasoningEffort value={level} onChange={(next) => onChange(next)} model={modelName} pinned />
         <span className="max-w-56 self-start text-xs text-muted-foreground">
           Higher effort thinks longer and uses more tokens.
         </span>

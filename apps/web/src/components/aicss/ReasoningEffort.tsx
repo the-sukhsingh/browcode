@@ -191,9 +191,12 @@ export function ReasoningEffort({
   defaultValue,
   onChange,
   model: modelLabel = MODEL,
+  pinned = false,
 }: {
   /** Text shown before the level in the label above the thumb. */
   model?: string;
+  /** Keeps the label bump open at rest instead of only while dragging. */
+  pinned?: boolean;
   /** Controlled level, as an id ("low" to "xhigh") or a stop index. */
   value?: number | ReasoningEffortLevel;
   /** Starting level when uncontrolled. Defaults to Medium. */
@@ -207,22 +210,22 @@ export function ReasoningEffort({
   const labelRef = useRef<HTMLDivElement>(null);
   const valueRef = useRef(initial);
   const displayRef = useRef(initial);
-  const openRef = useRef(0);
+  const openRef = useRef(pinned ? 1 : 0);
   const draggingRef = useRef(false);
   const settledRef = useRef(initial);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [settle, setSettle] = useState(0);
   const [display, setDisplay] = useState(initial);
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(pinned ? 1 : 0);
   const [dragging, setDragging] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [textW, setTextW] = useState(64);
   const plateauTarget = plateauFor(textW);
   const plateauRef = useRef(plateauTarget);
   const [plateauW, setPlateauW] = useState(plateauTarget);
-  const revealRef = useRef(0);
-  const [reveal, setReveal] = useState(0);
+  const revealRef = useRef(pinned ? 1 : 0);
+  const [reveal, setReveal] = useState(pinned ? 1 : 0);
   const gradId = useId().replace(/:/g, "");
 
   useIsoLayoutEffect(() => {
@@ -256,7 +259,7 @@ export function ReasoningEffort({
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const toOpen = dragging ? 1 : 0;
+    const toOpen = dragging || pinned ? 1 : 0;
     const fromOpen = openRef.current;
     const fromValue = displayRef.current;
     const targetValue = dragging ? fromValue : Math.round(valueRef.current);
@@ -291,7 +294,7 @@ export function ReasoningEffort({
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [dragging, settle]);
+  }, [dragging, settle, pinned]);
 
   /* A new controlled value glides to its stop, like a released drag. */
   const controlled = value === undefined ? null : toIndex(value, 1);
@@ -334,14 +337,14 @@ export function ReasoningEffort({
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const to = dragging ? 1 : 0;
+    const to = dragging || pinned ? 1 : 0;
     const from = revealRef.current;
     if (reduce) {
       revealRef.current = to;
       setReveal(to);
       return;
     }
-    const delay = dragging ? 85 : 0;
+    const delay = dragging && !pinned ? 85 : 0;
     const dur = dragging ? 132 : 90;
     const start = performance.now();
     let raf = 0;
@@ -359,7 +362,7 @@ export function ReasoningEffort({
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [dragging]);
+  }, [dragging, pinned]);
 
   function commit(next: number) {
     valueRef.current = next;
