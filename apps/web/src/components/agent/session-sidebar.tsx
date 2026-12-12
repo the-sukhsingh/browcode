@@ -137,15 +137,27 @@ export function SessionSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 const waiting = queued[s.id]?.length ?? 0;
                 if (confirmId === s.id) {
                   return (
-                    <li key={s.id} className="flex h-8 items-center gap-1 rounded-lg bg-danger-bg pr-1 pl-2.5 text-sm">
-                      <span className="min-w-0 flex-1 truncate text-danger-fg">Delete this chat?</span>
-                      <Button size="xs" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setConfirmId(null)}>
+                    <li
+                      key={s.id}
+                      role="alertdialog"
+                      aria-label={`Delete ${s.title}?`}
+                      className="flex h-8 items-center gap-1 rounded-lg bg-danger-bg pr-1 pl-2.5 text-sm"
+                    >
+                      <span className="min-w-0 flex-1 truncate font-medium text-danger-fg" title={s.title}>
+                        Delete chat?
+                      </span>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        className="h-6 shrink-0 px-2 text-xs text-foreground"
+                        onClick={() => setConfirmId(null)}
+                      >
                         Cancel
                       </Button>
                       <Button
                         size="xs"
-                        variant="outline"
-                        className="h-6 px-2 text-xs text-destructive"
+                        variant="destructive"
+                        className="h-6 shrink-0 px-2 text-xs"
                         onClick={() => {
                           setConfirmId(null);
                           void remove(s.id);
