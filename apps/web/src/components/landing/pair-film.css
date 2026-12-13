@@ -88,7 +88,7 @@
     color: #fff;
     font-size: 13px;
     font-weight: 500;
-    transition: filter 0.15s ease, transform 0.15s ease;
+    transition: filter 150ms var(--ease-out-snappy, cubic-bezier(0.23, 1, 0.32, 1)), transform 150ms var(--ease-out-snappy, cubic-bezier(0.23, 1, 0.32, 1));
   }
   .pf-connect[data-pressed] {
     transform: scale(0.98);

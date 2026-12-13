@@ -13,7 +13,7 @@ import { ChannelDiagram } from "@/components/landing/plots";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { isMac } from "@/lib/shortcuts";
 import { getDefaultRelayUrl, loadReconnectSession } from "@/lib/session-storage";
 import { cn } from "@/lib/utils";
@@ -188,7 +188,7 @@ export function LandingPage() {
     <div ref={scrollerRef} className="landing h-full overflow-y-auto bg-background text-foreground">
       <div ref={contentRef}>
         <header className="sticky top-0 z-30 border-b border-line bg-background/85 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-6 border-x border-line px-4 md:px-6">
+          <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-6 border-x border-line px-5 md:px-10">
             <Link
               to="/"
               className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -202,17 +202,17 @@ export function LandingPage() {
                   key={n.id}
                   type="button"
                   onClick={() => scrollToId(n.id)}
-                  className="rounded-lg px-3 py-1.5 text-sm text-muted-foreground outline-none transition-colors duration-200 hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+                  className="btn-tactile rounded-lg px-3 py-1.5 text-sm text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {n.label}
                 </button>
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-1.5">
-              <ThemeToggle />
+              <ThemeToggle className="size-9 rounded-lg hover:bg-foreground/[0.04]" />
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon" aria-label="Sections" className="md:hidden" />}
+                  render={<Button variant="ghost" size="icon" aria-label="Sections" className="btn-tactile md:hidden" />}
                 >
                   <ListIcon className="size-5" />
                 </DropdownMenuTrigger>
@@ -250,7 +250,12 @@ export function LandingPage() {
               <div className="w-full max-w-[560px]">
                 <CommandBar command={command} />
               </div>
-              <Button render={<Link to="/pair" />} nativeButton={false} variant="secondary" size="lg" className="btn-tactile">
+              <Button
+                render={<Link to="/pair" />}
+                nativeButton={false}
+                variant="secondary"
+                className="btn-tactile h-12 rounded-[14px] border border-transparent px-5 ring-0 shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]"
+              >
                 {openLabel}
               </Button>
             </div>
@@ -266,13 +271,13 @@ export function LandingPage() {
           </SectionHead>
           <div className="overflow-hidden border-b border-line px-4 pt-10 md:px-10 md:pt-14 [perspective:1800px]">
             <figure id="capture" className="landing-fade-foot origin-bottom will-change-transform">
-              <div className="overflow-hidden rounded-t-2xl bg-card ring-1 ring-line">
+              <div className="overflow-hidden rounded-t-2xl border border-transparent bg-card shadow-[var(--shadow-border)]">
                 <img
                   src="/landing/ide-editor.jpg"
                   width={2880}
                   height={1800}
                   alt="The Browcode IDE in a browser: a file tree, handshake.ts open in the editor, a terminal running git log, and the OpenCode agent panel."
-                  className="block h-auto w-full"
+                  className="block h-auto w-full rounded-t-2xl outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                   decoding="async"
                   loading="lazy"
                 />
@@ -285,7 +290,7 @@ export function LandingPage() {
               <div
                 key={s.name}
                 className={cn(
-                  "px-5 py-7 md:px-6",
+                  "px-5 py-7 md:px-10 lg:px-7 lg:first:pl-10 lg:last:pr-10",
                   i > 0 && "max-sm:border-t max-sm:border-line",
                   i % 2 === 1 && "sm:border-l sm:border-line",
                   i >= 2 && "sm:max-lg:border-t sm:max-lg:border-line",
@@ -306,7 +311,7 @@ export function LandingPage() {
           <div className="grid border-b border-line lg:grid-cols-2">
             <div className="landing-dots hidden border-r border-line lg:block">
               <div className="sticky top-14 px-10 py-10">
-                <div className="rounded-xl bg-background p-6 ring-1 ring-line">
+                <div className="rounded-2xl border border-transparent bg-background p-6 shadow-[var(--shadow-border)]">
                   <ChannelDiagram step={step} />
                 </div>
               </div>
@@ -316,12 +321,12 @@ export function LandingPage() {
                 <li
                   key={s.title}
                   data-step-index={i}
-                  className="flex flex-col justify-center border-b border-line px-5 py-12 last:border-b-0 md:px-10 lg:min-h-[64vh]"
+                  className="flex flex-col justify-center border-b border-line px-5 py-10 last:border-b-0 md:px-10 md:py-12 lg:min-h-[52vh]"
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "font-wordmark text-[56px] leading-none font-semibold tabular-nums transition-colors duration-300",
+                      "font-wordmark text-[56px] leading-none font-semibold tabular-nums transition-colors duration-200 ease-[var(--ease-out-snappy)]",
                       step === i ? "text-primary" : "text-foreground/15",
                     )}
                   >
@@ -329,8 +334,8 @@ export function LandingPage() {
                   </span>
                   <h3 className="mt-4 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] md:text-[30px]">{s.title}</h3>
                   <p className="mt-3 max-w-[50ch] text-base leading-[1.65] text-muted-foreground">{s.body}</p>
-                  <div className="landing-dots mt-8 rounded-xl p-3 ring-1 ring-line lg:hidden">
-                    <div className="rounded-lg bg-background p-2 ring-1 ring-line">
+                  <div className="landing-dots mt-8 rounded-2xl border border-transparent p-2 shadow-[var(--shadow-border)] lg:hidden">
+                    <div className="rounded-lg border border-transparent bg-background p-2 shadow-[var(--shadow-border)]">
                       <ChannelDiagram step={i} />
                     </div>
                   </div>
@@ -360,12 +365,19 @@ export function LandingPage() {
             <table className="w-full min-w-[600px] border-collapse text-left text-[15px]">
               <caption className="sr-only">What the relay, the browser and the daemon can see</caption>
               <thead>
-                <tr className="border-b border-line">
-                  <th scope="col" className="px-5 py-3 text-sm font-normal text-muted-foreground md:px-6">
+                <tr className="border-b border-line bg-sunken/50">
+                  <th scope="col" className="px-5 py-3 text-[13px] font-medium text-muted-foreground md:pl-10 md:pr-6">
                     What
                   </th>
-                  {["Relay", "Browser", "Daemon"].map((h) => (
-                    <th key={h} scope="col" className="w-[22%] border-l border-line px-5 py-3 text-sm font-medium md:px-6">
+                  {["Relay", "Browser", "Daemon"].map((h, i) => (
+                    <th
+                      key={h}
+                      scope="col"
+                      className={cn(
+                        "w-[22%] border-l border-line px-5 py-3 text-[13px] font-medium md:px-6",
+                        i === 2 && "md:pr-10",
+                      )}
+                    >
                       {h}
                     </th>
                   ))}
@@ -374,18 +386,18 @@ export function LandingPage() {
               <tbody>
                 {TRUST.map((row) => (
                   <tr key={row.what} className="border-b border-line last:border-b-0">
-                    <th scope="row" className="px-5 py-4 font-normal md:px-6">
+                    <th scope="row" className="px-5 py-3.5 font-normal md:pl-10 md:pr-6">
                       {row.what}
                     </th>
                     <TrustCell value={row.relay} />
                     <TrustCell value={row.browser} />
-                    <TrustCell value={row.daemon} />
+                    <TrustCell value={row.daemon} isLast />
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="flex items-start gap-3 border-b border-line px-5 py-5 text-sm leading-relaxed text-muted-foreground md:px-6">
+          <p className="flex items-start gap-3 border-b border-line bg-sunken/35 px-5 py-5 text-sm leading-relaxed text-muted-foreground md:px-10">
             <LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
             The daemon has the same rights as the user who started it, and so do the terminals and agents it opens.
             Treat a pairing link like an SSH login, and use a VM or container for code you do not trust.
@@ -416,7 +428,7 @@ export function LandingPage() {
                   Saved keys are written on the daemon&apos;s disk, never in the browser or the relay.
                 </Feature>
               </ul>
-              <div className="mt-auto flex items-center gap-3 border-t border-line px-5 py-4 text-sm text-muted-foreground md:px-8">
+              <div className="mt-auto flex items-center gap-3 border-t border-line px-5 py-4 text-sm text-muted-foreground md:px-10">
                 Also runs over ACP
                 {(["kiro", "gemini", "claude", "codex"] as const).map((id) => (
                   <AgentLogo key={id} id={id} className="size-[18px]" />
@@ -443,9 +455,12 @@ export function LandingPage() {
                 <li>
                   <span className="font-wordmark text-2xl font-semibold text-white">3</span>
                   <p className="mt-1">
-                    Press <Kbd className="border-white/30 bg-white/10 text-white shadow-none">{isMac ? "⌘" : "Ctrl"}</Kbd>{" "}
-                    <Kbd className="border-white/30 bg-white/10 text-white shadow-none">P</Kbd> to open a file, or ask the
-                    agent.
+                    Press{" "}
+                    <KbdGroup className="align-baseline">
+                      <Kbd className="border-white/30 bg-white/10 text-white shadow-none">{isMac ? "⌘" : "Ctrl"}</Kbd>
+                      <Kbd className="border-white/30 bg-white/10 text-white shadow-none">P</Kbd>
+                    </KbdGroup>{" "}
+                    to open a file, or ask the agent.
                   </p>
                 </li>
               </ol>
@@ -453,7 +468,12 @@ export function LandingPage() {
                 <div className="w-full max-w-[560px]">
                   <CommandBar command={command} tone="onColor" />
                 </div>
-                <Button render={<Link to="/pair" />} nativeButton={false} variant="secondary" size="lg" className="btn-tactile">
+                <Button
+                  render={<Link to="/pair" />}
+                  nativeButton={false}
+                  variant="secondary"
+                  className="btn-tactile h-12 rounded-[14px] border border-transparent px-5 ring-0 shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-20px_rgb(0_0_0/0.45)]"
+                >
                   {openLabel}
                 </Button>
               </div>
@@ -462,7 +482,7 @@ export function LandingPage() {
         </main>
 
         <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 border-x border-line px-5 py-6 text-sm text-muted-foreground md:px-6">
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 border-x border-line px-5 py-6 text-sm text-muted-foreground md:px-10">
             <span className="flex items-center gap-2 text-foreground">
               <BrowcodeMark size={20} />
               <BrowcodeWordmark className="text-base" />
@@ -527,9 +547,9 @@ function SplitWords({ text }: { text: string }) {
   );
 }
 
-function TrustCell({ value }: { value: Cell }) {
+function TrustCell({ value, isLast = false }: { value: Cell; isLast?: boolean }) {
   return (
-    <td className="border-l border-line px-5 py-4 md:px-6">
+    <td className={cn("border-l border-line px-5 py-3.5 md:px-6", isLast && "md:pr-10")}>
       {value === false ? (
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <MinusIcon className="size-4" aria-hidden="true" />
@@ -547,7 +567,7 @@ function TrustCell({ value }: { value: Cell }) {
 
 function Feature({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <li className="px-5 py-5 md:px-8">
+    <li className="px-5 py-5 md:px-10">
       <h3 className="text-[15px] font-medium">{title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</p>
     </li>
@@ -560,7 +580,7 @@ function AskCard() {
   const [picked, setPicked] = useState(0);
   return (
     <figure className="w-full max-w-[400px]">
-      <div className="rounded-xl bg-card p-5 shadow-[0_24px_48px_-28px_rgb(0_0_0/0.25)] ring-1 ring-line">
+      <div className="rounded-2xl border border-transparent bg-card p-6 shadow-[var(--shadow-border),0_20px_40px_-24px_rgb(0_0_0/0.18)]">
         <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
           <AgentLogo id="opencode" className="size-4" />
           OpenCode is asking
@@ -574,19 +594,19 @@ function AskCard() {
               role="radio"
               aria-checked={picked === i}
               onClick={() => setPicked(i)}
-              className="btn-tactile flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ring-1 ring-line outline-none transition-colors duration-200 hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-primary aria-checked:bg-primary/[0.06] aria-checked:ring-primary/60"
+              className="btn-tactile flex items-center gap-2.5 rounded-lg ps-2.5 pe-3 py-2.5 text-left text-sm ring-1 ring-line outline-none transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-primary aria-checked:bg-primary/[0.06] aria-checked:ring-primary/60"
             >
               {picked === i ? (
-                <RadioButtonIcon weight="fill" className="size-4 text-primary" />
+                <RadioButtonIcon weight="fill" className="size-4 shrink-0 text-primary" />
               ) : (
-                <CircleIcon className="size-4 text-muted-foreground" />
+                <CircleIcon className="size-4 shrink-0 text-muted-foreground" />
               )}
               {o}
             </button>
           ))}
         </div>
         <div className="mt-4 flex items-center justify-end gap-2">
-          <Button variant="outline" size="sm" type="button">
+          <Button variant="outline" size="sm" type="button" className="btn-tactile">
             Skip
           </Button>
           <Button variant="default" size="sm" type="button" className="btn-tactile">
@@ -620,19 +640,54 @@ function CommandBar({ command, tone = "plain" }: { command: string; tone?: "plai
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-xl bg-card p-1.5 pl-4 text-left text-foreground",
+        "flex items-center gap-3 rounded-[14px] border border-transparent bg-card p-1.5 pl-4 text-left text-foreground transition-shadow duration-150 ease-[var(--ease-out-snappy)]",
         tone === "plain"
-          ? "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-line"
-          : "shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)]",
+          ? "shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]"
+          : "shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-20px_rgb(0_0_0/0.45)]",
       )}
     >
       <span aria-hidden="true" className="font-mono text-sm text-muted-foreground select-none">
         $
       </span>
       <code className="min-w-0 flex-1 truncate font-mono text-[13.5px]">{command}</code>
-      <Button type="button" variant="default" onClick={() => void copy()} className="btn-tactile shrink-0">
-        {copied ? <CheckIcon /> : <CopyIcon />}
-        <span className="max-sm:sr-only">{copied ? "Copied" : "Copy Command"}</span>
+      <Button type="button" variant="default" onClick={() => void copy()} className="btn-tactile shrink-0 max-sm:size-9 max-sm:px-0">
+        <span data-icon="inline-start" className="relative grid size-4 place-items-center">
+          <CopyIcon
+            aria-hidden="true"
+            className={cn(
+              "col-start-1 row-start-1 size-4 transition-[opacity,transform,filter] duration-150 ease-[var(--ease-out-snappy)] motion-reduce:scale-100 motion-reduce:blur-none",
+              copied ? "scale-92 opacity-0 blur-[2px]" : "scale-100 opacity-100 blur-0",
+            )}
+          />
+          <CheckIcon
+            aria-hidden="true"
+            className={cn(
+              "col-start-1 row-start-1 size-4 transition-[opacity,transform,filter] duration-150 ease-[var(--ease-out-snappy)] motion-reduce:scale-100 motion-reduce:blur-none",
+              copied ? "scale-100 opacity-100 blur-0" : "scale-92 opacity-0 blur-[2px]",
+            )}
+          />
+        </span>
+        <span className="max-sm:sr-only sm:inline-grid text-center">
+          <span className="invisible col-start-1 row-start-1 select-none" aria-hidden="true">
+            Copy Command
+          </span>
+          <span
+            className={cn(
+              "col-start-1 row-start-1 transition-[opacity,filter] duration-150 ease-[var(--ease-out-snappy)] motion-reduce:blur-none",
+              copied ? "opacity-0 blur-[2px]" : "opacity-100 blur-0",
+            )}
+          >
+            Copy Command
+          </span>
+          <span
+            className={cn(
+              "col-start-1 row-start-1 transition-[opacity,filter] duration-150 ease-[var(--ease-out-snappy)] motion-reduce:blur-none",
+              copied ? "opacity-100 blur-0" : "opacity-0 blur-[2px]",
+            )}
+          >
+            Copied
+          </span>
+        </span>
       </Button>
     </div>
   );

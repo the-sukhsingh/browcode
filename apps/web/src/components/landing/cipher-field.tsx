@@ -370,7 +370,7 @@ function CipherPoster({ lines }: { lines: string[] }) {
       <pre className="absolute inset-0 m-0 overflow-hidden font-mono text-[13px] leading-[19px] text-foreground/15 select-none">
         {rows.join("\n")}
       </pre>
-      <pre className="absolute top-[10%] right-[2%] m-0 hidden max-w-[22%] overflow-hidden rounded-xl bg-background px-4 py-3 font-mono text-[12px] leading-[18px] text-primary ring-1 ring-line xl:block">
+      <pre className="absolute top-[10%] right-[2%] m-0 hidden max-w-[22%] overflow-hidden rounded-xl border border-transparent bg-background px-4 py-3 font-mono text-[12px] leading-[18px] text-primary shadow-[var(--shadow-border)] xl:block">
         {lines.slice(0, 14).join("\n")}
       </pre>
     </>
