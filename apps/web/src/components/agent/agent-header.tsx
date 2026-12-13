@@ -15,9 +15,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -43,6 +45,7 @@ export function AgentHeader({
   adapters,
   activeAdapterId,
   onSelectAdapter,
+  onManageAgents,
   isRunning,
   sessions,
   activeSession,
@@ -56,6 +59,8 @@ export function AgentHeader({
   activeAdapterId: string;
   /** Set while the chat is empty; a chat with messages keeps its agent. */
   onSelectAdapter?: (adapterId: string) => void;
+  /** Opens the Manage agents dialog. */
+  onManageAgents?: () => void;
   isRunning: boolean;
   sessions: AgentSessionSummary[];
   activeSession: AgentSessionSummary | null;
@@ -117,6 +122,12 @@ export function AgentHeader({
               ))}
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
+          {onManageAgents && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onManageAgents}>Manage agents…</DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

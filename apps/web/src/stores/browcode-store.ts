@@ -2,6 +2,7 @@ import type {
   AgentAdapterInfo,
   AgentContextAttachment,
   AgentMessage,
+  AgentAuthStatus,
   AgentMode,
   AgentModelInfo,
   AgentPermissionRequest,
@@ -188,6 +189,14 @@ export interface BrowcodeState {
   setChatsDrawerOpen: (open: boolean) => void;
   shortcutsOpen: boolean;
   setShortcutsOpen: (open: boolean) => void;
+  /** The Manage agents dialog: install state, sign-in and API keys. */
+  manageAgentsOpen: boolean;
+  setManageAgentsOpen: (open: boolean) => void;
+  /** Sign-in state per agent, by adapter id. Never holds a key. */
+  agentAuth: Record<string, AgentAuthStatus>;
+  loadAgentAuth: () => Promise<void>;
+  saveAgentApiKey: (adapterId: string, apiKey: string) => Promise<void>;
+  removeAgentApiKey: (adapterId: string) => Promise<void>;
   quickOpenVisible: boolean;
 
   // Workspace FS
@@ -308,6 +317,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   agentSidebarOpen: readStoredBool(AGENT_SIDEBAR_KEY, true),
   chatsDrawerOpen: false,
   shortcutsOpen: false,
+  manageAgentsOpen: false,
+  agentAuth: {},
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -446,6 +457,28 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   },
   setChatsDrawerOpen: (open) => set({ chatsDrawerOpen: open }),
   setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
+  setManageAgentsOpen: (open) => set({ manageAgentsOpen: open }),
+  async loadAgentAuth() {
+    const transport = get().transport;
+    if (!transport) return;
+    const res = await transport.rpc.call("agent.auth.status", {});
+    set({ agentAuth: Object.fromEntries(res.agents.map((a) => [a.adapterId, a])) });
+  },
+  async saveAgentApiKey(adapterId, apiKey) {
+    const transport = get().transport;
+    if (!transport) return;
+    const status = await transport.rpc.call("agent.auth.setApiKey", { adapterId, apiKey });
+    set((s) => ({ agentAuth: { ...s.agentAuth, [adapterId]: status } }));
+    // The agent restarted with the new key, so its availability and models may have changed.
+    await get().refreshAgentState();
+  },
+  async removeAgentApiKey(adapterId) {
+    const transport = get().transport;
+    if (!transport) return;
+    const status = await transport.rpc.call("agent.auth.clearApiKey", { adapterId });
+    set((s) => ({ agentAuth: { ...s.agentAuth, [adapterId]: status } }));
+    await get().refreshAgentState();
+  },
   setAgentPanel(patch) {
     const next = { ...get().agentPanel, ...patch };
     try {

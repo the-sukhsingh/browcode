@@ -91,6 +91,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const abortAgentPrompt = useBrowcodeStore((s) => s.abortAgentPrompt);
   const respondPermission = useBrowcodeStore((s) => s.respondPermission);
   const respondQuestion = useBrowcodeStore((s) => s.respondQuestion);
+  const setManageAgentsOpen = useBrowcodeStore((s) => s.setManageAgentsOpen);
   const setAgentMode = useBrowcodeStore((s) => s.setAgentMode);
   const setSelectedModel = useBrowcodeStore((s) => s.setSelectedModel);
 
@@ -178,6 +179,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           adapters={adapters}
           activeAdapterId={activeAdapterId}
           onSelectAdapter={allMessages.length === 0 ? chooseAgent : undefined}
+          onManageAgents={() => setManageAgentsOpen(true)}
           isRunning={isRunning}
           sessions={sessions}
           activeSession={activeSession}
@@ -349,6 +351,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
             activeId: activeAdapterId,
             locked: allMessages.length > 0,
             onSelect: chooseAgent,
+            onManage: () => setManageAgentsOpen(true),
           }}
         />
         {isEmpty && (

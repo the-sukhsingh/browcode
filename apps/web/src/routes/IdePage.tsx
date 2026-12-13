@@ -16,6 +16,7 @@ import { Files01Icon, GitBranchIcon, Search01Icon } from "@hugeicons/core-free-i
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ChatBarIcon, CodeBarIcon, FilesBarIcon, TerminalBarIcon } from "../components/icons/bar-icons.js";
 import { AgentWorkspace } from "../components/AgentWorkspace.js";
+import { ManageAgentsDialog } from "../components/ManageAgentsDialog.js";
 import { ShortcutsDialog } from "../components/ShortcutsDialog.js";
 import { useAppShortcuts } from "../hooks/use-app-shortcuts.js";
 import { StatusBar } from "../components/StatusBar.js";
@@ -118,6 +119,7 @@ export function IdePage() {
       <div className="flex h-full flex-col bg-background">
         <TopBar />
         <ShortcutsDialog />
+        <ManageAgentsDialog />
         <AgentWorkspace />
         <StatusBar />
       </div>
@@ -132,6 +134,7 @@ export function IdePage() {
     >
       <TopBar />
       <ShortcutsDialog />
+      <ManageAgentsDialog />
       <QuickOpenModal />
 
       {/* Desktop Workbench */}

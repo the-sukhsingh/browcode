@@ -30,6 +30,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -494,9 +495,11 @@ interface AgentPickerProps {
   activeId: string;
   locked: boolean;
   onSelect: (adapterId: string) => void;
+  /** Opens the Manage agents dialog. */
+  onManage?: () => void;
 }
 
-function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps) {
+function AgentPicker({ adapters, activeId, locked, onSelect, onManage }: AgentPickerProps) {
   const name = adapters.find((a) => a.id === activeId)?.displayName ?? activeId;
   const icon = <HugeiconsIcon icon={BotIcon} size={14} strokeWidth={1.5} />;
 
@@ -552,6 +555,12 @@ function AgentPicker({ adapters, activeId, locked, onSelect }: AgentPickerProps)
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
+        {onManage && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onManage}>Manage agents…</DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
