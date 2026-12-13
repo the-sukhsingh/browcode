@@ -11,10 +11,11 @@
      the terminal straddles its left edge over the file tree. */
   .pf-browser {
     position: absolute;
-    top: 36px;
+    top: 32px;
     left: 170px;
     width: 874px;
     height: 600px;
+    box-shadow: var(--ss-shadow-hero);
   }
 
   .pf-viewport {
@@ -54,6 +55,7 @@
     width: 280px;
     height: 36px;
     padding: 0 12px;
+    border: 1px solid transparent;
     border-radius: 8px;
     background: var(--ss-surface);
     box-shadow: inset 0 0 0 1px var(--ss-line);
@@ -85,6 +87,9 @@
     height: 36px;
     border-radius: 8px;
     background: var(--ss-accent);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklch, var(--ss-accent), white 28%),
+      0 1px 2px 0 rgb(0 0 0 / 0.08);
     color: #fff;
     font-size: 13px;
     font-weight: 500;

@@ -1,3 +1,4 @@
+import { AgentLogo } from "@/components/agent/agent-logo";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
 import { useTheme } from "@/lib/theme";
 import {
@@ -208,7 +209,7 @@ export function PairFilm() {
                   ) : null}
                   <section className="pf-agent">
                     <div className="pf-agent-head">
-                      <Bar w={14} h={14} r={3} tone={4} />
+                      <AgentLogo id="opencode" className="size-3.5 text-foreground" />
                       <span>OpenCode</span>
                     </div>
                     <div className="pf-thread">
