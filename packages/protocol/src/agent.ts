@@ -377,3 +377,66 @@ export const AgentLoginFinishedEventSchema = z.object({
   ok: z.boolean(),
   exitCode: z.number(),
 });
+
+/** A model provider an agent such as OpenCode can use (Anthropic, OpenAI, OpenRouter, ...). */
+export const AgentProviderMethodSchema = z.object({
+  /** Position in the provider's list of sign-in methods; sent back to start the sign-in. */
+  index: z.number(),
+  type: z.enum(["oauth", "api"]),
+  label: z.string(),
+});
+
+export const AgentProviderInfoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  connected: z.boolean(),
+  /** Where the credential comes from, when connected: a saved key, an environment variable, or config. */
+  source: z.string().optional(),
+  /** Environment variables the provider reads a key from. */
+  env: z.array(z.string()),
+  methods: z.array(AgentProviderMethodSchema),
+  modelCount: z.number(),
+});
+export type AgentProviderInfo = z.infer<typeof AgentProviderInfoSchema>;
+
+export const AgentProvidersParamsSchema = z.object({ adapterId: z.string().default("opencode") }).optional();
+
+export const AgentProviderConnectKeyParamsSchema = z.object({
+  adapterId: z.string().default("opencode"),
+  providerId: z.string().min(1),
+  apiKey: z
+    .string()
+    .trim()
+    .min(8)
+    .max(512)
+    .refine((v) => !/\s/.test(v), "An API key has no spaces or line breaks."),
+});
+
+export const AgentProviderOauthStartParamsSchema = z.object({
+  adapterId: z.string().default("opencode"),
+  providerId: z.string().min(1),
+  method: z.number().int().min(0),
+});
+
+export const AgentProviderOauthStartResultSchema = z.object({
+  /** Open this link in a browser. */
+  url: z.string(),
+  /** What to do there, for example "Enter code: ABCD-1234". */
+  instructions: z.string(),
+  /** auto: the daemon finishes by itself once the user is done. code: the user pastes a code back. */
+  mode: z.enum(["auto", "code"]),
+});
+
+export const AgentProviderOauthSubmitParamsSchema = z.object({
+  adapterId: z.string().default("opencode"),
+  providerId: z.string().min(1),
+  method: z.number().int().min(0),
+  code: z.string().trim().min(1).max(4096),
+});
+
+export const AgentProvidersChangedEventSchema = z.object({
+  adapterId: z.string(),
+  providerId: z.string(),
+  ok: z.boolean(),
+  error: z.string().optional(),
+});

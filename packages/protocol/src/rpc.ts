@@ -6,6 +6,13 @@ import {
   AgentAuthStatusSchema,
   AgentLoginFinishedEventSchema,
   AgentLoginStartParamsSchema,
+  AgentProviderConnectKeyParamsSchema,
+  AgentProviderInfoSchema,
+  AgentProviderOauthStartParamsSchema,
+  AgentProviderOauthStartResultSchema,
+  AgentProviderOauthSubmitParamsSchema,
+  AgentProvidersChangedEventSchema,
+  AgentProvidersParamsSchema,
   AgentMessageDeltaEventSchema,
   AgentMessageSchema,
   AgentModeSchema,
@@ -116,6 +123,16 @@ export const RpcMethodSchemas = {
   "agent.auth.clearApiKey": { params: AgentAuthAdapterParamsSchema, result: AgentAuthStatusSchema },
   "agent.auth.loginStart": { params: AgentLoginStartParamsSchema, result: PtyInfoSchema },
   "agent.auth.logout": { params: AgentAuthAdapterParamsSchema, result: AgentAuthStatusSchema },
+  "agent.providers.list": {
+    params: AgentProvidersParamsSchema,
+    result: z.object({ providers: z.array(AgentProviderInfoSchema) }),
+  },
+  "agent.providers.connectKey": { params: AgentProviderConnectKeyParamsSchema, result: AgentProviderInfoSchema },
+  "agent.providers.oauthStart": {
+    params: AgentProviderOauthStartParamsSchema,
+    result: AgentProviderOauthStartResultSchema,
+  },
+  "agent.providers.oauthSubmit": { params: AgentProviderOauthSubmitParamsSchema, result: OkResultSchema },
   "agent.models.list": {
     params: z.object({ adapterId: z.string().default("opencode") }).optional(),
     result: z.object({ models: z.array(AgentModelInfoSchema) }),
@@ -192,6 +209,7 @@ export const EventTopicSchemas = {
   "agent.question.resolved": AgentQuestionResolvedEventSchema,
   "agent.status": AgentStatusEventSchema,
   "agent.login.finished": AgentLoginFinishedEventSchema,
+  "agent.providers.changed": AgentProvidersChangedEventSchema,
   "agent.mode.changed": z.object({ adapterId: z.string(), mode: AgentModeSchema }),
 } as const;
 
