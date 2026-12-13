@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import * as acp from "@agentclientprotocol/sdk";
 import type {
   AgentCapabilities,
+  AgentAuthStatus,
   AgentMessage,
   AgentMessagePart,
   AgentMode,
@@ -19,6 +20,7 @@ import type {
 import { DaemonServiceError } from "../fs-service.js";
 import type { AcpAgentPreset } from "./acp-presets.js";
 import { AcpSessionStore, type StoredAcpSession } from "./acp-session-store.js";
+import { AgentKeyStore } from "./agent-key-store.js";
 import { askUserServerCommand, AskUserBridge, type AskUserRequest } from "./ask-user-bridge.js";
 import { findOnPath, killTree, needsShell, quoteForShell } from "./process-utils.js";
 import type { AgentAdapter, NormalizedAgentEvent } from "./types.js";
@@ -108,6 +110,7 @@ export class AcpAdapter implements AgentAdapter {
   constructor(
     private readonly preset: AcpAgentPreset,
     store?: AcpSessionStore,
+    private readonly keyStore: AgentKeyStore = new AgentKeyStore(),
   ) {
     this.id = preset.id;
     this.displayName = preset.displayName;
@@ -125,11 +128,76 @@ export class AcpAdapter implements AgentAdapter {
     return findOnPath(this.preset.command);
   }
 
+  /** The key the user saved in the web UI. It wins over an environment variable. */
+  private storedKey: string | undefined;
+
+  private async loadKey(): Promise<void> {
+    this.storedKey = await this.keyStore.get(this.id).catch(() => undefined);
+  }
+
   private apiKeyVar(): string | undefined {
+    if (this.storedKey) return this.preset.apiKeyEnv?.[0];
     return this.preset.apiKeyEnv?.find((name) => !!process.env[name]);
   }
 
+  /** Environment that hands the saved key to the agent under every name it may read. */
+  private keyEnv(): Record<string, string> {
+    if (!this.storedKey) return {};
+    return Object.fromEntries((this.preset.apiKeyEnv ?? []).map((name) => [name, this.storedKey!]));
+  }
+
+  async authStatus(): Promise<AgentAuthStatus> {
+    await this.loadKey();
+    const names = this.preset.apiKeyEnv ?? [];
+    const envValue = names.map((n) => process.env[n]).find((v) => !!v);
+    const value = this.storedKey ?? envValue;
+    return {
+      adapterId: this.id,
+      apiKey: {
+        supported: names.length > 0,
+        required: this.preset.requireApiKey === true,
+        source: this.storedKey ? "stored" : envValue ? "env" : "none",
+        envVars: names,
+        ...(value ? { last4: value.slice(-4) } : {}),
+        hasStored: !!this.storedKey,
+      },
+      ...(this.preset.requireApiKey ? {} : { signInHint: this.preset.signInHint }),
+    };
+  }
+
+  async setApiKey(key: string): Promise<AgentAuthStatus> {
+    if (!this.preset.apiKeyEnv?.length) {
+      throw new DaemonServiceError("AGENT_UNSUPPORTED", `${this.displayName} does not use an API key.`);
+    }
+    this.assertIdle();
+    await this.keyStore.set(this.id, key);
+    await this.applyKeyChange();
+    return this.authStatus();
+  }
+
+  async clearApiKey(): Promise<AgentAuthStatus> {
+    this.assertIdle();
+    await this.keyStore.clear(this.id);
+    await this.applyKeyChange();
+    return this.authStatus();
+  }
+
+  private assertIdle(): void {
+    for (const status of this.statuses.values()) {
+      if (status === "running" || status === "waiting_permission") {
+        throw new DaemonServiceError("AGENT_BUSY", `Stop the running ${this.displayName} chat before changing its key.`);
+      }
+    }
+  }
+
+  /** The agent reads its key when it starts, so restart it. Chats reopen with session/load. */
+  private async applyKeyChange(): Promise<void> {
+    await this.loadKey();
+    if (this.connection || this.connecting) await this.stop();
+  }
+
   async healthCheck(): Promise<{ available: boolean; version?: string; reason?: string }> {
+    await this.loadKey();
     if (!this.command()) {
       return { available: false, reason: this.preset.installHint };
     }
@@ -190,6 +258,7 @@ export class AcpAdapter implements AgentAdapter {
   private async connect(): Promise<Connection> {
     const command = this.command();
     if (!command) throw new DaemonServiceError("AGENT_UNAVAILABLE", this.preset.installHint);
+    await this.loadKey();
 
     this.stderrTail = "";
     const proc = spawn(quoteForShell(command), this.preset.args, {
@@ -197,7 +266,7 @@ export class AcpAdapter implements AgentAdapter {
       shell: needsShell(command),
       windowsHide: true,
       stdio: ["pipe", "pipe", "pipe"],
-      env: { ...process.env, ...this.preset.env },
+      env: { ...process.env, ...this.preset.env, ...this.keyEnv() },
     });
     proc.stderr?.on("data", (chunk: Buffer) => {
       this.stderrTail = (this.stderrTail + chunk.toString()).slice(-4000);

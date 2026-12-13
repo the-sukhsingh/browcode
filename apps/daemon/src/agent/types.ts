@@ -1,4 +1,5 @@
 import type {
+  AgentAuthStatus,
   AgentCapabilities,
   AgentMessage,
   AgentMode,
@@ -74,4 +75,11 @@ export interface AgentAdapter {
   }): Promise<void>;
 
   onEvent(listener: (event: NormalizedAgentEvent) => void): () => void;
+
+  /** Whether and how the agent signs in. Absent for agents that manage their own sign-in. */
+  authStatus?(): Promise<AgentAuthStatus>;
+  /** Save an API key and restart the agent so it uses it. */
+  setApiKey?(key: string): Promise<AgentAuthStatus>;
+  /** Forget the saved API key and restart the agent. */
+  clearApiKey?(): Promise<AgentAuthStatus>;
 }

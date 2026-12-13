@@ -233,6 +233,12 @@ export class RpcRouter {
 
       case "agent.adapters.list":
         return this.opts.agentHost.listAdapters();
+      case "agent.auth.status":
+        return { agents: await this.opts.agentHost.authStatus() };
+      case "agent.auth.setApiKey":
+        return this.opts.agentHost.changeApiKey(String(params.adapterId), String(params.apiKey));
+      case "agent.auth.clearApiKey":
+        return this.opts.agentHost.changeApiKey(String(params.adapterId), null);
       case "agent.models.list": {
         const adapter = await this.opts.agentHost.getReadyAdapter(
           typeof params?.adapterId === "string" ? params.adapterId : "opencode",

@@ -1,4 +1,4 @@
-import type { AgentAdapterInfo, AgentMode } from "@browcode/protocol";
+import type { AgentAdapterInfo, AgentAuthStatus, AgentMode } from "@browcode/protocol";
 import { DaemonServiceError } from "../fs-service.js";
 import type { AgentAdapter, NormalizedAgentEvent } from "./types.js";
 
@@ -66,6 +66,27 @@ export class AgentHost {
     }
 
     return { adapters: infos, mode: primaryMode };
+  }
+
+  /** Sign-in state of every agent, for the Manage agents dialog. */
+  async authStatus(): Promise<AgentAuthStatus[]> {
+    return Promise.all(
+      [...this.adapters.values()].map(
+        async (a): Promise<AgentAuthStatus> =>
+          (await a.authStatus?.()) ?? {
+            adapterId: a.id,
+            apiKey: { supported: false, required: false, source: "none", envVars: [], hasStored: false },
+          },
+      ),
+    );
+  }
+
+  /** Saves or clears an agent's key. The agent need not be installed or ready yet. */
+  async changeApiKey(adapterId: string, key: string | null): Promise<AgentAuthStatus> {
+    const adapter = this.getAdapterSync(adapterId);
+    const done = key === null ? await adapter.clearApiKey?.() : await adapter.setApiKey?.(key);
+    if (!done) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} does not use an API key.`);
+    return done;
   }
 
   async getReadyAdapter(adapterId = "opencode"): Promise<AgentAdapter> {
