@@ -47,6 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AgentMenuBody } from "./agent-menu";
+import { AgentLogo } from "./agent-logo";
 
 export interface SelectionContext {
   path: string;
@@ -502,7 +503,7 @@ interface AgentPickerProps {
 
 function AgentPicker({ adapters, activeId, locked, onSelect, onManage }: AgentPickerProps) {
   const name = adapters.find((a) => a.id === activeId)?.displayName ?? activeId;
-  const icon = <HugeiconsIcon icon={BotIcon} size={14} strokeWidth={1.5} />;
+  const icon = <AgentLogo id={activeId} className="size-3.5" />;
 
   if (locked) {
     return (

@@ -26,6 +26,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AgentMenuBody } from "./agent-menu";
+import { AgentLogo } from "./agent-logo";
 import * as React from "react";
 
 function StatusDot({ status }: { status: "ok" | "busy" | "off" }) {
@@ -92,7 +93,7 @@ export function AgentHeader({
             />
           }
         >
-          <BotIcon className="size-3.5 text-primary" />
+          <AgentLogo id={activeAdapterId} className="size-3.5" />
           {activeAdapter?.displayName ?? "OpenCode"}
           <StatusDot status={agentStatus} />
           <ChevronsUpDownIcon className="size-3 text-muted-foreground" />
