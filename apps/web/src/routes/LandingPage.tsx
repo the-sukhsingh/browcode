@@ -9,7 +9,7 @@ import { BrowcodeMark, BrowcodeWordmark } from "@/components/BrowcodeLogo";
 import { CipherField } from "@/components/landing/cipher-field";
 import { HANDSHAKE_SOURCE } from "@/components/landing/landing-source";
 import { PairFilm } from "@/components/landing/pair-film";
-import { ChannelDiagram } from "@/components/landing/plots";
+import { SessionStepsStage } from "@/components/landing/session-steps-stage";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -311,8 +311,8 @@ export function LandingPage() {
           <div className="grid border-b border-line lg:grid-cols-2">
             <div className="landing-dots hidden border-r border-line lg:block">
               <div className="sticky top-14 px-10 py-10">
-                <div className="rounded-2xl border border-transparent bg-background p-6 shadow-[var(--shadow-border)]">
-                  <ChannelDiagram step={step} />
+                <div className="overflow-hidden rounded-2xl border border-transparent bg-background shadow-[var(--shadow-border)]">
+                  <SessionStepsStage step={step} />
                 </div>
               </div>
             </div>
@@ -334,10 +334,8 @@ export function LandingPage() {
                   </span>
                   <h3 className="mt-4 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] md:text-[30px]">{s.title}</h3>
                   <p className="mt-3 max-w-[50ch] text-base leading-[1.65] text-muted-foreground">{s.body}</p>
-                  <div className="landing-dots mt-8 rounded-2xl border border-transparent p-2 shadow-[var(--shadow-border)] lg:hidden">
-                    <div className="rounded-lg border border-transparent bg-background p-2 shadow-[var(--shadow-border)]">
-                      <ChannelDiagram step={i} />
-                    </div>
+                  <div className="mx-auto mt-8 max-w-[520px] overflow-hidden rounded-2xl border border-transparent bg-background shadow-[var(--shadow-border)] lg:hidden">
+                    <SessionStepsStage step={i} />
                   </div>
                 </li>
               ))}
