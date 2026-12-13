@@ -6,6 +6,7 @@ import type {
   AgentMode,
   AgentModelInfo,
   AgentPermissionRequest,
+  AgentProviderInfo,
   AgentQuestionAnswers,
   AgentQuestionRequest,
   AgentSessionSummary,
@@ -209,6 +210,18 @@ export interface BrowcodeState {
   startAgentLogin: (adapterId: string, methodId: string) => Promise<void>;
   cancelAgentLogin: (adapterId: string) => Promise<void>;
   signOutAgent: (adapterId: string) => Promise<void>;
+  /** Model providers OpenCode can use, for the Models tab. */
+  providers: AgentProviderInfo[];
+  providersError: string | null;
+  /** The last finished provider sign-in, so the panel that started it can react. */
+  providerResult: { providerId: string; ok: boolean; error?: string; at: number } | null;
+  loadProviders: () => Promise<void>;
+  connectProviderKey: (providerId: string, apiKey: string) => Promise<void>;
+  startProviderOAuth: (
+    providerId: string,
+    method: number,
+  ) => Promise<{ url: string; instructions: string; mode: "auto" | "code" }>;
+  submitProviderOAuth: (providerId: string, method: number, code: string) => Promise<void>;
   loadAgentAuth: () => Promise<void>;
   saveAgentApiKey: (adapterId: string, apiKey: string) => Promise<void>;
   removeAgentApiKey: (adapterId: string) => Promise<void>;
@@ -336,6 +349,9 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   agentAuth: {},
   agentAuthError: null,
   agentLogins: {},
+  providers: [],
+  providersError: null,
+  providerResult: null,
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -490,7 +506,39 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       });
     }
   },
-  async startAgentLogin(adapterId, methodId) {
+  async loadProviders() {
+    const transport = get().transport;
+    if (!transport) return;
+    try {
+      const res = await transport.rpc.call("agent.providers.list", { adapterId: "opencode" }, MODELS_TIMEOUT_MS);
+      set({ providers: res.providers, providersError: null });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      set({
+        providersError: /unknown rpc method|METHOD_NOT_FOUND/i.test(message)
+          ? "The Browcode daemon on your machine is older than this page. Restart it to manage models."
+          : message,
+      });
+    }
+  },
+  async connectProviderKey(providerId, apiKey) {
+    const transport = get().transport;
+    if (!transport) return;
+    await transport.rpc.call("agent.providers.connectKey", { adapterId: "opencode", providerId, apiKey }, MODELS_TIMEOUT_MS);
+    await Promise.all([get().loadProviders(), get().refreshModels("opencode")]);
+  },
+  async startProviderOAuth(providerId, method) {
+    const transport = get().transport;
+    if (!transport) throw new Error("Not connected.");
+    return transport.rpc.call("agent.providers.oauthStart", { adapterId: "opencode", providerId, method }, MODELS_TIMEOUT_MS);
+  },
+  async submitProviderOAuth(providerId, method, code) {
+    const transport = get().transport;
+    if (!transport) return;
+    await transport.rpc.call("agent.providers.oauthSubmit", { adapterId: "opencode", providerId, method, code }, MODELS_TIMEOUT_MS);
+    set({ providerResult: { providerId, ok: true, at: Date.now() } });
+    await Promise.all([get().loadProviders(), get().refreshModels("opencode")]);
+  },  async startAgentLogin(adapterId, methodId) {
     const transport = get().transport;
     if (!transport) return;
     const info = await transport.rpc.call("agent.auth.loginStart", { adapterId, methodId });
@@ -1209,6 +1257,12 @@ function bindTransportEvents(
         perm,
       ],
     }));
+  });
+
+  transport.rpc.onEvent("agent.providers.changed", ({ providerId, ok, error }) => {
+    set({ providerResult: { providerId, ok, ...(error ? { error } : {}), at: Date.now() } });
+    void get().loadProviders();
+    if (ok) void get().refreshModels("opencode");
   });
 
   transport.rpc.onEvent("agent.login.finished", ({ adapterId, ptyId, ok }) => {

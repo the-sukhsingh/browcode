@@ -13,6 +13,7 @@ import { AgentLogo } from "@/components/agent/agent-logo";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { getLoginBacklog, subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
+import { ProvidersPanel } from "./ProvidersPanel.js";
 import { XtermInstance } from "./TerminalPanel.js";
 
 type Tone = "ok" | "warn" | "off";
@@ -47,6 +48,7 @@ export function ManageAgentsDialog() {
   const error = useBrowcodeStore((s) => s.agentAuthError);
   const load = useBrowcodeStore((s) => s.loadAgentAuth);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [tab, setTab] = React.useState<"models" | "agents">("models");
 
   React.useEffect(() => {
     if (open) void load();
@@ -61,17 +63,48 @@ export function ManageAgentsDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="h-[min(38rem,88dvh)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        className="h-[min(40rem,88dvh)] grid-rows-[auto_auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-3xl"
         aria-describedby="manage-agents-desc"
       >
-        <DialogHeader className="gap-1 border-b border-line px-5 pt-4 pb-3.5 pr-12">
-          <DialogTitle className="text-base font-semibold">Agents</DialogTitle>
+        <DialogHeader className="gap-1 px-5 pt-4 pr-12">
+          <DialogTitle className="text-base font-semibold">Models and agents</DialogTitle>
           <DialogDescription id="manage-agents-desc" className="text-pretty">
-            Agents run on the computer that runs the Browcode daemon. Sign-ins and keys stay on that computer, never in
-            this browser.
+            {tab === "models"
+              ? "Connect the services OpenCode uses for models. Keys and sign-ins are kept by OpenCode on your computer, never in this browser."
+              : "Other agents run on the computer that runs the Browcode daemon. Their sign-ins and keys stay on that computer."}
           </DialogDescription>
+          <div role="tablist" aria-label="Section" className="mt-2 -mb-px flex gap-1">
+            {(
+              [
+                ["models", "Models"],
+                ["agents", "Other agents"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                onClick={() => setTab(id)}
+                className={cn(
+                  "cursor-pointer rounded-t-md border-b-2 px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary",
+                  tab === id
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </DialogHeader>
+        <div className="border-t border-line" />
 
+        {tab === "models" ? (
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-5">
+            <ProvidersPanel />
+          </div>
+        ) : (
         <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:grid-rows-1">
           <nav
             aria-label="Agents"
@@ -102,6 +135,7 @@ export function ManageAgentsDialog() {
             )}
           </div>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );
