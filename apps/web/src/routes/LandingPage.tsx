@@ -1,14 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  CircleIcon,
-  CopyIcon,
-  ListIcon,
-  LockIcon,
-  MinusIcon,
-  RadioButtonIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, CircleIcon, CopyIcon, ListIcon, LockIcon, MinusIcon, RadioButtonIcon } from "@phosphor-icons/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -17,6 +8,7 @@ import { AgentLogo } from "@/components/agent/agent-logo";
 import { BrowcodeMark, BrowcodeWordmark } from "@/components/BrowcodeLogo";
 import { CipherField } from "@/components/landing/cipher-field";
 import { HANDSHAKE_SOURCE } from "@/components/landing/landing-source";
+import { PairFilm } from "@/components/landing/pair-film";
 import { ChannelDiagram } from "@/components/landing/plots";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -28,20 +20,12 @@ import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SECTIONS = [
-  { id: "inside", label: "What You Get" },
+const NAV = [
+  { id: "inside", label: "Workspace" },
   { id: "how", label: "How It Works" },
   { id: "security", label: "Security" },
   { id: "agents", label: "Agents" },
-  { id: "start", label: "Get Started" },
 ] as const;
-
-const FACTS = [
-  { k: "Key exchange", v: "X25519 + HMAC" },
-  { k: "Encryption", v: "AES-256-GCM" },
-  { k: "Transport", v: "WebRTC, relay fallback" },
-  { k: "Reconnect", v: "12 h token" },
-];
 
 const STEPS = [
   {
@@ -84,10 +68,10 @@ const STEPS = [
 ];
 
 const SERVES = [
-  { name: "fs.*", text: "Read, write, rename and watch files. Saves land on the daemon's disk." },
-  { name: "git.*", text: "Status, diffs, staging and commits, run by the git on that machine." },
-  { name: "pty.*", text: "Real shells through node-pty, streamed to a terminal in the page." },
-  { name: "agent.*", text: "Agent chats, models and sign-ins, and the agent's questions to you." },
+  { name: "Files", text: "Read, write, rename and watch. Saves land on the daemon's disk." },
+  { name: "Git", text: "Status, diffs, staging and commits, run by the git on that machine." },
+  { name: "Terminals", text: "Real shells through node-pty, streamed into the page." },
+  { name: "Agent", text: "OpenCode chats, models and sign-ins, and its questions to you." },
 ];
 
 type Cell = boolean | string;
@@ -154,10 +138,12 @@ export function LandingPage() {
 
       if (reduce) return;
 
+      // The one authored moment: the headline sets word by word, then the film rises into place.
       gsap
         .timeline({ defaults: { ease: "expo.out" } })
-        .from("#hero .split-w", { yPercent: 100, duration: 1, stagger: 0.05 })
-        .from("#hero [data-intro]", { y: 14, opacity: 0, duration: 0.8, stagger: 0.07 }, "-=0.7");
+        .from("#hero .split-w", { yPercent: 100, duration: 1.05, stagger: 0.06 })
+        .from("#hero [data-intro]", { y: 16, opacity: 0, duration: 0.8, stagger: 0.07 }, "-=0.75")
+        .from("#film", { y: 48, opacity: 0, duration: 1.2, clearProps: "transform" }, "-=0.6");
 
       gsap.utils.toArray<HTMLElement>("[data-split-heading]").forEach((h) => {
         gsap.from(h.querySelectorAll(".split-w"), {
@@ -169,25 +155,16 @@ export function LandingPage() {
         });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => {
-        gsap.from(el, {
-          y: 20,
-          opacity: 0,
-          duration: 0.9,
-          ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-        });
-      });
-
-      // The one scrubbed moment: the product shot settles as it comes up the page.
+      // The real capture leans back and settles as it comes up, then stays put.
       gsap.fromTo(
-        "#product-shot",
-        { scale: 0.94, yPercent: 4 },
+        "#capture",
+        { scale: 0.92, rotateX: 10, yPercent: 4 },
         {
           scale: 1,
+          rotateX: 0,
           yPercent: 0,
           ease: "none",
-          scrollTrigger: { trigger: "#product-shot", start: "top bottom", end: "top 30%", scrub: true },
+          scrollTrigger: { trigger: "#capture", start: "top bottom", end: "top 35%", scrub: true },
         },
       );
     }, content);
@@ -220,7 +197,7 @@ export function LandingPage() {
               <BrowcodeWordmark className="text-[17px]" />
             </Link>
             <nav className="ml-2 hidden items-center md:flex" aria-label="Sections">
-              {SECTIONS.slice(0, 4).map((n) => (
+              {NAV.map((n) => (
                 <button
                   key={n.id}
                   type="button"
@@ -240,7 +217,7 @@ export function LandingPage() {
                   <ListIcon className="size-5" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-44">
-                  {SECTIONS.map((n) => (
+                  {NAV.map((n) => (
                     <DropdownMenuItem key={n.id} onClick={() => scrollToId(n.id)}>
                       {n.label}
                     </DropdownMenuItem>
@@ -255,62 +232,41 @@ export function LandingPage() {
         </header>
 
         <main className="mx-auto max-w-[1200px] border-x border-line">
-          {/* Hero: the field is what the relay sees; the lens is what you see. */}
-          <section id="hero" className="relative isolate overflow-hidden">
-            <CipherField source={HANDSHAKE_SOURCE} className="landing-field-mask" />
-            <div className="relative flex min-h-[min(760px,calc(100svh-56px))] flex-col items-center justify-center px-5 pt-20 pb-16 text-center md:px-10">
-              <p data-intro className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-[13px] text-muted-foreground ring-1 ring-line">
-                <LockIcon className="size-3.5 text-primary" aria-hidden="true" />
-                End-to-end encrypted, browser to machine
-              </p>
-              <h1 className="mt-6 max-w-[14ch] text-[clamp(2.75rem,6.4vw,4.75rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance">
-                <SplitWords text="Open your machine in any browser" />
+          {/* Hero: the claim, then the product doing it */}
+          <section id="hero" className="relative overflow-hidden border-b border-line">
+            <div className="grid gap-x-12 gap-y-8 px-5 pt-16 md:px-10 md:pt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+              <h1 className="font-wordmark text-[clamp(3rem,8.2vw,6rem)] leading-[0.92] font-semibold tracking-[-0.035em]">
+                <SplitWords text="Your machine, in any browser." />
               </h1>
-              <p data-intro className="mt-6 max-w-[52ch] text-[17px] leading-[1.6] text-muted-foreground">
-                Browcode runs a small daemon next to your code and gives any browser its files, git, terminals and a
-                coding agent. Everything between the two ends sees only ciphertext, like the field around this text.
-              </p>
-              <div data-intro className="mt-9 w-full max-w-[600px]">
-                <CommandBar command={command} />
-              </div>
-              <div data-intro className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
-                <Link
-                  to="/pair"
-                  className="group inline-flex items-center gap-1.5 rounded-md text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Already running? {openLabel}
-                  <ArrowRightIcon className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </Link>
-                <span className="hidden text-muted-foreground pointer-fine:inline">Move the pointer over the field to read it.</span>
+              <div className="lg:pb-3">
+                <p data-intro className="max-w-[44ch] text-[17px] leading-[1.6] text-muted-foreground">
+                  Browcode puts a small daemon next to your code and serves its files, git, terminals and a coding
+                  agent to whatever browser you pair it with. The link is end-to-end encrypted, so nothing in between
+                  can read it.
+                </p>
               </div>
             </div>
-            <dl className="relative grid grid-cols-2 border-t border-line bg-background/80 backdrop-blur-sm md:grid-cols-4">
-              {FACTS.map((f, i) => (
-                <div
-                  key={f.k}
-                  className={cn(
-                    "px-5 py-4 md:px-6",
-                    i % 2 === 1 && "border-l border-line",
-                    i >= 2 && "max-md:border-t max-md:border-line",
-                    i === 2 && "md:border-l md:border-line",
-                    i === 3 && "md:border-l",
-                  )}
-                >
-                  <dt className="font-mono text-xs text-muted-foreground uppercase">{f.k}</dt>
-                  <dd className="mt-1 text-[15px] font-medium">{f.v}</dd>
-                </div>
-              ))}
-            </dl>
+            <div data-intro className="flex flex-wrap items-center gap-3 px-5 pt-8 md:px-10">
+              <div className="w-full max-w-[560px]">
+                <CommandBar command={command} />
+              </div>
+              <Button render={<Link to="/pair" />} nativeButton={false} variant="secondary" size="lg" className="btn-tactile">
+                {openLabel}
+              </Button>
+            </div>
+            <div id="film" className="relative mt-12 md:mt-14">
+              <PairFilm />
+            </div>
           </section>
 
-          {/* What you get */}
-          <Section id="inside" index={1} heading="Your project never leaves its machine">
+          {/* The workspace, as a real capture */}
+          <SectionHead id="inside" heading="The whole workspace, none of it copied">
             The browser holds no copy of the repository. Every click is a call to the daemon, and every change on disk
             comes back as an event, so the page always shows the real folder.
-          </Section>
-          <div className="landing-dots border-b border-line px-4 py-10 md:px-10 md:py-14">
-            <figure id="product-shot" className="origin-top will-change-transform">
-              <div className="overflow-hidden rounded-2xl bg-card shadow-[0_24px_48px_-24px_rgb(0_0_0/0.18)] ring-1 ring-line">
+          </SectionHead>
+          <div className="overflow-hidden border-b border-line px-4 pt-10 md:px-10 md:pt-14 [perspective:1800px]">
+            <figure id="capture" className="landing-fade-foot origin-bottom will-change-transform">
+              <div className="overflow-hidden rounded-t-2xl bg-card ring-1 ring-line">
                 <img
                   src="/landing/ide-editor.jpg"
                   width={2880}
@@ -318,18 +274,16 @@ export function LandingPage() {
                   alt="The Browcode IDE in a browser: a file tree, handshake.ts open in the editor, a terminal running git log, and the OpenCode agent panel."
                   className="block h-auto w-full"
                   decoding="async"
+                  loading="lazy"
                 />
               </div>
-              <figcaption className="mt-3 text-center text-[13px] text-muted-foreground">
-                Browcode editing its own repository, captured from a live peer-to-peer session.
-              </figcaption>
+              <figcaption className="sr-only">Browcode editing its own repository over a live peer-to-peer session.</figcaption>
             </figure>
           </div>
           <dl className="grid border-b border-line sm:grid-cols-2 lg:grid-cols-4">
             {SERVES.map((s, i) => (
               <div
                 key={s.name}
-                data-rise
                 className={cn(
                   "px-5 py-7 md:px-6",
                   i > 0 && "max-sm:border-t max-sm:border-line",
@@ -338,21 +292,21 @@ export function LandingPage() {
                   i === 2 && "lg:border-l lg:border-line",
                 )}
               >
-                <dt className="font-mono text-sm font-medium text-primary">{s.name}</dt>
-                <dd className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{s.text}</dd>
+                <dt className="text-[15px] font-medium">{s.name}</dt>
+                <dd className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{s.text}</dd>
               </div>
             ))}
           </dl>
 
           {/* How it works: one drawing, four states, driven by the steps beside it */}
-          <Section id="how" index={2} heading="From a folder to a session in four moves">
+          <SectionHead id="how" heading="Four moves from a folder to a session">
             There is no account and no server holding your code. A link carries a secret from the daemon to your
             browser, and everything after that is encrypted with keys only those two ends can derive.
-          </Section>
+          </SectionHead>
           <div className="grid border-b border-line lg:grid-cols-2">
             <div className="landing-dots hidden border-r border-line lg:block">
               <div className="sticky top-14 px-10 py-10">
-                <div className="rounded-xl bg-background p-3 ring-1 ring-line md:p-6">
+                <div className="rounded-xl bg-background p-6 ring-1 ring-line">
                   <ChannelDiagram step={step} />
                 </div>
               </div>
@@ -365,22 +319,16 @@ export function LandingPage() {
                   className="flex flex-col justify-center border-b border-line px-5 py-12 last:border-b-0 md:px-10 lg:min-h-[64vh]"
                 >
                   <span
+                    aria-hidden="true"
                     className={cn(
-                      "font-mono text-xs tabular-nums transition-colors duration-200",
-                      step === i ? "text-primary" : "text-muted-foreground",
+                      "font-wordmark text-[56px] leading-none font-semibold tabular-nums transition-colors duration-300",
+                      step === i ? "text-primary" : "text-foreground/15",
                     )}
                   >
-                    [ {String(i + 1).padStart(2, "0")} / 04 ]
+                    {i + 1}
                   </span>
-                  <h3
-                    className={cn(
-                      "mt-3 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] transition-opacity duration-200 md:text-[32px]",
-                      step === i ? "opacity-100" : "opacity-40",
-                    )}
-                  >
-                    {s.title}
-                  </h3>
-                  <p className="mt-4 max-w-[50ch] text-base leading-[1.65] text-muted-foreground">{s.body}</p>
+                  <h3 className="mt-4 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] md:text-[30px]">{s.title}</h3>
+                  <p className="mt-3 max-w-[50ch] text-base leading-[1.65] text-muted-foreground">{s.body}</p>
                   <div className="landing-dots mt-8 rounded-xl p-3 ring-1 ring-line lg:hidden">
                     <div className="rounded-lg bg-background p-2 ring-1 ring-line">
                       <ChannelDiagram step={i} />
@@ -391,18 +339,30 @@ export function LandingPage() {
             </ol>
           </div>
 
-          {/* Security */}
-          <Section id="security" index={3} heading="The middle sees nothing worth reading">
+          {/* Security: first what the relay sees, then who holds what */}
+          <SectionHead id="security" heading="The middle sees nothing worth reading">
             The relay introduces the two ends and forwards their frames. It never holds a key, so it can tell that you
             are connected but not what you are doing.
-          </Section>
-          <div data-rise className="overflow-x-auto border-b border-line">
+          </SectionHead>
+          <div className="relative isolate h-[360px] overflow-hidden border-b border-line bg-background md:h-[420px]">
+            <CipherField source={HANDSHAKE_SOURCE} />
+            <div className="pointer-events-none relative flex h-full flex-col justify-end bg-linear-to-r from-background from-10% via-background/70 via-35% to-transparent to-60% p-5 md:p-10">
+              <p className="max-w-[18ch] font-wordmark text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.025em]">
+                This is all the relay ever gets.
+              </p>
+              <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-muted-foreground">
+                <span className="pointer-fine:hidden">The bright patch is what your browser reads with the session key.</span>
+                <span className="hidden pointer-fine:inline">Move your pointer over it to read it the way your browser does, with the session key.</span>
+              </p>
+            </div>
+          </div>
+          <div className="overflow-x-auto border-b border-line">
             <table className="w-full min-w-[600px] border-collapse text-left text-[15px]">
               <caption className="sr-only">What the relay, the browser and the daemon can see</caption>
               <thead>
-                <tr className="border-b border-line bg-sunken/60">
-                  <th scope="col" className="px-5 py-3 font-mono text-xs font-normal text-muted-foreground uppercase md:px-6">
-                    Data
+                <tr className="border-b border-line">
+                  <th scope="col" className="px-5 py-3 text-sm font-normal text-muted-foreground md:px-6">
+                    What
                   </th>
                   {["Relay", "Browser", "Daemon"].map((h) => (
                     <th key={h} scope="col" className="w-[22%] border-l border-line px-5 py-3 text-sm font-medium md:px-6">
@@ -432,44 +392,32 @@ export function LandingPage() {
           </p>
 
           {/* Agents */}
-          <Section id="agents" index={4} heading="An agent that works where the code is">
+          <SectionHead id="agents" heading="An agent that works where the code is">
             OpenCode runs on the daemon host, so it reads the files you edit and runs commands in the same shell. You
             pick models and sign in from the page, even on a machine with no browser of its own.
-          </Section>
-          <div className="grid border-b border-line lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-            <figure data-rise className="landing-dots border-b border-line px-4 py-10 md:px-10 lg:border-r lg:border-b-0">
-              <div className="overflow-hidden rounded-xl bg-card ring-1 ring-line">
-                <img
-                  src="/landing/agent-chat.jpg"
-                  width={1176}
-                  height={1120}
-                  loading="lazy"
-                  decoding="async"
-                  alt="The Browcode agent chat: a question about why Gemini CLI shows as ready, and the agent's answer with a list of steps and a code block."
-                  className="block h-auto w-full"
-                />
-              </div>
-              <figcaption className="mt-3 text-center text-[13px] text-muted-foreground">
-                The chat panel with a sample conversation from the built-in playground.
-              </figcaption>
-            </figure>
+          </SectionHead>
+          <div className="grid border-b border-line lg:grid-cols-2">
+            <div className="landing-dots flex items-center justify-center border-b border-line px-5 py-12 md:px-10 lg:border-r lg:border-b-0">
+              <AskCard />
+            </div>
             <div className="flex flex-col">
-              <div className="border-b border-line px-5 py-8 md:px-8">
-                <AskCard />
-              </div>
               <ul className="flex flex-col divide-y divide-line">
                 <Feature title="Any Model OpenCode Supports">
                   Connect a provider with an API key or an OAuth sign-in from the Models tab.
                 </Feature>
                 <Feature title="Sign-In That Works on a VM">
-                  Device-code and terminal sign-ins run on the daemon host and stream into the page.
+                  Device-code and terminal sign-ins run on the daemon host and stream into the page, with no localhost
+                  redirect to forward.
+                </Feature>
+                <Feature title="Asks Instead of Guessing">
+                  The <Code>ask_user</Code> tool lets the agent stop for one choice, several, a yes or no, or free text.
                 </Feature>
                 <Feature title="Keys Stay on the Host">
                   Saved keys are written on the daemon&apos;s disk, never in the browser or the relay.
                 </Feature>
               </ul>
-              <div className="mt-auto flex items-center gap-3 border-t border-line px-5 py-4 text-muted-foreground md:px-8">
-                <span className="font-mono text-xs uppercase">Also over ACP</span>
+              <div className="mt-auto flex items-center gap-3 border-t border-line px-5 py-4 text-sm text-muted-foreground md:px-8">
+                Also runs over ACP
                 {(["kiro", "gemini", "claude", "codex"] as const).map((id) => (
                   <AgentLogo key={id} id={id} className="size-[18px]" />
                 ))}
@@ -477,44 +425,38 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Get started */}
-          <Section id="start" index={5} heading="One command, then a link">
-            Any machine with Node 20 or newer can host a workspace. Git is optional and only needed for the git panel.
-          </Section>
-          <ol className="grid border-b border-line md:grid-cols-3">
-            {[
-              <>Run the daemon in your project folder.</>,
-              <>Open the link it prints, or paste the code on the pairing page.</>,
-              <>
-                Press <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd> <Kbd>P</Kbd> to open a file, or ask the agent.
-              </>,
-            ].map((body, i) => (
-              <li
-                key={i}
-                data-rise
-                className={cn("px-5 py-7 md:px-6", i > 0 && "max-md:border-t max-md:border-line md:border-l md:border-line")}
-              >
-                <span className="font-mono text-xs text-muted-foreground">[ {String(i + 1).padStart(2, "0")} ]</span>
-                <p className="mt-2 text-[15px] leading-relaxed">{body}</p>
-              </li>
-            ))}
-          </ol>
-          <section className="relative isolate overflow-hidden">
-            <CipherField source={HANDSHAKE_SOURCE} className="landing-field-mask" />
-            <div className="relative flex flex-col items-center px-5 py-20 text-center md:py-24">
-              <div className="w-full max-w-[600px]">
-                <CommandBar command={command} />
+          {/* Close: the one colour field on the page */}
+          <section id="start" className="relative overflow-hidden bg-primary text-primary-foreground">
+            <div className="relative px-5 py-20 md:px-10 md:py-28">
+              <h2 data-split-heading className="max-w-[12ch] font-wordmark text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.035em]">
+                <SplitWords text="Open your machine." />
+              </h2>
+              <ol className="mt-10 grid max-w-[860px] gap-6 text-[15px] leading-relaxed text-white/85 md:grid-cols-3">
+                <li>
+                  <span className="font-wordmark text-2xl font-semibold text-white">1</span>
+                  <p className="mt-1">Run the daemon in your project folder, on any machine with Node 20 or newer.</p>
+                </li>
+                <li>
+                  <span className="font-wordmark text-2xl font-semibold text-white">2</span>
+                  <p className="mt-1">Open the link it prints, or paste the code on the pairing page.</p>
+                </li>
+                <li>
+                  <span className="font-wordmark text-2xl font-semibold text-white">3</span>
+                  <p className="mt-1">
+                    Press <Kbd className="border-white/30 bg-white/10 text-white shadow-none">{isMac ? "⌘" : "Ctrl"}</Kbd>{" "}
+                    <Kbd className="border-white/30 bg-white/10 text-white shadow-none">P</Kbd> to open a file, or ask the
+                    agent.
+                  </p>
+                </li>
+              </ol>
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                <div className="w-full max-w-[560px]">
+                  <CommandBar command={command} tone="onColor" />
+                </div>
+                <Button render={<Link to="/pair" />} nativeButton={false} variant="secondary" size="lg" className="btn-tactile">
+                  {openLabel}
+                </Button>
               </div>
-              <Button
-                render={<Link to="/pair" />}
-                nativeButton={false}
-                variant="secondary"
-                size="lg"
-                className="btn-tactile mt-5"
-              >
-                {openLabel}
-                <ArrowRightIcon className="size-4" />
-              </Button>
             </div>
           </section>
         </main>
@@ -539,24 +481,19 @@ export function LandingPage() {
   );
 }
 
-/** A section head: index tag, heading and lede, centred between the column rails. */
-function Section({ id, index, heading, children }: { id: string; index: number; heading: string; children: React.ReactNode }) {
-  const label = SECTIONS[index - 1]?.label ?? "";
+/** A section head: heading on the left, lede on the right, between the column rails. */
+function SectionHead({ id, heading, children }: { id: string; heading: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="relative border-b border-line px-5 pt-20 pb-14 text-center md:px-10 md:pt-24">
+    <section
+      id={id}
+      className="relative grid gap-x-12 gap-y-5 border-b border-line px-5 pt-20 pb-12 md:px-10 md:pt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end"
+    >
       <Cross className="-top-[5px] -left-[5px]" />
       <Cross className="-top-[5px] -right-[5px]" />
-      <p className="font-mono text-xs text-muted-foreground uppercase">
-        <span className="text-primary">[ {String(index + 1).padStart(2, "0")} / 06 ]</span>
-        <span className="mx-2">·</span>
-        {label}
-      </p>
-      <h2 data-split-heading className="mx-auto mt-5 max-w-[18ch] text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+      <h2 data-split-heading className="max-w-[18ch] font-wordmark text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1] font-semibold tracking-[-0.03em] text-balance">
         <SplitWords text={heading} />
       </h2>
-      <p data-rise className="mx-auto mt-5 max-w-[60ch] text-base leading-[1.65] text-muted-foreground">
-        {children}
-      </p>
+      <p className="max-w-[46ch] text-base leading-[1.65] text-muted-foreground lg:pb-1.5">{children}</p>
     </section>
   );
 }
@@ -622,8 +559,8 @@ function AskCard() {
   const options = ["Vitest", "Jest", "Node test runner"];
   const [picked, setPicked] = useState(0);
   return (
-    <figure className="flex flex-col gap-3">
-      <div className="rounded-xl bg-card p-5 ring-1 ring-line">
+    <figure className="w-full max-w-[400px]">
+      <div className="rounded-xl bg-card p-5 shadow-[0_24px_48px_-28px_rgb(0_0_0/0.25)] ring-1 ring-line">
         <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
           <AgentLogo id="opencode" className="size-4" />
           OpenCode is asking
@@ -657,9 +594,7 @@ function AskCard() {
           </Button>
         </div>
       </div>
-      <figcaption className="text-[13px] leading-relaxed text-muted-foreground">
-        The <Code>ask_user</Code> tool lets the agent stop and ask: one choice, several, yes or no, or free text.
-      </figcaption>
+      <figcaption className="mt-3 text-center text-[13px] text-muted-foreground">Pick one: the list is live, nothing is sent.</figcaption>
     </figure>
   );
 }
@@ -671,7 +606,7 @@ function Code({ children }: { children: React.ReactNode }) {
 }
 
 /** The command, set like an input with its one action, as the page's primary control. */
-function CommandBar({ command }: { command: string }) {
+function CommandBar({ command, tone = "plain" }: { command: string; tone?: "plain" | "onColor" }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -683,7 +618,14 @@ function CommandBar({ command }: { command: string }) {
     }
   };
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-card p-1.5 pl-4 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-line">
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-xl bg-card p-1.5 pl-4 text-left text-foreground",
+        tone === "plain"
+          ? "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-line"
+          : "shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)]",
+      )}
+    >
       <span aria-hidden="true" className="font-mono text-sm text-muted-foreground select-none">
         $
       </span>

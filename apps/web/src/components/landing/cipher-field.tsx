@@ -244,7 +244,7 @@ export function CipherField({ source, className }: { source: string; className?:
     ro.observe(host);
 
     // Lens: follows a fine pointer, drifts on its own otherwise. Positions are CSS px.
-    const target = { x: width * 0.5, y: height * 0.82 };
+    const target = { x: width * 0.7, y: height * 0.5 };
     const lens = { x: target.x, y: target.y };
     let pointerActive = false;
     let idleSince = 0;
@@ -275,8 +275,8 @@ export function CipherField({ source, className }: { source: string; className?:
       raf = 0;
       const t = (now - start) / 1000;
       if (!pointerActive || now - idleSince > 4000) {
-        target.x = width * (0.5 + 0.38 * Math.sin(t * 0.17));
-        target.y = height * (0.52 + 0.3 * Math.sin(t * 0.29 + 1.2));
+        target.x = width * (0.7 + 0.18 * Math.sin(t * 0.17));
+        target.y = height * (0.5 + 0.22 * Math.sin(t * 0.29 + 1.2));
       }
       lens.x += (target.x - lens.x) * 0.12;
       lens.y += (target.y - lens.y) * 0.12;

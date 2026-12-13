@@ -510,14 +510,9 @@ svg {
   display: inline-block;
   will-change: transform;
 }
-/* The ciphertext field thins out behind the copy so the text keeps its contrast. */
-.landing-field-mask {
-  mask-image: radial-gradient(ellipse 44% 40% at 50% 46%, transparent 45%, #000 100%);
-}
-@media (max-width: 767px) {
-  .landing-field-mask {
-    mask-image: linear-gradient(to bottom, #000, transparent 30%, transparent 75%, #000);
-  }
+/* The real capture fades out at its foot instead of being cut by the section rule. */
+.landing-fade-foot {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
 }
 /* A faint dot stage under product captures and the diagram. */
 .landing-dots {
