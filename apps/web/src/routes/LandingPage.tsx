@@ -7,7 +7,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { AgentLogo } from "@/components/agent/agent-logo";
 import { BrowcodeMark, BrowcodeWordmark } from "@/components/BrowcodeLogo";
 import { CipherField } from "@/components/landing/cipher-field";
-import { DitherField, HeroDither } from "@/components/landing/dither-field";
+import { DitherField } from "@/components/landing/dither-field";
 import { HANDSHAKE_SOURCE } from "@/components/landing/landing-source";
 import { PairFilm } from "@/components/landing/pair-film";
 import { SessionStepsStage } from "@/components/landing/session-steps-stage";
@@ -237,36 +237,31 @@ export function LandingPage() {
         <main className="mx-auto max-w-[1200px] border-x border-line">
           {/* Hero: the claim, then the product doing it */}
           <section id="hero" className="relative overflow-hidden border-b border-line">
-            <div className="grid gap-x-12 gap-y-8 px-5 pt-16 md:px-10 md:pt-24 xl:grid-cols-[minmax(0,1fr)_296px] xl:items-end">
-              <div>
-                <h1 className="max-w-[14ch] font-wordmark text-[clamp(2.85rem,6.8vw,5.25rem)] leading-[0.94] font-semibold tracking-[-0.035em] text-balance">
-                  <SplitWords text="Your machine, in any browser." />
-                </h1>
-                <p data-intro className="mt-6 max-w-[54ch] text-[16px] leading-[1.6] text-muted-foreground md:text-[17px]">
-                  Browcode puts a small daemon next to your code and serves its files, git, terminals and a coding
-                  agent to whatever browser you pair it with. The link is end-to-end encrypted, so nothing in between
-                  can read it.
-                </p>
-                <div data-intro className="mt-8 flex flex-wrap items-center gap-3">
-                  <div className="w-full sm:w-auto sm:max-w-[680px]">
-                    <CommandBar command={command} />
-                  </div>
-                  <Button
-                    render={<Link to="/pair" />}
-                    nativeButton={false}
-                    variant="outline"
-                    className="btn-tactile h-12 rounded-[14px] border border-transparent ps-5 pe-4 text-sm ring-line hover:bg-foreground/[0.03] hover:ring-foreground/20"
-                  >
-                    <span>{openLabel}</span>
-                    <ArrowRightIcon
-                      aria-hidden="true"
-                      className="size-4 text-muted-foreground transition-transform duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5"
-                    />
-                  </Button>
+            <div className="px-5 pt-16 md:px-10 md:pt-24">
+              <h1 className="max-w-[14ch] font-wordmark text-[clamp(2.85rem,6.8vw,5.25rem)] leading-[0.94] font-semibold tracking-[-0.035em] text-balance">
+                <SplitWords text="Your machine, in any browser." />
+              </h1>
+              <p data-intro className="mt-6 max-w-[54ch] text-[16px] leading-[1.6] text-muted-foreground md:text-[17px]">
+                Browcode puts a small daemon next to your code and serves its files, git, terminals and a coding agent
+                to whatever browser you pair it with. The link is end-to-end encrypted, so nothing in between can read
+                it.
+              </p>
+              <div data-intro className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="w-full sm:w-auto sm:max-w-[680px]">
+                  <CommandBar command={command} />
                 </div>
-              </div>
-              <div data-intro className="hidden justify-end xl:flex">
-                <HeroDither />
+                <Button
+                  render={<Link to="/pair" />}
+                  nativeButton={false}
+                  variant="outline"
+                  className="btn-tactile h-12 rounded-[14px] border border-transparent ps-5 pe-4 text-sm ring-line hover:bg-foreground/[0.03] hover:ring-foreground/20"
+                >
+                  <span>{openLabel}</span>
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground transition-transform duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5"
+                  />
+                </Button>
               </div>
             </div>
             <div id="film" className="relative mt-12 md:mt-16">
