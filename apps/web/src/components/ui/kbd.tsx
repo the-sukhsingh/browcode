@@ -1,11 +1,12 @@
-﻿import { cn } from "cn"
+import { cn } from "cn"
 
+/** A key cap: a raised key with a hard bottom edge, so combos read as keys and not as chips. */
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans ring-1 ring-line text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex h-[22px] w-fit min-w-[22px] items-center justify-center gap-1 rounded-[6px] border border-line bg-card px-1.5 font-sans text-[11px] leading-none font-medium tracking-wide text-foreground/75 tabular-nums shadow-[0_1px_0_0_var(--line)] select-none in-data-[slot=tooltip-content]:border-background/20 in-data-[slot=tooltip-content]:bg-background/15 in-data-[slot=tooltip-content]:text-background in-data-[slot=tooltip-content]:shadow-none [&_svg:not([class*='size-'])]:size-3",
         className
       )}
       {...props}
@@ -13,9 +14,10 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   )
 }
 
-function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
+/** Keys pressed together, with room between the caps. */
+function KbdGroup({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <kbd
+    <span
       data-slot="kbd-group"
       className={cn("inline-flex items-center gap-1", className)}
       {...props}

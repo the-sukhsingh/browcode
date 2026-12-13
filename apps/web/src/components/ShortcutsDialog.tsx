@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { SHORTCUTS } from "../lib/shortcuts.js";
 import { useBrowcodeStore } from "../stores/browcode-store.js";
 
@@ -17,24 +17,24 @@ export function ShortcutsDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
           <DialogDescription>{mode === "agent" ? "Agent mode" : "IDE mode"}</DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto">
+        <div className="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain px-1 pb-1">
           {[...groups.entries()].map(([group, items]) => (
             <section key={group}>
-              <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">{group}</h3>
+              <h3 className="mb-1 text-xs font-medium text-muted-foreground">{group}</h3>
               <ul className="flex flex-col">
                 {items.map((s) => (
-                  <li key={s.id} className="flex h-8 items-center justify-between gap-3 text-sm">
+                  <li key={s.id} className="flex min-h-9 items-center justify-between gap-4 border-b border-line/60 py-1.5 text-sm last:border-b-0">
                     <span>{s.label}</span>
-                    <span className="flex shrink-0 items-center gap-0.5">
+                    <KbdGroup className="shrink-0">
                       {s.keys.map((k, i) => (
                         <Kbd key={`${k}${i}`}>{k}</Kbd>
                       ))}
-                    </span>
+                    </KbdGroup>
                   </li>
                 ))}
               </ul>

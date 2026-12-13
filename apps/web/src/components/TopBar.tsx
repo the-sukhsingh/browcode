@@ -9,7 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { shortcutKeys } from "../lib/shortcuts.js";
@@ -152,7 +152,7 @@ export function TopBar() {
           >
             <SearchBarIcon className="size-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate text-left">Search files</span>
-            <span className="hidden items-center gap-0.5 sm:flex">
+            <span className="hidden items-center gap-1 sm:flex">
               <Kbd>Ctrl</Kbd>
               <Kbd>P</Kbd>
             </span>
@@ -208,11 +208,11 @@ export function TopBar() {
               </TooltipTrigger>
               <TooltipContent>
                 Keyboard shortcuts
-                <span className="ml-2 inline-flex items-center gap-0.5">
+                <KbdGroup className="ml-2">
                   {(shortcutKeys("shortcuts", appMode) ?? []).map((k, i) => (
                     <Kbd key={`${k}${i}`}>{k}</Kbd>
                   ))}
-                </span>
+                </KbdGroup>
               </TooltipContent>
             </Tooltip>
             <Tooltip>
@@ -274,11 +274,11 @@ function PanelToggle({
       <TooltipContent>
         {pressed ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
         {shortcut && (
-          <span className="ml-2 inline-flex items-center gap-0.5">
+          <KbdGroup className="ml-2">
             {shortcut.map((k, i) => (
               <Kbd key={`${k}${i}`}>{k}</Kbd>
             ))}
-          </span>
+          </KbdGroup>
         )}
       </TooltipContent>
     </Tooltip>
