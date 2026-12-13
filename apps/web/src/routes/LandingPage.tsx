@@ -7,7 +7,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { AgentLogo } from "@/components/agent/agent-logo";
 import { BrowcodeMark, BrowcodeWordmark } from "@/components/BrowcodeLogo";
 import { CipherField } from "@/components/landing/cipher-field";
-import { DitherField } from "@/components/landing/dither-field";
+import { DitherField, HeroDither } from "@/components/landing/dither-field";
 import { HANDSHAKE_SOURCE } from "@/components/landing/landing-source";
 import { PairFilm } from "@/components/landing/pair-film";
 import { SessionStepsStage } from "@/components/landing/session-steps-stage";
@@ -265,25 +265,9 @@ export function LandingPage() {
                   </Button>
                 </div>
               </div>
-              <dl data-intro className="hidden divide-y divide-line border-y border-line text-[13px] xl:block">
-                {[
-                  ["Transport", "WebRTC · WS"],
-                  ["Cipher", "AES-256-GCM"],
-                  ["Handshake", "X25519 · HKDF"],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-muted-foreground">{k}</dt>
-                    <dd className="font-mono text-[12.5px] text-foreground">{v}</dd>
-                  </div>
-                ))}
-                <div className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="text-muted-foreground">Relay</dt>
-                  <dd className="inline-flex items-center gap-2 font-mono text-[12.5px] text-foreground">
-                    <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-                    Zero-knowledge
-                  </dd>
-                </div>
-              </dl>
+              <div data-intro className="hidden justify-end xl:flex">
+                <HeroDither />
+              </div>
             </div>
             <div id="film" className="relative mt-12 md:mt-16">
               <PairFilm />
