@@ -7,6 +7,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { AgentLogo } from "@/components/agent/agent-logo";
 import { BrowcodeMark, BrowcodeWordmark } from "@/components/BrowcodeLogo";
 import { CipherField } from "@/components/landing/cipher-field";
+import { DitherField } from "@/components/landing/dither-field";
 import { HANDSHAKE_SOURCE } from "@/components/landing/landing-source";
 import { PairFilm } from "@/components/landing/pair-film";
 import { SessionStepsStage } from "@/components/landing/session-steps-stage";
@@ -441,6 +442,7 @@ export function LandingPage() {
 
           {/* Close: the one colour field on the page */}
           <section id="start" className="relative overflow-hidden bg-primary text-primary-foreground">
+            <DitherField />
             <div className="relative px-5 py-20 md:px-10 md:py-28">
               <h2 data-split-heading className="max-w-[12ch] font-wordmark text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.035em]">
                 <SplitWords text="Open your machine." />
