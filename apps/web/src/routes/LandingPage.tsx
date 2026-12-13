@@ -253,8 +253,8 @@ export function LandingPage() {
                 <Button
                   render={<Link to="/pair" />}
                   nativeButton={false}
-                  variant="secondary"
-                  className="btn-tactile h-12 rounded-[14px] border border-transparent bg-linear-to-b from-white to-[#f2f2f4] ps-5 pe-4 text-sm text-foreground ring-1 ring-black/12 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.9),0_1px_2px_0_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.06)] hover:from-white hover:to-[#eaeaed] hover:ring-black/18 dark:from-[#2b2b2f] dark:to-[#202023] dark:ring-white/12 dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_1px_3px_0_rgb(0_0_0/0.35)] dark:hover:from-[#323237] dark:hover:to-[#252529] dark:hover:ring-white/18"
+                  variant="ghost"
+                  className="btn-tactile h-12 rounded-[14px] bg-linear-to-b from-white to-[#ececef] ps-5 pe-4 text-sm text-foreground ring-0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.95),0_1px_3px_0_rgb(0_0_0/0.08),0_4px_12px_-4px_rgb(0_0_0/0.08)] hover:from-white hover:to-[#e2e2e7] dark:from-[#2c2c30] dark:to-[#202024] dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_2px_6px_0_rgb(0_0_0/0.35)] dark:hover:from-[#333338] dark:hover:to-[#252529]"
                 >
                   <span>{openLabel}</span>
                   <ArrowRightIcon
