@@ -6,7 +6,9 @@
     --ss-font: Geist, Inter, -apple-system, BlinkMacSystemFont, sans-serif;
     --ss-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     overflow: hidden;
-    background: var(--ss-canvas);
+    background:
+      radial-gradient(80% 70% at 88% 12%, color-mix(in oklch, var(--primary) 5%, transparent), transparent 72%),
+      var(--ss-canvas);
   }
 
   /* Hero Browser (fills right & bottom, bled cleanly off stage; left margin reserved for satellites) */

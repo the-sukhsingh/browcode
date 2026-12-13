@@ -529,12 +529,6 @@ svg {
 .landing-fade-foot {
   mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
 }
-/* A faint dot stage under product captures and the diagram. */
-.landing-dots {
-  background-color: var(--sunken);
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--foreground), transparent 86%) 1px, transparent 0);
-  background-size: 16px 16px;
-}
 /* The "how it works" diagram (components/landing/plots.tsx). */
 .plot text {
   font-family: var(--font-mono);

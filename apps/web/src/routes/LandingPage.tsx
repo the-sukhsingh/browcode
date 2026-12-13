@@ -313,7 +313,7 @@ export function LandingPage() {
             browser, and everything after that is encrypted with keys only those two ends can derive.
           </SectionHead>
           <div className="grid border-b border-line lg:grid-cols-2">
-            <div className="landing-dots hidden border-r border-line lg:block">
+            <div className="hidden border-r border-line lg:block">
               <div className="sticky top-14 px-10 py-10">
                 <div className="overflow-hidden rounded-2xl border border-transparent bg-background shadow-[var(--shadow-border)]">
                   <SessionStepsStage step={step} />
@@ -411,7 +411,7 @@ export function LandingPage() {
             pick models and sign in from the page, even on a machine with no browser of its own.
           </SectionHead>
           <div className="grid border-b border-line lg:grid-cols-2">
-            <div className="landing-dots flex items-center justify-center border-b border-line px-5 py-12 md:px-10 lg:border-r lg:border-b-0">
+            <div className="flex items-center justify-center border-b border-line bg-sunken/55 px-5 py-12 md:px-10 lg:border-r lg:border-b-0 dark:bg-white/[0.02]">
               <AskCard />
             </div>
             <div className="flex flex-col">
