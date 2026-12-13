@@ -308,3 +308,39 @@ export const AgentStatusEventSchema = z.object({
   status: z.enum(["idle", "running", "waiting_permission", "error"]),
   error: z.string().optional(),
 });
+
+export const AgentApiKeyStatusSchema = z.object({
+  /** False for agents that manage their own sign-in (OpenCode). */
+  supported: z.boolean(),
+  /** True when the agent cannot run without a key (Claude, Codex). */
+  required: z.boolean(),
+  /** Where the key in use comes from. A saved key wins over an environment variable. */
+  source: z.enum(["stored", "env", "none"]),
+  /** Environment variable names the agent reads, for display. */
+  envVars: z.array(z.string()),
+  /** Last four characters of the key in use. The key itself is never sent to the browser. */
+  last4: z.string().optional(),
+  /** A saved key exists, even when an environment variable is also set. */
+  hasStored: z.boolean(),
+});
+export type AgentApiKeyStatus = z.infer<typeof AgentApiKeyStatusSchema>;
+
+export const AgentAuthStatusSchema = z.object({
+  adapterId: z.string(),
+  apiKey: AgentApiKeyStatusSchema,
+  /** How to sign in without a key, in words. Absent when the agent only runs with a key. */
+  signInHint: z.string().optional(),
+});
+export type AgentAuthStatus = z.infer<typeof AgentAuthStatusSchema>;
+
+export const AgentAuthSetApiKeyParamsSchema = z.object({
+  adapterId: z.string(),
+  apiKey: z
+    .string()
+    .trim()
+    .min(8)
+    .max(512)
+    .refine((v) => !/\s/.test(v), "An API key has no spaces or line breaks."),
+});
+
+export const AgentAuthAdapterParamsSchema = z.object({ adapterId: z.string() });

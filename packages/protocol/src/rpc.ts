@@ -1,6 +1,9 @@
 import { z } from "zod";
 import {
   AgentAdapterInfoSchema,
+  AgentAuthAdapterParamsSchema,
+  AgentAuthSetApiKeyParamsSchema,
+  AgentAuthStatusSchema,
   AgentMessageDeltaEventSchema,
   AgentMessageSchema,
   AgentModeSchema,
@@ -103,6 +106,12 @@ export const RpcMethodSchemas = {
     params: EmptyParamsSchema,
     result: z.object({ adapters: z.array(AgentAdapterInfoSchema), mode: AgentModeSchema }),
   },
+  "agent.auth.status": {
+    params: EmptyParamsSchema,
+    result: z.object({ agents: z.array(AgentAuthStatusSchema) }),
+  },
+  "agent.auth.setApiKey": { params: AgentAuthSetApiKeyParamsSchema, result: AgentAuthStatusSchema },
+  "agent.auth.clearApiKey": { params: AgentAuthAdapterParamsSchema, result: AgentAuthStatusSchema },
   "agent.models.list": {
     params: z.object({ adapterId: z.string().default("opencode") }).optional(),
     result: z.object({ models: z.array(AgentModelInfoSchema) }),
