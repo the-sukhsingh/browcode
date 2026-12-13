@@ -1,4 +1,4 @@
-﻿import { parsePairingFragment } from "@browcode/crypto";
+import { parsePairingFragment } from "@browcode/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BrowcodeMark } from "../components/BrowcodeLogo.js";
@@ -60,7 +60,7 @@ export function ConnectPage() {
             <p className="select-text text-xs text-danger-fg">{error}</p>
             <button
               type="button"
-              onClick={() => void navigate({ to: "/" })}
+              onClick={() => void navigate({ to: "/pair" })}
               className="btn-tactile kumo-btn-primary h-9 rounded-lg px-3 text-base font-medium"
             >
               Back to Connect

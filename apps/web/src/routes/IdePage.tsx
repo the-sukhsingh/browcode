@@ -62,7 +62,7 @@ export function IdePage() {
       if (!cancelled) {
         setRestoring(false);
         if (!ok) {
-          void navigate({ to: "/", replace: true });
+          void navigate({ to: "/pair", replace: true });
         }
       }
     })();
