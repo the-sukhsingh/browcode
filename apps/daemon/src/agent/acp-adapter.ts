@@ -11,6 +11,7 @@ import type {
   AgentMode,
   AgentModelInfo,
   AgentPromptSendParams,
+  AgentQuestionAnswers,
   AgentSessionSummary,
   AgentToolCallPart,
   AgentToolDiff,
@@ -18,6 +19,7 @@ import type {
 import { DaemonServiceError } from "../fs-service.js";
 import type { AcpAgentPreset } from "./acp-presets.js";
 import { AcpSessionStore, type StoredAcpSession } from "./acp-session-store.js";
+import { askUserServerCommand, AskUserBridge, type AskUserRequest } from "./ask-user-bridge.js";
 import { findOnPath, killTree, needsShell, quoteForShell } from "./process-utils.js";
 import type { AgentAdapter, NormalizedAgentEvent } from "./types.js";
 
@@ -38,6 +40,12 @@ interface PendingPermission {
   sessionId: string;
   options: acp.PermissionOption[];
   resolve: (res: acp.RequestPermissionResponse) => void;
+}
+
+/** A question the agent asked through ask_user, waiting for the user. */
+interface PendingQuestion {
+  sessionId: string;
+  resolve: (answers: AgentQuestionAnswers | null) => void;
 }
 
 /** Live state of one chat while Browcode has it in memory. */
@@ -89,6 +97,11 @@ export class AcpAdapter implements AgentAdapter {
   private readonly live = new Map<string, Live>();
   private readonly statuses = new Map<string, Status>();
   private readonly permissions = new Map<string, PendingPermission>();
+  /** Serves the ask_user tool the agent gets as an MCP server. */
+  private readonly askBridge = new AskUserBridge();
+  /** Which chat each ask_user MCP server instance belongs to. */
+  private readonly bridgeSessions = new Map<string, string>();
+  private readonly questions = new Map<string, PendingQuestion>();
   /** Chats being replayed by session/load; their updates are history Browcode already has. */
   private readonly replaying = new Set<string>();
 
@@ -140,6 +153,8 @@ export class AcpAdapter implements AgentAdapter {
       p.resolve({ outcome: { outcome: "cancelled" } });
       this.permissions.delete(id);
     }
+    this.cancelQuestions();
+    this.bridgeSessions.clear();
     const current = this.connection;
     this.connection = null;
     this.connecting = null;
@@ -159,6 +174,7 @@ export class AcpAdapter implements AgentAdapter {
     }
     this.live.clear();
     this.statuses.clear();
+    await this.askBridge.close();
   }
 
   private ensureConnection(): Promise<Connection> {
@@ -236,6 +252,7 @@ export class AcpAdapter implements AgentAdapter {
       p.resolve({ outcome: { outcome: "cancelled" } });
       this.permissions.delete(id);
     }
+    this.cancelQuestions();
     for (const [sessionId, status] of this.statuses) {
       if (status === "running" || status === "waiting_permission") {
         this.setStatus(sessionId, "error", `${this.displayName} exited (code ${code ?? "?"}). ${this.stderrTail.trim().slice(-500)}`);
@@ -300,12 +317,16 @@ export class AcpAdapter implements AgentAdapter {
 
   async createSession(opts?: { title?: string }): Promise<AgentSessionSummary> {
     const connection = await this.ensureConnection();
+    const bridgeId = randomUUID();
+    const mcpServers = await this.askUserServers(bridgeId);
     const res = await this.withAuth(connection, () =>
-      connection.conn.agent.request("session/new", { cwd: this.workspaceRoot, mcpServers: [] }),
+      connection.conn.agent.request("session/new", { cwd: this.workspaceRoot, mcpServers }),
     ).catch((err) => {
+      this.askBridge.unregister(bridgeId);
       if (err instanceof DaemonServiceError) throw err;
       throw new DaemonServiceError("AGENT_ERROR", this.describeError(err, "could not start a chat"));
     });
+    this.bridgeSessions.set(bridgeId, res.sessionId);
 
     connection.open.add(res.sessionId);
     const live = this.ensureLive(res.sessionId, []);
@@ -375,10 +396,13 @@ export class AcpAdapter implements AgentAdapter {
         `${this.displayName} cannot reopen this chat after a restart. Start a new chat.`,
       );
     }
+    const bridgeId = randomUUID();
+    this.bridgeSessions.set(bridgeId, sessionId);
+    const mcpServers = await this.askUserServers(bridgeId);
     this.replaying.add(sessionId);
     try {
       const res = await this.withAuth(connection, () =>
-        connection.conn.agent.request("session/load", { sessionId, cwd: this.workspaceRoot, mcpServers: [] }),
+        connection.conn.agent.request("session/load", { sessionId, cwd: this.workspaceRoot, mcpServers }),
       );
       await this.readModels(live, res ?? {});
     } catch (err) {
@@ -490,6 +514,7 @@ export class AcpAdapter implements AgentAdapter {
   }
 
   async abort(sessionId: string): Promise<void> {
+    this.cancelQuestions(sessionId);
     for (const [id, p] of this.permissions) {
       if (p.sessionId !== sessionId) continue;
       p.resolve({ outcome: { outcome: "cancelled" } });
@@ -511,6 +536,68 @@ export class AcpAdapter implements AgentAdapter {
       option ? { outcome: { outcome: "selected", optionId: option.optionId } } : { outcome: { outcome: "cancelled" } },
     );
     this.setStatus(req.sessionId, "running");
+  }
+
+  /** The MCP server list for a chat: Browcode's own ask_user tool. */
+  private async askUserServers(bridgeId: string): Promise<acp.McpServer[]> {
+    const endpoint = await this.askBridge.register(bridgeId, (req, signal) => this.askUser(bridgeId, req, signal));
+    const { command, args } = askUserServerCommand();
+    return [
+      {
+        name: "browcode",
+        command,
+        args,
+        env: [
+          { name: "BROWCODE_ASK_URL", value: endpoint.url },
+          { name: "BROWCODE_ASK_TOKEN", value: endpoint.token },
+        ],
+      },
+    ];
+  }
+
+  /** The agent called ask_user: show the questions and wait for the user. */
+  private askUser(bridgeId: string, req: AskUserRequest, signal: AbortSignal): Promise<AgentQuestionAnswers | null> {
+    const sessionId = this.bridgeSessions.get(bridgeId);
+    if (!sessionId || signal.aborted) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const questionId = `ask_${randomUUID()}`;
+      const finish = (answers: AgentQuestionAnswers | null) => {
+        if (!this.questions.delete(questionId)) return;
+        signal.removeEventListener("abort", onAbort);
+        this.emit({ topic: "agent.question.resolved", payload: { adapterId: this.id, sessionId, questionId } });
+        if (this.statuses.get(sessionId) === "waiting_permission" && !this.hasPending(sessionId)) {
+          this.setStatus(sessionId, "running");
+        }
+        resolve(answers);
+      };
+      const onAbort = () => finish(null);
+      signal.addEventListener("abort", onAbort, { once: true });
+      this.questions.set(questionId, { sessionId, resolve: finish });
+      this.setStatus(sessionId, "waiting_permission");
+      this.emit({
+        topic: "agent.question.requested",
+        payload: { sessionId, questionId, adapterId: this.id, title: req.title, questions: req.questions },
+      });
+    });
+  }
+
+  async respondQuestion(req: { sessionId: string; questionId: string; answers?: AgentQuestionAnswers }): Promise<void> {
+    const pending = this.questions.get(req.questionId);
+    if (!pending || pending.sessionId !== req.sessionId) return;
+    pending.resolve(req.answers ?? null);
+  }
+
+  /** Dismisses the open questions of one chat, or of every chat. */
+  private cancelQuestions(sessionId?: string): void {
+    for (const pending of [...this.questions.values()]) {
+      if (!sessionId || pending.sessionId === sessionId) pending.resolve(null);
+    }
+  }
+
+  private hasPending(sessionId: string): boolean {
+    for (const p of this.permissions.values()) if (p.sessionId === sessionId) return true;
+    for (const q of this.questions.values()) if (q.sessionId === sessionId) return true;
+    return false;
   }
 
   private handlePermission(params: acp.RequestPermissionRequest): Promise<acp.RequestPermissionResponse> {

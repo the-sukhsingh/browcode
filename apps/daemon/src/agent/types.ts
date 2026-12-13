@@ -5,6 +5,8 @@ import type {
   AgentModelInfo,
   AgentPermissionRequest,
   AgentPromptSendParams,
+  AgentQuestionAnswers,
+  AgentQuestionRequest,
   AgentSessionSummary,
   AgentToolCallPart,
   EventPayload,
@@ -24,6 +26,8 @@ export type NormalizedAgentEvent =
       };
     }
   | { topic: "agent.permission.requested"; payload: AgentPermissionRequest }
+  | { topic: "agent.question.requested"; payload: AgentQuestionRequest }
+  | { topic: "agent.question.resolved"; payload: EventPayload<"agent.question.resolved"> }
   | { topic: "agent.status"; payload: EventPayload<"agent.status"> }
   | { topic: "agent.mode.changed"; payload: { adapterId: string; mode: AgentMode } };
 
@@ -61,6 +65,12 @@ export interface AgentAdapter {
     sessionId: string;
     permissionId: string;
     decision: "once" | "always" | "reject";
+  }): Promise<void>;
+  /** Answer an agent's ask_user questions. Omit `answers` when the user dismissed them. Only some agents ask. */
+  respondQuestion?(req: {
+    sessionId: string;
+    questionId: string;
+    answers?: AgentQuestionAnswers;
   }): Promise<void>;
 
   onEvent(listener: (event: NormalizedAgentEvent) => void): () => void;

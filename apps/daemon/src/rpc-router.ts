@@ -311,6 +311,15 @@ export class RpcRouter {
         );
         return { ok: true as const };
       }
+      case "agent.question.respond": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(
+          typeof params.adapterId === "string" ? params.adapterId : "opencode",
+        );
+        await adapter.respondQuestion?.(
+          params as { sessionId: string; questionId: string; answers?: Record<string, string[]> },
+        );
+        return { ok: true as const };
+      }
       case "agent.config.setMode": {
         const mode = params.mode as "ask" | "yolo";
         this.opts.agentHost.setModeAll(mode);
