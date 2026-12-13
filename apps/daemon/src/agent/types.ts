@@ -4,6 +4,7 @@ import type {
   AgentMessage,
   AgentMode,
   AgentModelInfo,
+  AgentProviderInfo,
   AgentPermissionRequest,
   AgentPromptSendParams,
   AgentQuestionAnswers,
@@ -30,6 +31,7 @@ export type NormalizedAgentEvent =
   | { topic: "agent.question.requested"; payload: AgentQuestionRequest }
   | { topic: "agent.question.resolved"; payload: EventPayload<"agent.question.resolved"> }
   | { topic: "agent.status"; payload: EventPayload<"agent.status"> }
+  | { topic: "agent.providers.changed"; payload: EventPayload<"agent.providers.changed"> }
   | { topic: "agent.mode.changed"; payload: { adapterId: string; mode: AgentMode } };
 
 export interface AgentAdapter {
@@ -89,4 +91,10 @@ export interface AgentAdapter {
   /** Called after a sign-in finishes, so the agent restarts with the new sign-in. */
   afterLogin?(): Promise<void>;
   logout?(): Promise<AgentAuthStatus>;
+
+  /** Model providers the agent can use, with whether each is connected. Only agents that bring their own providers (OpenCode). */
+  listProviders?(): Promise<AgentProviderInfo[]>;
+  connectProviderKey?(providerId: string, apiKey: string): Promise<AgentProviderInfo>;
+  startProviderOAuth?(providerId: string, method: number): Promise<{ url: string; instructions: string; mode: "auto" | "code" }>;
+  submitProviderOAuth?(providerId: string, method: number, code: string): Promise<void>;
 }

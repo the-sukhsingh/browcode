@@ -251,6 +251,29 @@ export class RpcRouter {
         if (!adapter.logout) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} has no sign-out.`);
         return adapter.logout();
       }
+      case "agent.providers.list": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(
+          typeof params?.adapterId === "string" ? params.adapterId : "opencode",
+        );
+        if (!adapter.listProviders) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} has no providers to manage.`);
+        return { providers: await adapter.listProviders() };
+      }
+      case "agent.providers.connectKey": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(String(params.adapterId));
+        if (!adapter.connectProviderKey) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} has no providers to manage.`);
+        return adapter.connectProviderKey(String(params.providerId), String(params.apiKey));
+      }
+      case "agent.providers.oauthStart": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(String(params.adapterId));
+        if (!adapter.startProviderOAuth) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} has no providers to manage.`);
+        return adapter.startProviderOAuth(String(params.providerId), Number(params.method));
+      }
+      case "agent.providers.oauthSubmit": {
+        const adapter = await this.opts.agentHost.getReadyAdapter(String(params.adapterId));
+        if (!adapter.submitProviderOAuth) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} has no providers to manage.`);
+        await adapter.submitProviderOAuth(String(params.providerId), Number(params.method), String(params.code));
+        return { ok: true as const };
+      }
       case "agent.models.list": {
         const adapter = await this.opts.agentHost.getReadyAdapter(
           typeof params?.adapterId === "string" ? params.adapterId : "opencode",

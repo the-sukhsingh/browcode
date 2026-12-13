@@ -11,6 +11,7 @@ import type {
   AgentMode,
   AgentModelInfo,
   AgentPromptSendParams,
+  AgentProviderInfo,
   AgentSessionSummary,
   AgentToolCallPart,
   AgentToolDiff,
@@ -252,6 +253,102 @@ export class OpenCodeAdapter implements AgentAdapter {
   onEvent(listener: (event: NormalizedAgentEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Providers: which model services OpenCode can use                  */
+  /* ---------------------------------------------------------------- */
+
+  async listProviders(): Promise<AgentProviderInfo[]> {
+    const client = this.requireClient();
+    const query = { directory: this.workspaceRoot };
+    const [list, auth] = await Promise.all([client.provider.list({ query }), client.provider.auth({ query })]);
+    const connected = new Set(list.data?.connected ?? []);
+    const methods = auth.data ?? {};
+    return (list.data?.all ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      connected: connected.has(p.id),
+      ...(connected.has(p.id) ? { source: (p.env ?? []).some((n) => !!process.env[n]) ? "env" : "saved" } : {}),
+      env: p.env ?? [],
+      methods: (methods[p.id] ?? []).map((m, index) => ({ index, type: m.type, label: m.label })),
+      modelCount: Object.keys(p.models ?? {}).length,
+    }));
+  }
+
+  private assertIdle(): void {
+    for (const status of this.sessionStatuses.values()) {
+      if (status === "running" || status === "waiting_permission") {
+        throw new DaemonServiceError("AGENT_BUSY", "Stop the running chat before changing providers.");
+      }
+    }
+  }
+
+  /** OpenCode reads its providers when it loads the project, so reload it after a credential changes. */
+  private async reloadProviders(): Promise<void> {
+    const client = this.requireClient();
+    await client.instance.dispose({ query: { directory: this.workspaceRoot } }).catch(() => {});
+  }
+
+  async connectProviderKey(providerId: string, apiKey: string): Promise<AgentProviderInfo> {
+    const client = this.requireClient();
+    this.assertIdle();
+    const res = await client.auth.set({
+      path: { id: providerId },
+      query: { directory: this.workspaceRoot },
+      body: { type: "api", key: apiKey },
+    });
+    if (res.error) throw new DaemonServiceError("AGENT_ERROR", "OpenCode did not accept that key.");
+    await this.reloadProviders();
+    const found = (await this.listProviders()).find((p) => p.id === providerId);
+    if (!found) throw new DaemonServiceError("ENOENT", `Unknown provider: ${providerId}`);
+    return found;
+  }
+
+  async startProviderOAuth(
+    providerId: string,
+    method: number,
+  ): Promise<{ url: string; instructions: string; mode: "auto" | "code" }> {
+    const client = this.requireClient();
+    this.assertIdle();
+    const query = { directory: this.workspaceRoot };
+    const res = await client.provider.oauth.authorize({ path: { id: providerId }, query, body: { method } });
+    if (!res.data) throw new DaemonServiceError("AGENT_ERROR", "OpenCode could not start that sign-in.");
+    const { url, instructions, method: mode } = res.data;
+    if (mode === "auto") {
+      // The sign-in finishes on its own once the user is done in their browser, so wait for it here.
+      void client.provider.oauth
+        .callback({ path: { id: providerId }, query, body: { method } })
+        .then(async (done) => {
+          if (done.error) throw new Error("The sign-in did not finish.");
+          await this.reloadProviders();
+          this.emit({ topic: "agent.providers.changed", payload: { adapterId: this.id, providerId, ok: true } });
+        })
+        .catch((err) => {
+          this.emit({
+            topic: "agent.providers.changed",
+            payload: {
+              adapterId: this.id,
+              providerId,
+              ok: false,
+              error: err instanceof Error ? err.message : "The sign-in did not finish.",
+            },
+          });
+        });
+    }
+    return { url, instructions, mode };
+  }
+
+  async submitProviderOAuth(providerId: string, method: number, code: string): Promise<void> {
+    const client = this.requireClient();
+    const res = await client.provider.oauth.callback({
+      path: { id: providerId },
+      query: { directory: this.workspaceRoot },
+      body: { method, code },
+    });
+    if (res.error) throw new DaemonServiceError("AGENT_ERROR", "That code was not accepted. Try signing in again.");
+    await this.reloadProviders();
+    this.emit({ topic: "agent.providers.changed", payload: { adapterId: this.id, providerId, ok: true } });
   }
 
   async listModels(): Promise<AgentModelInfo[]> {
