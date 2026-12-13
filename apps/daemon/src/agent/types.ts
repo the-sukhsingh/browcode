@@ -82,4 +82,11 @@ export interface AgentAdapter {
   setApiKey?(key: string): Promise<AgentAuthStatus>;
   /** Forget the saved API key and restart the agent. */
   clearApiKey?(): Promise<AgentAuthStatus>;
+  /** What to run in a terminal to sign in with one of the agent's own methods. */
+  loginSpec?(methodId: string): { command: string; args: string[]; env: Record<string, string>; title: string };
+  /** Who is signed in through the agent's own program, or null. */
+  readAccount?(): Promise<string | null>;
+  /** Called after a sign-in finishes, so the agent restarts with the new sign-in. */
+  afterLogin?(): Promise<void>;
+  logout?(): Promise<AgentAuthStatus>;
 }

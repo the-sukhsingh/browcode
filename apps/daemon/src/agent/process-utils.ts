@@ -48,3 +48,40 @@ export function findOnPath(command: string): string | null {
   }
   return null;
 }
+
+/** Runs a short command and returns its output. Never rejects; a timeout or spawn error gives code -1. */
+export function runCapture(
+  command: string,
+  args: string[],
+  timeoutMs = 8000,
+): Promise<{ code: number; stdout: string }> {
+  return new Promise((resolve) => {
+    let stdout = "";
+    let settled = false;
+    const done = (code: number) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ code, stdout });
+    };
+    let proc: ChildProcess;
+    try {
+      proc = spawn(quoteForShell(command), args, {
+        shell: needsShell(command),
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+    } catch {
+      return resolve({ code: -1, stdout: "" });
+    }
+    const timer = setTimeout(() => {
+      killTree(proc);
+      done(-1);
+    }, timeoutMs);
+    proc.stdout?.on("data", (d: Buffer) => {
+      stdout += d.toString();
+    });
+    proc.once("error", () => done(-1));
+    proc.once("close", (code) => done(code ?? -1));
+  });
+}

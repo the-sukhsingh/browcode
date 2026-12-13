@@ -71,6 +71,55 @@ export class PtyManager {
     return info;
   }
 
+  /**
+   * Runs a program the daemon chose, such as an agent's sign-in command, in a terminal the web page
+   * can show. The program and its arguments come from the daemon, never from the page.
+   */
+  spawnProcess(params: {
+    command: string;
+    args: string[];
+    env?: Record<string, string>;
+    title: string;
+    cols?: number;
+    rows?: number;
+    onExit?: (exitCode: number) => void;
+  }): PtyInfo {
+    const ptyId = `pty_${++this.counter}_${randomUUID().slice(0, 6)}`;
+    const cols = params.cols ?? 100;
+    const rows = params.rows ?? 28;
+    // Windows cannot start .cmd shims directly; go through cmd.exe.
+    const viaShell = os.platform() === "win32" && /\.(cmd|bat)$/i.test(params.command);
+    const file = viaShell ? process.env.COMSPEC || "cmd.exe" : params.command;
+    const args: string[] | string = viaShell
+      ? `/d /s /c "${[`"${params.command}"`, ...params.args].join(" ")}"`
+      : params.args;
+
+    const proc = pty.spawn(file, args, {
+      name: "xterm-256color",
+      cols,
+      rows,
+      cwd: this.jail.root,
+      env: { ...process.env, ...params.env } as Record<string, string>,
+    });
+    const info: PtyInfo = {
+      ptyId,
+      title: params.title,
+      shell: params.command,
+      cwd: ".",
+      cols,
+      rows,
+      createdAt: Date.now(),
+    };
+    proc.onData((data) => this.callbacks.onData(ptyId, data));
+    proc.onExit(({ exitCode, signal }) => {
+      this.sessions.delete(ptyId);
+      this.callbacks.onExit(ptyId, exitCode, signal);
+      params.onExit?.(exitCode);
+    });
+    this.sessions.set(ptyId, { info, proc });
+    return info;
+  }
+
   resize(ptyId: string, cols: number, rows: number): void {
     const entry = this.requireSession(ptyId);
     entry.proc.resize(cols, rows);

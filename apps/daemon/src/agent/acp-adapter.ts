@@ -22,7 +22,7 @@ import type { AcpAgentPreset } from "./acp-presets.js";
 import { AcpSessionStore, type StoredAcpSession } from "./acp-session-store.js";
 import { AgentKeyStore } from "./agent-key-store.js";
 import { askUserServerCommand, AskUserBridge, type AskUserRequest } from "./ask-user-bridge.js";
-import { findOnPath, killTree, needsShell, quoteForShell } from "./process-utils.js";
+import { findOnPath, killTree, needsShell, quoteForShell, runCapture } from "./process-utils.js";
 import type { AgentAdapter, NormalizedAgentEvent } from "./types.js";
 
 type Status = "idle" | "running" | "waiting_permission" | "error";
@@ -151,6 +151,8 @@ export class AcpAdapter implements AgentAdapter {
     const names = this.preset.apiKeyEnv ?? [];
     const envValue = names.map((n) => process.env[n]).find((v) => !!v);
     const value = this.storedKey ?? envValue;
+    const loginSpec = this.preset.login;
+    const account = loginSpec ? await this.readAccount() : null;
     return {
       adapterId: this.id,
       apiKey: {
@@ -162,7 +164,60 @@ export class AcpAdapter implements AgentAdapter {
         hasStored: !!this.storedKey,
       },
       ...(this.preset.requireApiKey ? {} : { signInHint: this.preset.signInHint }),
+      ...(loginSpec && this.command()
+        ? {
+            login: {
+              methods: loginSpec.methods.map(({ id, label, description }) => ({ id, label, description })),
+              signedIn: loginSpec.account ? account !== null : null,
+              ...(account ? { account } : {}),
+              canSignOut: !!loginSpec.logoutArgs && account !== null,
+            },
+          }
+        : {}),
     };
+  }
+
+  /** Who is signed in through the agent's own program, or null. */
+  async readAccount(): Promise<string | null> {
+    const command = this.command();
+    const read = this.preset.login?.account;
+    if (!command || !read) return null;
+    return read(command).catch(() => null);
+  }
+
+  /** What to run in a terminal to sign in with one of the agent's own methods. */
+  loginSpec(methodId: string): { command: string; args: string[]; env: Record<string, string>; title: string } {
+    const method = this.preset.login?.methods.find((m) => m.id === methodId);
+    if (!method) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${this.displayName} has no sign-in method "${methodId}".`);
+    const command = this.command();
+    if (!command) throw new DaemonServiceError("AGENT_UNAVAILABLE", this.preset.installHint);
+    return { command, args: method.args, env: { ...method.env }, title: `${this.displayName} sign-in` };
+  }
+
+  /** The agent reads its sign-in when it starts, so restart it once a sign-in or sign-out finishes. */
+  async afterLogin(): Promise<void> {
+    if (this.isBusy()) return;
+    await this.applyKeyChange();
+  }
+
+  async logout(): Promise<AgentAuthStatus> {
+    const args = this.preset.login?.logoutArgs;
+    const command = this.command();
+    if (!args || !command) {
+      throw new DaemonServiceError("AGENT_UNSUPPORTED", `${this.displayName} has no sign-out command.`);
+    }
+    this.assertIdle();
+    const res = await runCapture(command, args, 15000);
+    if (res.code !== 0) throw new DaemonServiceError("AGENT_ERROR", `${this.displayName} could not sign out.`);
+    await this.applyKeyChange();
+    return this.authStatus();
+  }
+
+  private isBusy(): boolean {
+    for (const status of this.statuses.values()) {
+      if (status === "running" || status === "waiting_permission") return true;
+    }
+    return false;
   }
 
   async setApiKey(key: string): Promise<AgentAuthStatus> {
@@ -183,10 +238,8 @@ export class AcpAdapter implements AgentAdapter {
   }
 
   private assertIdle(): void {
-    for (const status of this.statuses.values()) {
-      if (status === "running" || status === "waiting_permission") {
-        throw new DaemonServiceError("AGENT_BUSY", `Stop the running ${this.displayName} chat before changing its key.`);
-      }
+    if (this.isBusy()) {
+      throw new DaemonServiceError("AGENT_BUSY", `Stop the running ${this.displayName} chat before changing its sign-in.`);
     }
   }
 

@@ -9,6 +9,7 @@ import {
   type WorkspaceInfo,
 } from "@browcode/protocol";
 import type { AgentHost } from "./agent/host.js";
+import { startAgentLogin } from "./agent/login-flow.js";
 import { DaemonServiceError, type FsService } from "./fs-service.js";
 import type { GitService } from "./git-service.js";
 import type { PtyManager } from "./pty-manager.js";
@@ -239,6 +240,17 @@ export class RpcRouter {
         return this.opts.agentHost.changeApiKey(String(params.adapterId), String(params.apiKey));
       case "agent.auth.clearApiKey":
         return this.opts.agentHost.changeApiKey(String(params.adapterId), null);
+      case "agent.auth.loginStart": {
+        const adapter = this.opts.agentHost.getAdapterSync(String(params.adapterId));
+        return startAgentLogin(adapter, String(params.methodId), this.opts.ptyManager, (ev) =>
+          this.opts.emitEvent("agent.login.finished", ev),
+        );
+      }
+      case "agent.auth.logout": {
+        const adapter = this.opts.agentHost.getAdapterSync(String(params.adapterId));
+        if (!adapter.logout) throw new DaemonServiceError("AGENT_UNSUPPORTED", `${adapter.displayName} has no sign-out.`);
+        return adapter.logout();
+      }
       case "agent.models.list": {
         const adapter = await this.opts.agentHost.getReadyAdapter(
           typeof params?.adapterId === "string" ? params.adapterId : "opencode",
