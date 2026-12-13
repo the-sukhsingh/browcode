@@ -1,11 +1,41 @@
 import type { AgentAdapterInfo, AgentAuthStatus } from "@browcode/protocol";
 import * as React from "react";
+import {
+  AlertCircle as AlertIcon,
+  ArrowRight as ArrowRightIcon,
+  Copy as CopyIcon,
+  SecurityCheck as ShieldIcon,
+  Tick as TickIcon,
+} from "@/components/icons/huge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { getLoginBacklog, subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
 import { XtermInstance } from "./TerminalPanel.js";
+
+type Tone = "ok" | "warn" | "off";
+
+/** One line for the agent list, and the tone that colors its dot and pill. */
+function summarize(a: AgentAdapterInfo, auth: AgentAuthStatus | undefined): { label: string; tone: Tone } {
+  const hasKey = !!auth && auth.apiKey.source !== "none";
+  if (a.available && auth?.login?.signedIn === false && !hasKey) return { label: "Sign-in needed", tone: "warn" };
+  if (a.available) return { label: "Ready", tone: "ok" };
+  if (auth?.apiKey.required && !hasKey) return { label: "Needs an API key", tone: "warn" };
+  return { label: "Not installed", tone: "off" };
+}
+
+const TONE_DOT: Record<Tone, string> = {
+  ok: "bg-success",
+  warn: "bg-warning",
+  off: "bg-muted-foreground/40",
+};
+
+const TONE_PILL: Record<Tone, string> = {
+  ok: "bg-success/10 text-success-fg",
+  warn: "bg-warning/10 text-warning-fg",
+  off: "bg-muted text-muted-foreground",
+};
 
 /** Install state, sign-in and API keys for every agent. Opened from the agent picker. */
 export function ManageAgentsDialog() {
@@ -15,50 +45,118 @@ export function ManageAgentsDialog() {
   const auth = useBrowcodeStore((s) => s.agentAuth);
   const error = useBrowcodeStore((s) => s.agentAuthError);
   const load = useBrowcodeStore((s) => s.loadAgentAuth);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (open) void load();
   }, [open, load]);
 
+  // Open on the first agent that needs attention, so a fresh machine lands where the work is.
+  const selected =
+    adapters.find((a) => a.id === selectedId) ??
+    adapters.find((a) => summarize(a, auth[a.id]).tone === "warn") ??
+    adapters[0];
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Manage agents</DialogTitle>
-          <DialogDescription>
-            Agents run on the computer that runs the Browcode daemon. Sign-ins and API keys you set here are kept on
-            that computer, not in this browser.
+      <DialogContent
+        className="h-[min(38rem,88dvh)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        aria-describedby="manage-agents-desc"
+      >
+        <DialogHeader className="gap-1 border-b border-line px-5 pt-4 pb-3.5 pr-12">
+          <DialogTitle className="text-base font-semibold">Agents</DialogTitle>
+          <DialogDescription id="manage-agents-desc" className="text-pretty">
+            Agents run on the computer that runs the Browcode daemon. Sign-ins and keys stay on that computer, never in
+            this browser.
           </DialogDescription>
         </DialogHeader>
-        <div className="-mx-1 flex min-h-0 flex-col gap-3 overflow-y-auto px-1 pb-1">
-          {error && (
-            <p role="alert" className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning-fg">
-              {error}
-            </p>
-          )}
-          <ul className="flex flex-col gap-3">
+
+        <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:grid-rows-1">
+          <nav
+            aria-label="Agents"
+            className="flex gap-1 overflow-x-auto overscroll-contain border-b border-line bg-sunken/60 p-2 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:border-r sm:border-b-0"
+          >
             {adapters.map((a) => (
-              <li key={a.id}>
-                <AgentCard adapter={a} auth={auth[a.id]} loaded={!!auth[a.id] || !error} />
-              </li>
+              <AgentTab
+                key={a.id}
+                adapter={a}
+                summary={summarize(a, auth[a.id])}
+                selected={a.id === selected?.id}
+                onSelect={() => setSelectedId(a.id)}
+              />
             ))}
-          </ul>
+          </nav>
+
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-5">
+            {error && (
+              <p role="alert" className="mb-4 flex gap-2 rounded-lg bg-warning/10 px-3 py-2.5 text-xs text-warning-fg">
+                <AlertIcon className="mt-px size-3.5 shrink-0" />
+                {error}
+              </p>
+            )}
+            {selected ? (
+              <AgentDetail key={selected.id} adapter={selected} auth={auth[selected.id]} loaded={!!auth[selected.id] || !error} />
+            ) : (
+              <p className="text-sm text-muted-foreground">Connecting to your computer…</p>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
 
-function statusOf(a: AgentAdapterInfo, auth: AgentAuthStatus | undefined): { label: string; tone: "ok" | "warn" | "off" } {
-  if (a.available && auth?.login?.signedIn === false && !auth.apiKey.hasStored && auth.apiKey.source === "none") {
-    return { label: "Sign-in needed", tone: "warn" };
-  }
-  if (a.available) return { label: a.version ? `Ready, ${a.version}` : "Ready", tone: "ok" };
-  if (auth?.apiKey.required && auth.apiKey.source === "none") return { label: "Needs an API key", tone: "warn" };
-  return { label: "Not ready", tone: "off" };
+function AgentTab({
+  adapter: a,
+  summary,
+  selected,
+  onSelect,
+}: {
+  adapter: AgentAdapterInfo;
+  summary: { label: string; tone: Tone };
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-current={selected ? "true" : undefined}
+      className={cn(
+        "flex min-w-36 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary sm:min-w-0 sm:w-full",
+        selected ? "bg-card shadow-xs ring-1 ring-line" : "hover:bg-muted/70",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-xs font-semibold text-foreground"
+      >
+        {a.displayName.slice(0, 1).toUpperCase()}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium text-foreground">{a.displayName}</span>
+        <span className="truncate text-xs text-muted-foreground">{summary.label}</span>
+      </span>
+      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[summary.tone])} />
+    </button>
+  );
 }
 
-function AgentCard({
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h4 className="text-xs font-medium text-muted-foreground">{title}</h4>
+      {children}
+    </section>
+  );
+}
+
+/** A rounded surface whose rows are inset by 4px, so row radius (8) + inset (4) = surface radius (12). */
+function Rows({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col gap-0.5 rounded-xl bg-card p-1 shadow-xs ring-1 ring-line">{children}</div>;
+}
+
+function AgentDetail({
   adapter: a,
   auth,
   loaded,
@@ -81,9 +179,9 @@ function AgentCard({
 
   const key = auth?.apiKey;
   const login = auth?.login;
-  const status = statusOf(a, auth);
-  const showForm = editing || (key?.supported === true && key.source === "none");
+  const summary = summarize(a, auth);
   const signingIn = loginState?.state === "running";
+  const showForm = editing || (key?.supported === true && key.source === "none");
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -100,163 +198,172 @@ function AgentCard({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-card p-3.5 ring-1 ring-line">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="font-medium text-foreground">{a.displayName}</div>
-          {!a.available && a.reason && <p className="mt-0.5 text-xs text-muted-foreground">{a.reason}</p>}
-        </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-            status.tone === "ok" && "bg-success/10 text-success-fg",
-            status.tone === "warn" && "bg-warning/10 text-warning-fg",
-            status.tone === "off" && "bg-muted text-muted-foreground",
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-lg font-semibold tracking-tight text-foreground">{a.displayName}</h3>
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", TONE_PILL[summary.tone])}>
+            {summary.label}
+          </span>
+          {a.version && <span className="font-mono text-xs text-muted-foreground tabular-nums">{a.version}</span>}
+          {a.termsUrl && (
+            <a
+              href={a.termsUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="ml-auto text-xs text-muted-foreground underline-offset-2 hover:underline"
+            >
+              Terms
+            </a>
           )}
-        >
-          {status.label}
-        </span>
-      </div>
+        </div>
+        {!a.available && a.reason && <p className="text-sm text-pretty text-muted-foreground">{a.reason}</p>}
+      </header>
 
       {login && (
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              {login.signedIn === true
-                ? `Signed in${login.account ? ` as ${login.account}` : ""}`
-                : login.signedIn === false
-                  ? "Not signed in on this computer"
-                  : "Sign-in state unknown"}
-            </span>
-            {login.canSignOut && !signingIn && (
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => signOut(a.id))}>
-                Sign out
-              </Button>
-            )}
-          </div>
-          {!signingIn && (
-            <div className="flex flex-wrap gap-1.5">
-              {login.methods.map((m) => (
-                <Button
+        <Section title="Account">
+          <Rows>
+            <div className="flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-1.5">
+              <span className="flex min-w-0 items-center gap-2 text-sm">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 shrink-0 rounded-full",
+                    login.signedIn === true ? "bg-success" : login.signedIn === false ? "bg-warning" : "bg-muted-foreground/40",
+                  )}
+                />
+                <span className="truncate text-foreground">
+                  {login.signedIn === true
+                    ? (login.account ?? "Signed in")
+                    : login.signedIn === false
+                      ? "Not signed in on this computer"
+                      : "Sign-in state unknown"}
+                </span>
+              </span>
+              {login.canSignOut && !signingIn && (
+                <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => signOut(a.id))}>
+                  Sign out
+                </Button>
+              )}
+            </div>
+
+            {!signingIn &&
+              login.methods.map((m) => (
+                <button
                   key={m.id}
-                  size="sm"
-                  variant={login.signedIn === true ? "outline" : "default"}
-                  title={m.description}
+                  type="button"
                   disabled={busy}
                   onClick={() => void run(() => startLogin(a.id, m.id))}
+                  className="group/row flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {login.signedIn === true ? "Switch to" : "Sign in with"} {m.label}
-                </Button>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-sm font-medium text-foreground">
+                      {login.signedIn === true ? "Switch to" : "Sign in with"} {m.label}
+                    </span>
+                    {m.description && <span className="text-xs text-pretty text-muted-foreground">{m.description}</span>}
+                  </span>
+                  <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/row:translate-x-0.5" />
+                </button>
               ))}
-            </div>
-          )}
+          </Rows>
+
           {loginState && (
-            <LoginPanel
-              ptyId={loginState.ptyId}
-              state={loginState.state}
-              hint={login.methods.find((m) => m.description)?.description}
-              onClose={() => void cancelLogin(a.id)}
-            />
+            <LoginPanel ptyId={loginState.ptyId} state={loginState.state} onClose={() => void cancelLogin(a.id)} />
           )}
-        </div>
+        </Section>
       )}
 
       {key?.supported && (
-        <div className="flex flex-col gap-2">
-          {key.source !== "none" && !editing && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>
-                {key.source === "stored"
-                  ? "Using your saved key"
-                  : `Using ${key.envVars.join(" or ")} from the environment`}
-                {key.last4 && <span className="font-mono"> ending {key.last4}</span>}
-                {key.source === "env" && ". A saved key replaces it."}
-              </span>
-              <span className="flex gap-1">
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(true)}>
-                  {key.hasStored ? "Replace key" : "Add key"}
-                </Button>
-                {key.hasStored && (
-                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => remove(a.id))}>
-                    Remove
+        <Section title="API key">
+          <Rows>
+            {key.source !== "none" && !editing && (
+              <div className="flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-1.5">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <ShieldIcon className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-mono text-sm text-foreground tabular-nums">
+                      ••••{key.last4 ?? ""}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {key.source === "stored" ? "Saved on this computer" : `From ${key.envVars.join(" or ")}`}
+                      {key.source === "env" && ". A saved key replaces it."}
+                    </span>
+                  </span>
+                </span>
+                <span className="flex shrink-0 gap-1">
+                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(true)}>
+                    {key.hasStored ? "Replace" : "Add key"}
                   </Button>
-                )}
-              </span>
-            </div>
-          )}
-
-          {showForm && (
-            <form
-              className="flex flex-col gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (value.trim()) void run(() => save(a.id, value.trim()));
-              }}
-            >
-              <label htmlFor={inputId} className="text-xs font-medium text-muted-foreground">
-                {login ? "Or use an API key" : `${a.displayName} API key`}
-              </label>
-              <div className="flex gap-2">
-                <Input
-                  id={inputId}
-                  type="password"
-                  name={`${a.id}-api-key`}
-                  autoComplete="new-password"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  placeholder={key.envVars[0] ? `Paste the key for ${key.envVars[0]}` : "Paste your API key"}
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  className="font-mono"
-                />
-                <Button type="submit" variant="default" disabled={busy || value.trim().length < 8}>
-                  {busy ? "Saving…" : "Save"}
-                </Button>
-                {editing && key.source !== "none" && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => {
-                      setEditing(false);
-                      setValue("");
-                      setError(null);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                )}
+                  {key.hasStored && (
+                    <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => remove(a.id))}>
+                      Remove
+                    </Button>
+                  )}
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Saving restarts {a.displayName}. It reads the key when it starts.
-              </p>
-            </form>
-          )}
-        </div>
+            )}
+
+            {showForm && (
+              <form
+                className="flex flex-col gap-2 rounded-lg px-3 py-2.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (value.trim()) void run(() => save(a.id, value.trim()));
+                }}
+              >
+                <label htmlFor={inputId} className="text-xs text-muted-foreground">
+                  {login ? "Or paste an API key instead" : `Paste your ${a.displayName} API key`}
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    id={inputId}
+                    type="password"
+                    name={`${a.id}-api-key`}
+                    autoComplete="new-password"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    placeholder={key.envVars[0] ?? "API key"}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    className="font-mono"
+                  />
+                  <Button type="submit" variant="default" disabled={busy || value.trim().length < 8}>
+                    {busy ? "Saving…" : "Save"}
+                  </Button>
+                  {editing && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditing(false);
+                        setValue("");
+                        setError(null);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">Saving restarts {a.displayName}, which reads the key at startup.</p>
+              </form>
+            )}
+          </Rows>
+        </Section>
       )}
 
       {!key?.supported && !login && loaded && (
-        <p className="text-xs text-muted-foreground">
-          {auth?.signInHint ?? `${a.displayName} manages its own sign-in.`}
+        <p className="text-sm text-pretty text-muted-foreground">
+          {auth?.signInHint ?? `${a.displayName} manages its own sign-in. Set it up in ${a.displayName} itself.`}
         </p>
       )}
 
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="flex gap-2 text-xs text-destructive">
+          <AlertIcon className="mt-px size-3.5 shrink-0" />
           {error}
         </p>
-      )}
-
-      {a.termsUrl && (
-        <a
-          href={a.termsUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
-        >
-          Terms
-        </a>
       )}
     </div>
   );
@@ -280,12 +387,10 @@ function findLinks(output: string): string[] {
 function LoginPanel({
   ptyId,
   state,
-  hint,
   onClose,
 }: {
   ptyId: string;
   state: "running" | "done" | "failed";
-  hint?: string;
   onClose: () => void;
 }) {
   const [links, setLinks] = React.useState<string[]>(() => findLinks(getLoginBacklog(ptyId)));
@@ -304,51 +409,84 @@ function LoginPanel({
   const link = links[0];
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg bg-sunken p-2.5 ring-1 ring-line">
-      <p className="text-xs text-muted-foreground" aria-live="polite">
-        {state === "running"
-          ? "Waiting for you to finish signing in. Open the link below and follow the steps."
-          : state === "done"
-            ? "Signed in. The agent restarted with your account."
-            : "Sign-in did not finish. Try again."}
-      </p>
-
-      {state === "running" && link && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <a
-            href={link}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex h-6.5 items-center rounded-md bg-primary px-2 text-xs font-medium text-white"
-          >
-            Open sign-in link
-          </a>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              void navigator.clipboard?.writeText(link).then(() => {
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1500);
-              });
-            }}
-          >
-            {copied ? "Copied" : "Copy link"}
-          </Button>
-        </div>
+    <div className="flex flex-col gap-3 rounded-xl bg-sunken p-3 ring-1 ring-line">
+      {state === "running" ? (
+        <ol className="flex flex-col gap-2 text-sm">
+          <Step n={1} done={!!link}>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-foreground">Open the sign-in link</span>
+              {link ? (
+                <>
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex h-6.5 items-center rounded-md bg-primary px-2 text-xs font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                  >
+                    Open link
+                  </a>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(link).then(() => {
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 1500);
+                      });
+                    }}
+                  >
+                    {copied ? <TickIcon /> : <CopyIcon />}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </>
+              ) : (
+                <span className="text-xs text-muted-foreground">waiting for the link…</span>
+              )}
+            </span>
+          </Step>
+          <Step n={2}>
+            <span className="text-foreground">Sign in with your account</span>
+          </Step>
+          <Step n={3}>
+            <span className="text-foreground">If it gives you a code, paste it into the terminal below</span>
+          </Step>
+        </ol>
+      ) : (
+        <p
+          className={cn("flex items-center gap-2 text-sm", state === "done" ? "text-success-fg" : "text-destructive")}
+          aria-live="polite"
+        >
+          {state === "done" ? <TickIcon className="size-4" /> : <AlertIcon className="size-4" />}
+          {state === "done" ? "Signed in. The agent restarted with your account." : "Sign-in did not finish. Try again."}
+        </p>
       )}
 
-      <div className="h-56 overflow-hidden rounded-md ring-1 ring-line">
+      <div className="h-48 overflow-hidden rounded-lg ring-1 ring-line">
         <XtermInstance ptyId={ptyId} active backlog={initial} />
       </div>
 
-      {state === "running" && hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-
       <div className="flex justify-end">
-        <Button size="sm" variant={state === "running" ? "outline" : "secondary"} onClick={onClose}>
+        <Button size="sm" variant={state === "running" ? "ghost" : "secondary"} onClick={onClose}>
           {state === "running" ? "Cancel" : "Close"}
         </Button>
       </div>
     </div>
+  );
+}
+
+function Step({ n, done, children }: { n: number; done?: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold tabular-nums ring-1",
+          done ? "bg-primary text-white ring-primary" : "bg-card text-muted-foreground ring-line",
+        )}
+      >
+        {n}
+      </span>
+      {children}
+    </li>
   );
 }
