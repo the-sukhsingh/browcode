@@ -253,13 +253,13 @@ export function LandingPage() {
                 <Button
                   render={<Link to="/pair" />}
                   nativeButton={false}
-                  variant="outline"
-                  className="btn-tactile h-12 rounded-[14px] border border-transparent ps-5 pe-4 text-sm ring-line hover:bg-foreground/[0.03] hover:ring-foreground/20"
+                  variant="secondary"
+                  className="btn-tactile h-12 rounded-[14px] border border-transparent bg-linear-to-b from-white to-[#f2f2f4] ps-5 pe-4 text-sm text-foreground ring-1 ring-black/12 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.9),0_1px_2px_0_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.06)] hover:from-white hover:to-[#eaeaed] hover:ring-black/18 dark:from-[#2b2b2f] dark:to-[#202023] dark:ring-white/12 dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_1px_3px_0_rgb(0_0_0/0.35)] dark:hover:from-[#323237] dark:hover:to-[#252529] dark:hover:ring-white/18"
                 >
                   <span>{openLabel}</span>
                   <ArrowRightIcon
                     aria-hidden="true"
-                    className="size-4 text-muted-foreground transition-transform duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5"
+                    className="size-4 text-muted-foreground transition-[transform,color] duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5 group-hover/button:text-foreground"
                   />
                 </Button>
               </div>
