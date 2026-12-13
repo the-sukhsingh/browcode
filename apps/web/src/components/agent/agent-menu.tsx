@@ -8,11 +8,8 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { AgentLogo } from "@/components/agent/agent-logo";
-
-/** One short phrase for an agent that cannot run yet. */
-function setupNeed(a: AgentAdapterInfo): string {
-  return /api[\s_-]?key/i.test(a.reason ?? "") ? "Needs an API key" : "Not installed";
-}
+import { summarizeAgent } from "../../lib/agent-status.js";
+import { useBrowcodeStore } from "../../stores/browcode-store.js";
 
 function Row({ adapter: a, subtitle }: { adapter: AgentAdapterInfo; subtitle: string }) {
   return (
@@ -46,8 +43,9 @@ export function AgentMenuBody({
   onManage?: () => void;
   label?: string;
 }) {
-  const ready = adapters.filter((a) => a.available);
-  const setup = adapters.filter((a) => !a.available);
+  const auth = useBrowcodeStore((s) => s.agentAuth);
+  const ready = adapters.filter((a) => summarizeAgent(a, auth[a.id]).ready);
+  const setup = adapters.filter((a) => !summarizeAgent(a, auth[a.id]).ready);
 
   return (
     <>
@@ -75,7 +73,7 @@ export function AgentMenuBody({
           <DropdownMenuLabel>Needs setup</DropdownMenuLabel>
           {setup.map((a) => (
             <DropdownMenuItem key={a.id} onClick={onManage} className="gap-2.5 py-1.5 opacity-90">
-              <Row adapter={a} subtitle={setupNeed(a)} />
+              <Row adapter={a} subtitle={summarizeAgent(a, auth[a.id]).label} />
               <span className="shrink-0 pr-1 text-xs font-medium text-primary">Set up</span>
             </DropdownMenuItem>
           ))}

@@ -793,6 +793,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       agentMode: adapterRes.mode,
       agentError: null,
     });
+    // Sign-in state decides which agents the picker offers, so read it with the agent list.
+    void get().loadAgentAuth();
 
     const ready = adapterRes.adapters.filter((a) => a.available);
     if (ready.length === 0) return;

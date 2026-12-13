@@ -13,19 +13,9 @@ import { AgentLogo } from "@/components/agent/agent-logo";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { getLoginBacklog, subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
+import { summarizeAgent as summarize, type AgentTone as Tone } from "../lib/agent-status.js";
 import { ProvidersPanel } from "./ProvidersPanel.js";
 import { XtermInstance } from "./TerminalPanel.js";
-
-type Tone = "ok" | "warn" | "off";
-
-/** One line for the agent list, and the tone that colors its dot and pill. */
-function summarize(a: AgentAdapterInfo, auth: AgentAuthStatus | undefined): { label: string; tone: Tone } {
-  const hasKey = !!auth && auth.apiKey.source !== "none";
-  if (a.available && auth?.login?.signedIn === false && !hasKey) return { label: "Sign-in needed", tone: "warn" };
-  if (a.available) return { label: "Ready", tone: "ok" };
-  if (auth?.apiKey.required && !hasKey) return { label: "Needs an API key", tone: "warn" };
-  return { label: "Not installed", tone: "off" };
-}
 
 const TONE_DOT: Record<Tone, string> = {
   ok: "bg-success",
