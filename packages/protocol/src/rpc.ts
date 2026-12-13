@@ -8,6 +8,9 @@ import {
   AgentPermissionRequestSchema,
   AgentPermissionRespondParamsSchema,
   AgentPromptSendParamsSchema,
+  AgentQuestionRequestSchema,
+  AgentQuestionRespondParamsSchema,
+  AgentQuestionResolvedEventSchema,
   AgentSessionCreateParamsSchema,
   AgentSessionIdParamsSchema,
   AgentSessionRenameParamsSchema,
@@ -147,6 +150,10 @@ export const RpcMethodSchemas = {
     params: AgentPermissionRespondParamsSchema,
     result: OkResultSchema,
   },
+  "agent.question.respond": {
+    params: AgentQuestionRespondParamsSchema,
+    result: OkResultSchema,
+  },
   "agent.config.setMode": {
     params: AgentSetModeParamsSchema,
     result: z.object({ mode: AgentModeSchema }),
@@ -168,6 +175,8 @@ export const EventTopicSchemas = {
   "agent.message.updated": AgentMessageUpdatedEventSchema,
   "agent.tool.updated": AgentToolUpdatedEventSchema,
   "agent.permission.requested": AgentPermissionRequestSchema,
+  "agent.question.requested": AgentQuestionRequestSchema,
+  "agent.question.resolved": AgentQuestionResolvedEventSchema,
   "agent.status": AgentStatusEventSchema,
   "agent.mode.changed": z.object({ adapterId: z.string(), mode: AgentModeSchema }),
 } as const;

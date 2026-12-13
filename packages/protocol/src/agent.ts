@@ -185,6 +185,64 @@ export const AgentPermissionRespondParamsSchema = z.object({
   decision: z.enum(["once", "always", "reject"]),
 });
 
+export const AgentQuestionOptionSchema = z.object({
+  /** What is sent back to the agent when this option is chosen. */
+  value: z.string(),
+  label: z.string(),
+  description: z.string().optional(),
+});
+export type AgentQuestionOption = z.infer<typeof AgentQuestionOptionSchema>;
+
+/** One question the agent asks the user. */
+export const AgentQuestionSchema = z.object({
+  id: z.string(),
+  /** The question itself. */
+  prompt: z.string(),
+  /** A short label for the question, e.g. "Database". */
+  header: z.string().optional(),
+  /**
+   * single: pick one option. multi: pick any number. text: free text. confirm: yes or no.
+   */
+  type: z.enum(["single", "multi", "text", "confirm"]),
+  options: z.array(AgentQuestionOptionSchema).default([]),
+  /** Lets the user type an answer that is not in the list (single and multi). */
+  allowOther: z.boolean().default(false),
+  /** Hint shown in the text box (text, or the "other" box). */
+  placeholder: z.string().optional(),
+  /** Option values (or text) chosen before the user touches anything. */
+  defaultValue: z.array(z.string()).optional(),
+  /** When false the user may leave the question blank. Defaults to true. */
+  required: z.boolean().default(true),
+});
+export type AgentQuestion = z.infer<typeof AgentQuestionSchema>;
+
+export const AgentQuestionRequestSchema = z.object({
+  sessionId: z.string(),
+  questionId: z.string(),
+  adapterId: z.string(),
+  title: z.string().optional(),
+  questions: z.array(AgentQuestionSchema).min(1),
+});
+export type AgentQuestionRequest = z.infer<typeof AgentQuestionRequestSchema>;
+
+/** Answers by question id. Single, confirm and text answers hold one value; multi holds any number. */
+export const AgentQuestionAnswersSchema = z.record(z.array(z.string()));
+export type AgentQuestionAnswers = z.infer<typeof AgentQuestionAnswersSchema>;
+
+export const AgentQuestionRespondParamsSchema = z.object({
+  adapterId: z.string().default("opencode"),
+  sessionId: z.string(),
+  questionId: z.string(),
+  /** Absent when the user dismissed the questions. */
+  answers: AgentQuestionAnswersSchema.optional(),
+});
+
+export const AgentQuestionResolvedEventSchema = z.object({
+  adapterId: z.string(),
+  sessionId: z.string(),
+  questionId: z.string(),
+});
+
 export const AgentModeSchema = z.enum(["ask", "yolo"]);
 export type AgentMode = z.infer<typeof AgentModeSchema>;
 
