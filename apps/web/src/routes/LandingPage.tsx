@@ -241,10 +241,9 @@ export function LandingPage() {
               <h1 className="max-w-[14ch] font-wordmark text-[clamp(2.85rem,6.8vw,5.25rem)] leading-[0.94] font-semibold tracking-[-0.035em] text-balance">
                 <SplitWords text="Your machine, in any browser." />
               </h1>
-              <p data-intro className="mt-6 max-w-[54ch] text-[16px] leading-[1.6] text-muted-foreground md:text-[17px]">
-                Browcode puts a small daemon next to your code and serves its files, git, terminals and a coding agent
-                to whatever browser you pair it with. The link is end-to-end encrypted, so nothing in between can read
-                it.
+              <p data-intro className="mt-5 max-w-[48ch] text-[16px] leading-[1.6] text-muted-foreground md:text-[17px]">
+                Serve your local files, git, terminals and coding agent to any browser over an end-to-end encrypted
+                link.
               </p>
               <div data-intro className="mt-8 flex flex-wrap items-center gap-3">
                 <div className="w-full sm:w-auto sm:max-w-[680px]">
@@ -254,7 +253,7 @@ export function LandingPage() {
                   render={<Link to="/pair" />}
                   nativeButton={false}
                   variant="ghost"
-                  className="btn-tactile h-12 rounded-[14px] bg-linear-to-b from-white to-[#ececef] ps-5 pe-4 text-sm text-foreground ring-0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.95),0_1px_3px_0_rgb(0_0_0/0.08),0_4px_12px_-4px_rgb(0_0_0/0.08)] hover:from-white hover:to-[#e2e2e7] dark:from-[#2c2c30] dark:to-[#202024] dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_2px_6px_0_rgb(0_0_0/0.35)] dark:hover:from-[#333338] dark:hover:to-[#252529]"
+                  className="btn-tactile h-12 rounded-[14px] bg-linear-to-b from-[#f1f1f4] to-[#e2e2e7] ps-5 pe-4 text-sm text-foreground ring-0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.85),0_1px_2px_0_rgb(0_0_0/0.08)] hover:from-[#ebebf0] hover:to-[#d9d9e0] dark:from-[#2c2c30] dark:to-[#202024] dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_2px_6px_0_rgb(0_0_0/0.35)] dark:hover:from-[#333338] dark:hover:to-[#252529]"
                 >
                   <span>{openLabel}</span>
                   <ArrowRightIcon
