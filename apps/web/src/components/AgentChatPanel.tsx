@@ -425,7 +425,8 @@ function RunProgress({ startedAt, label }: { startedAt?: number; label: string }
 function UserMessage({ text }: { text: string }) {
   // Read once on mount: only a bubble that mounts right after a send is new.
   const [delay] = React.useState(() => promptEnterDelay(text));
-  return (<Message align="end">
+  return (
+    <Message align="end">
       <MessageContent>
         <Bubble
           align="end"
@@ -440,7 +441,8 @@ function UserMessage({ text }: { text: string }) {
   );
 }
 
-function ChatMessage({  message,
+export function ChatMessage({
+  message,
   streaming,
   onOpenFile,
 }: {

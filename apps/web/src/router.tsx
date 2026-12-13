@@ -7,6 +7,7 @@ import {
 import { ConnectPage } from "./routes/ConnectPage.js";
 import { IdePage } from "./routes/IdePage.js";
 import { LandingPage } from "./routes/LandingPage.js";
+import { TrainPage } from "./routes/TrainPage.js";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -34,7 +35,13 @@ const ideRoute = createRoute({
   component: IdePage,
 });
 
-const routeTree = rootRoute.addChildren([landingRoute, connectRoute, ideRoute]);
+const trainRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/train",
+  component: TrainPage,
+});
+
+const routeTree = rootRoute.addChildren([landingRoute, connectRoute, ideRoute, trainRoute]);
 
 export const router = createRouter({ routeTree });
 
