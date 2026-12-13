@@ -483,3 +483,64 @@ svg {
     animation: none;
   }
 }
+
+/* Landing page: Plotter-style construction drawings (see components/landing/plots.tsx). */
+.plot text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: currentColor;
+  stroke: none;
+  letter-spacing: 0.01em;
+}
+.plot .url { font-size: 11px; }
+.plot .strong { font-weight: 500; }
+.plot .mute { opacity: 0.55; }
+.plot .guide { stroke-dasharray: 1 4; opacity: 0.5; }
+.plot .center { stroke-dasharray: 9 3 1 3; opacity: 0.35; }
+.plot .fallback { stroke-dasharray: 5 4; opacity: 0.7; }
+.plot .accent { stroke: var(--primary); }
+.plot text.accent-text, .plot tspan.accent-text { fill: var(--primary); }
+.plot .fill-bg { fill: var(--background); }
+.plot .hatch { opacity: 0.45; }
+.plot .accent-hatch { color: var(--primary); opacity: 0.7; }
+.plot text.knock {
+  stroke: var(--background);
+  stroke-width: 6px;
+  paint-order: stroke;
+}
+.plot .flow { stroke-dasharray: 3 6; animation: plot-flow 1.1s linear infinite; }
+.plot .packet {
+  fill: var(--primary);
+  stroke: var(--background);
+  stroke-width: 1.5px;
+  offset-path: var(--p);
+  offset-rotate: 0deg;
+  animation: plot-packet 3.2s linear infinite;
+}
+@keyframes plot-flow { to { stroke-dashoffset: -9; } }
+@keyframes plot-packet {
+  0% { offset-distance: 0%; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+.landing-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000 20%, transparent 75%);
+}
+.landing-hatch {
+  background-image: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 7px);
+}
+.landing-rise { animation: landing-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes landing-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plot .flow { animation: none; }
+  .plot .packet { animation: none; opacity: 0; }
+  .landing-rise { animation: none; }
+}
