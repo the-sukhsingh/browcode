@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { useBrowcodeStore } from "../stores/browcode-store.js";
+import { getLoginBacklog, subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
+import { XtermInstance } from "./TerminalPanel.js";
 
 /** Install state, sign-in and API keys for every agent. Opened from the agent picker. */
 export function ManageAgentsDialog() {
@@ -12,42 +13,66 @@ export function ManageAgentsDialog() {
   const setOpen = useBrowcodeStore((s) => s.setManageAgentsOpen);
   const adapters = useBrowcodeStore((s) => s.adapters);
   const auth = useBrowcodeStore((s) => s.agentAuth);
+  const error = useBrowcodeStore((s) => s.agentAuthError);
   const load = useBrowcodeStore((s) => s.loadAgentAuth);
 
   React.useEffect(() => {
-    if (open) void load().catch(() => {});
+    if (open) void load();
   }, [open, load]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Manage agents</DialogTitle>
           <DialogDescription>
-            Agents run on your computer. API keys you save here stay on your computer, in your Browcode folder.
+            Agents run on the computer that runs the Browcode daemon. Sign-ins and API keys you set here are kept on
+            that computer, not in this browser.
           </DialogDescription>
         </DialogHeader>
-        <ul className="flex flex-col gap-3">
-          {adapters.map((a) => (
-            <li key={a.id}>
-              <AgentCard adapter={a} auth={auth[a.id]} />
-            </li>
-          ))}
-        </ul>
+        <div className="-mx-1 flex min-h-0 flex-col gap-3 overflow-y-auto px-1 pb-1">
+          {error && (
+            <p role="alert" className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning-fg">
+              {error}
+            </p>
+          )}
+          <ul className="flex flex-col gap-3">
+            {adapters.map((a) => (
+              <li key={a.id}>
+                <AgentCard adapter={a} auth={auth[a.id]} loaded={!!auth[a.id] || !error} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </DialogContent>
     </Dialog>
   );
 }
 
 function statusOf(a: AgentAdapterInfo, auth: AgentAuthStatus | undefined): { label: string; tone: "ok" | "warn" | "off" } {
+  if (a.available && auth?.login?.signedIn === false && !auth.apiKey.hasStored && auth.apiKey.source === "none") {
+    return { label: "Sign-in needed", tone: "warn" };
+  }
   if (a.available) return { label: a.version ? `Ready, ${a.version}` : "Ready", tone: "ok" };
   if (auth?.apiKey.required && auth.apiKey.source === "none") return { label: "Needs an API key", tone: "warn" };
   return { label: "Not ready", tone: "off" };
 }
 
-function AgentCard({ adapter: a, auth }: { adapter: AgentAdapterInfo; auth: AgentAuthStatus | undefined }) {
+function AgentCard({
+  adapter: a,
+  auth,
+  loaded,
+}: {
+  adapter: AgentAdapterInfo;
+  auth: AgentAuthStatus | undefined;
+  loaded: boolean;
+}) {
   const save = useBrowcodeStore((s) => s.saveAgentApiKey);
   const remove = useBrowcodeStore((s) => s.removeAgentApiKey);
+  const startLogin = useBrowcodeStore((s) => s.startAgentLogin);
+  const cancelLogin = useBrowcodeStore((s) => s.cancelAgentLogin);
+  const signOut = useBrowcodeStore((s) => s.signOutAgent);
+  const loginState = useBrowcodeStore((s) => s.agentLogins[a.id]);
   const [editing, setEditing] = React.useState(false);
   const [value, setValue] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -55,8 +80,10 @@ function AgentCard({ adapter: a, auth }: { adapter: AgentAdapterInfo; auth: Agen
   const inputId = React.useId();
 
   const key = auth?.apiKey;
+  const login = auth?.login;
   const status = statusOf(a, auth);
   const showForm = editing || (key?.supported === true && key.source === "none");
+  const signingIn = loginState?.state === "running";
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -91,7 +118,50 @@ function AgentCard({ adapter: a, auth }: { adapter: AgentAdapterInfo; auth: Agen
         </span>
       </div>
 
-      {key?.supported ? (
+      {login && (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              {login.signedIn === true
+                ? `Signed in${login.account ? ` as ${login.account}` : ""}`
+                : login.signedIn === false
+                  ? "Not signed in on this computer"
+                  : "Sign-in state unknown"}
+            </span>
+            {login.canSignOut && !signingIn && (
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => signOut(a.id))}>
+                Sign out
+              </Button>
+            )}
+          </div>
+          {!signingIn && (
+            <div className="flex flex-wrap gap-1.5">
+              {login.methods.map((m) => (
+                <Button
+                  key={m.id}
+                  size="sm"
+                  variant={login.signedIn === true ? "outline" : "default"}
+                  title={m.description}
+                  disabled={busy}
+                  onClick={() => void run(() => startLogin(a.id, m.id))}
+                >
+                  {login.signedIn === true ? "Switch to" : "Sign in with"} {m.label}
+                </Button>
+              ))}
+            </div>
+          )}
+          {loginState && (
+            <LoginPanel
+              ptyId={loginState.ptyId}
+              state={loginState.state}
+              hint={login.methods.find((m) => m.description)?.description}
+              onClose={() => void cancelLogin(a.id)}
+            />
+          )}
+        </div>
+      )}
+
+      {key?.supported && (
         <div className="flex flex-col gap-2">
           {key.source !== "none" && !editing && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -124,7 +194,7 @@ function AgentCard({ adapter: a, auth }: { adapter: AgentAdapterInfo; auth: Agen
               }}
             >
               <label htmlFor={inputId} className="text-xs font-medium text-muted-foreground">
-                {a.displayName} API key
+                {login ? "Or use an API key" : `${a.displayName} API key`}
               </label>
               <div className="flex gap-2">
                 <Input
@@ -164,7 +234,9 @@ function AgentCard({ adapter: a, auth }: { adapter: AgentAdapterInfo; auth: Agen
             </form>
           )}
         </div>
-      ) : (
+      )}
+
+      {!key?.supported && !login && loaded && (
         <p className="text-xs text-muted-foreground">
           {auth?.signInHint ?? `${a.displayName} manages its own sign-in.`}
         </p>
@@ -186,6 +258,97 @@ function AgentCard({ adapter: a, auth }: { adapter: AgentAdapterInfo; auth: Agen
           Terms
         </a>
       )}
+    </div>
+  );
+}
+
+/* eslint-disable-next-line no-control-regex */
+const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g;
+
+/** Web links in what the sign-in program printed, newest first. */
+function findLinks(output: string): string[] {
+  const text = output.replace(ANSI, "").replace(/\r/g, "");
+  const found = text.match(/https?:\/\/[^\s"'<>]+/g) ?? [];
+  const links = found.map((l) => l.replace(/[.,;:)\]]+$/, ""));
+  return [...new Set(links.reverse())];
+}
+
+/**
+ * The agent's own sign-in program, running on the daemon's computer. It prints a link; the user opens
+ * it in this browser, signs in, and types any code it gives back into the terminal.
+ */
+function LoginPanel({
+  ptyId,
+  state,
+  hint,
+  onClose,
+}: {
+  ptyId: string;
+  state: "running" | "done" | "failed";
+  hint?: string;
+  onClose: () => void;
+}) {
+  const [links, setLinks] = React.useState<string[]>(() => findLinks(getLoginBacklog(ptyId)));
+  const [copied, setCopied] = React.useState(false);
+  const initial = React.useMemo(() => getLoginBacklog(ptyId), [ptyId]);
+
+  React.useEffect(
+    () =>
+      subscribePtyData(ptyId, () => {
+        const next = findLinks(getLoginBacklog(ptyId));
+        setLinks((prev) => (prev.length === next.length && prev[0] === next[0] ? prev : next));
+      }),
+    [ptyId],
+  );
+
+  const link = links[0];
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-sunken p-2.5 ring-1 ring-line">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {state === "running"
+          ? "Waiting for you to finish signing in. Open the link below and follow the steps."
+          : state === "done"
+            ? "Signed in. The agent restarted with your account."
+            : "Sign-in did not finish. Try again."}
+      </p>
+
+      {state === "running" && link && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <a
+            href={link}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex h-6.5 items-center rounded-md bg-primary px-2 text-xs font-medium text-white"
+          >
+            Open sign-in link
+          </a>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void navigator.clipboard?.writeText(link).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              });
+            }}
+          >
+            {copied ? "Copied" : "Copy link"}
+          </Button>
+        </div>
+      )}
+
+      <div className="h-56 overflow-hidden rounded-md ring-1 ring-line">
+        <XtermInstance ptyId={ptyId} active backlog={initial} />
+      </div>
+
+      {state === "running" && hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+
+      <div className="flex justify-end">
+        <Button size="sm" variant={state === "running" ? "outline" : "secondary"} onClick={onClose}>
+          {state === "running" ? "Cancel" : "Close"}
+        </Button>
+      </div>
     </div>
   );
 }

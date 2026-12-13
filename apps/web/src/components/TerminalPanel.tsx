@@ -38,7 +38,16 @@ const TERMINAL_THEMES: Record<Theme, ITheme> = {
   },
 };
 
-function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
+export function XtermInstance({
+  ptyId,
+  active,
+  backlog,
+}: {
+  ptyId: string;
+  active: boolean;
+  /** Output the terminal missed before it mounted. */
+  backlog?: string;
+}) {
   const transport = useBrowcodeStore((s) => s.transport);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
@@ -79,6 +88,7 @@ function XtermInstance({ ptyId, active }: { ptyId: string; active: boolean }) {
       void transport.rpc.call("pty.write", { ptyId, data }).catch(() => {});
     });
 
+    if (backlog) term.write(backlog);
     const unsubPty = subscribePtyData(ptyId, (data) => {
       term.write(data);
     });

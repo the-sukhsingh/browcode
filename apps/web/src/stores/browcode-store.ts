@@ -64,6 +64,14 @@ export type LeftPanelTab = "files" | "search" | "git";
 type PtyDataListener = (data: string) => void;
 const ptyListeners = new Map<string, Set<PtyDataListener>>();
 
+/** Output of agent sign-in terminals, kept so a terminal that mounts late still shows the link. */
+const loginBacklog = new Map<string, string>();
+const loginUnsubs = new Map<string, () => void>();
+
+export function getLoginBacklog(ptyId: string): string {
+  return loginBacklog.get(ptyId) ?? "";
+}
+
 /** Subscribe directly to high-throughput PTY byte output without re-rendering React trees. */
 export function subscribePtyData(ptyId: string, listener: PtyDataListener): () => void {
   let set = ptyListeners.get(ptyId);
@@ -194,6 +202,13 @@ export interface BrowcodeState {
   setManageAgentsOpen: (open: boolean) => void;
   /** Sign-in state per agent, by adapter id. Never holds a key. */
   agentAuth: Record<string, AgentAuthStatus>;
+  /** Why the sign-in details could not be read, e.g. a daemon older than this page. */
+  agentAuthError: string | null;
+  /** The sign-in terminal of each agent: running while the user signs in. */
+  agentLogins: Record<string, { ptyId: string; state: "running" | "done" | "failed" }>;
+  startAgentLogin: (adapterId: string, methodId: string) => Promise<void>;
+  cancelAgentLogin: (adapterId: string) => Promise<void>;
+  signOutAgent: (adapterId: string) => Promise<void>;
   loadAgentAuth: () => Promise<void>;
   saveAgentApiKey: (adapterId: string, apiKey: string) => Promise<void>;
   removeAgentApiKey: (adapterId: string) => Promise<void>;
@@ -319,6 +334,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   shortcutsOpen: false,
   manageAgentsOpen: false,
   agentAuth: {},
+  agentAuthError: null,
+  agentLogins: {},
   quickOpenVisible: false,
 
   dirEntries: {},
@@ -461,8 +478,49 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   async loadAgentAuth() {
     const transport = get().transport;
     if (!transport) return;
-    const res = await transport.rpc.call("agent.auth.status", {});
-    set({ agentAuth: Object.fromEntries(res.agents.map((a) => [a.adapterId, a])) });
+    try {
+      const res = await transport.rpc.call("agent.auth.status", {});
+      set({ agentAuth: Object.fromEntries(res.agents.map((a) => [a.adapterId, a])), agentAuthError: null });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      set({
+        agentAuthError: /unknown rpc method|METHOD_NOT_FOUND/i.test(message)
+          ? "The Browcode daemon on your machine is older than this page. Restart it to manage agents."
+          : message,
+      });
+    }
+  },
+  async startAgentLogin(adapterId, methodId) {
+    const transport = get().transport;
+    if (!transport) return;
+    const info = await transport.rpc.call("agent.auth.loginStart", { adapterId, methodId });
+    // Keep what the program prints so the terminal can show it even if it mounts a moment later.
+    loginBacklog.set(info.ptyId, "");
+    const unsub = subscribePtyData(info.ptyId, (data) => {
+      loginBacklog.set(info.ptyId, (loginBacklog.get(info.ptyId) ?? "").concat(data).slice(-65536));
+    });
+    loginUnsubs.set(info.ptyId, unsub);
+    set((s) => ({ agentLogins: { ...s.agentLogins, [adapterId]: { ptyId: info.ptyId, state: "running" } } }));
+  },
+  async cancelAgentLogin(adapterId) {
+    const transport = get().transport;
+    const login = get().agentLogins[adapterId];
+    if (!transport || !login) return;
+    if (login.state === "running") await transport.rpc.call("pty.kill", { ptyId: login.ptyId }).catch(() => {});
+    loginUnsubs.get(login.ptyId)?.();
+    loginUnsubs.delete(login.ptyId);
+    loginBacklog.delete(login.ptyId);
+    set((s) => {
+      const { [adapterId]: _gone, ...rest } = s.agentLogins;
+      return { agentLogins: rest };
+    });
+  },
+  async signOutAgent(adapterId) {
+    const transport = get().transport;
+    if (!transport) return;
+    const status = await transport.rpc.call("agent.auth.logout", { adapterId });
+    set((s) => ({ agentAuth: { ...s.agentAuth, [adapterId]: status } }));
+    await get().refreshAgentState();
   },
   async saveAgentApiKey(adapterId, apiKey) {
     const transport = get().transport;
@@ -1151,6 +1209,16 @@ function bindTransportEvents(
         perm,
       ],
     }));
+  });
+
+  transport.rpc.onEvent("agent.login.finished", ({ adapterId, ptyId, ok }) => {
+    loginUnsubs.get(ptyId)?.();
+    loginUnsubs.delete(ptyId);
+    set((s) => ({
+      agentLogins: { ...s.agentLogins, [adapterId]: { ptyId, state: ok ? "done" : "failed" } },
+    }));
+    void get().loadAgentAuth();
+    void get().refreshAgentState();
   });
 
   transport.rpc.onEvent("agent.question.requested", (ask) => {
