@@ -16,9 +16,9 @@ const BAYER_8 = [
 const CELL_PX = 3;
 
 /**
- * Crisp 8x8 Bayer-dithered highlight/shadow field for the `#start` colour block.
- * Renders at 1/CELL_PX resolution with `image-rendering: pixelated` so every
- * dither square stays razor-sharp with zero idle CPU cost.
+ * Autonomous 8x8 Bayer-dithered light/shadow field for the `#start` colour block.
+ * Drifts smoothly while visible on screen, pauses offscreen/hidden, and holds a
+ * static frame under `prefers-reduced-motion: reduce`.
  */
 export function DitherField({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -28,19 +28,36 @@ export function DitherField({ className }: { className?: string }) {
     const host = canvas?.parentElement;
     if (!canvas || !host) return;
 
-    const draw = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 1;
+    let h = 1;
+    let img: ImageData | null = null;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
       const rect = host.getBoundingClientRect();
-      const w = Math.max(1, Math.ceil(rect.width / CELL_PX));
-      const h = Math.max(1, Math.ceil(rect.height / CELL_PX));
+      w = Math.max(1, Math.ceil(rect.width / CELL_PX));
+      h = Math.max(1, Math.ceil(rect.height / CELL_PX));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      img = ctx.createImageData(w, h);
+    };
 
-      const img = ctx.createImageData(w, h);
+    const render = (t: number) => {
+      if (!img) return;
       const data = img.data;
+      data.fill(0);
+
+      // Two slow drifting highlight lobes + one deep shadow lobe
+      const h1x = 0.86 + 0.14 * Math.sin(t * 0.28);
+      const h1y = 0.22 + 0.18 * Math.cos(t * 0.23);
+      const h2x = 0.56 + 0.18 * Math.cos(t * 0.19 + 1.4);
+      const h2y = 0.78 + 0.16 * Math.sin(t * 0.24 + 0.8);
+      const sx = 0.78 + 0.16 * Math.sin(t * 0.17 + 2.6);
+      const sy = 0.92 + 0.12 * Math.cos(t * 0.21 + 1.1);
 
       for (let y = 0; y < h; y++) {
         const ny = y / h;
@@ -49,29 +66,29 @@ export function DitherField({ className }: { className?: string }) {
           const nx = x / w;
           const threshold = (row[x & 7]! + 0.5) / 64;
 
-          // Bright highlight sweep from top-right, fading clear of the left-aligned copy.
-          const dx = nx - 0.94;
-          const dy = ny - 0.14;
-          const dist = Math.hypot(dx * 0.85, dy * 1.15);
-          const highlight = Math.max(0, 1 - dist / 0.82) ** 1.65 * 0.72;
+          // Keep the left edge calm behind the display headline
+          const leftFade = Math.min(1, Math.max(0.18, (nx - 0.06) / 0.55));
 
-          // Subtle deep dither along the lower-right corner for tonal depth.
-          const sdx = nx - 0.86;
-          const sdy = ny - 1.05;
-          const sdist = Math.hypot(sdx * 0.7, sdy * 1.4);
-          const shadow = Math.max(0, 1 - sdist / 0.72) ** 1.8 * 0.42;
+          const d1 = Math.hypot((nx - h1x) * 0.85, (ny - h1y) * 1.15);
+          const d2 = Math.hypot((nx - h2x) * 0.95, (ny - h2y) * 1.1);
+          const l1 = Math.max(0, 1 - d1 / 0.78) ** 1.6 * 0.68;
+          const l2 = Math.max(0, 1 - d2 / 0.68) ** 1.75 * 0.44;
+          const highlight = Math.min(0.82, l1 + l2) * leftFade;
+
+          const ds = Math.hypot((nx - sx) * 0.75, (ny - sy) * 1.25);
+          const shadow = Math.max(0, 1 - ds / 0.72) ** 1.8 * 0.42 * leftFade;
 
           const idx = (y * w + x) * 4;
           if (highlight > threshold) {
             data[idx] = 255;
             data[idx + 1] = 255;
             data[idx + 2] = 255;
-            data[idx + 3] = 44;
+            data[idx + 3] = 46;
           } else if (shadow > threshold) {
             data[idx] = 0;
             data[idx + 1] = 10;
             data[idx + 2] = 40;
-            data[idx + 3] = 42;
+            data[idx + 3] = 44;
           }
         }
       }
@@ -79,10 +96,60 @@ export function DitherField({ className }: { className?: string }) {
       ctx.putImageData(img, 0, 0);
     };
 
-    draw();
-    const ro = new ResizeObserver(draw);
+    resize();
+    render(0);
+
+    const ro = new ResizeObserver(() => {
+      resize();
+      if (reduce) render(0);
+    });
     ro.observe(host);
-    return () => ro.disconnect();
+
+    if (reduce) {
+      return () => ro.disconnect();
+    }
+
+    let raf = 0;
+    let onScreen = true;
+    let visible = document.visibilityState === "visible";
+    let lastDraw = 0;
+    const start = performance.now();
+
+    const loop = (now: number) => {
+      raf = 0;
+      if (!onScreen || !visible) return;
+      // ~24fps is plenty for slow dithered drift and keeps GPU/CPU quiet
+      if (now - lastDraw >= 40) {
+        lastDraw = now;
+        render((now - start) / 1000);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+
+    const kick = () => {
+      if (!raf && onScreen && visible) raf = requestAnimationFrame(loop);
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry?.isIntersecting ?? false;
+      kick();
+    });
+    io.observe(host);
+
+    const onVisibility = () => {
+      visible = document.visibilityState === "visible";
+      kick();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    kick();
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   return (

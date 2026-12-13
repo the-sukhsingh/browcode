@@ -479,22 +479,22 @@ export function LandingPage() {
               <h2 data-split-heading className="max-w-[12ch] font-wordmark text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.035em]">
                 <SplitWords text="Open your machine." />
               </h2>
-              <ol className="mt-10 grid max-w-[860px] gap-6 text-[15px] leading-relaxed text-white/85 md:grid-cols-3">
-                <li>
-                  <span className="font-wordmark text-2xl font-semibold text-white">1</span>
-                  <p className="mt-1">Run the daemon in your project folder, on any machine with Node 20 or newer.</p>
+              <ol className="mt-12 grid max-w-[880px] gap-8 text-[15px] leading-relaxed text-white/85 md:grid-cols-3">
+                <li className="border-t border-white/20 pt-4">
+                  <span className="font-mono text-xs font-medium tracking-wider text-white/65">01</span>
+                  <p className="mt-2">Run the daemon in your project folder on any machine with Node 20+.</p>
                 </li>
-                <li>
-                  <span className="font-wordmark text-2xl font-semibold text-white">2</span>
-                  <p className="mt-1">Open the link it prints, or paste the code on the pairing page.</p>
+                <li className="border-t border-white/20 pt-4">
+                  <span className="font-mono text-xs font-medium tracking-wider text-white/65">02</span>
+                  <p className="mt-2">Open the link it prints, or paste the pairing code on the connect page.</p>
                 </li>
-                <li>
-                  <span className="font-wordmark text-2xl font-semibold text-white">3</span>
-                  <p className="mt-1">
+                <li className="border-t border-white/20 pt-4">
+                  <span className="font-mono text-xs font-medium tracking-wider text-white/65">03</span>
+                  <p className="mt-2">
                     Press{" "}
                     <KbdGroup className="align-baseline">
-                      <Kbd className="border-white/30 bg-white/10 text-white shadow-none">{isMac ? "⌘" : "Ctrl"}</Kbd>
-                      <Kbd className="border-white/30 bg-white/10 text-white shadow-none">P</Kbd>
+                      <Kbd className="border-white/30 bg-white/12 text-white shadow-[0_1px_0_0_rgb(255_255_255/0.25)]">{isMac ? "⌘" : "Ctrl"}</Kbd>
+                      <Kbd className="border-white/30 bg-white/12 text-white shadow-[0_1px_0_0_rgb(255_255_255/0.25)]">P</Kbd>
                     </KbdGroup>{" "}
                     to open a file, or ask the agent.
                   </p>
