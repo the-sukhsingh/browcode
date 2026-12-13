@@ -46,6 +46,7 @@ import { formatTokens } from "./agent-data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { AgentMenuBody } from "./agent-menu";
 
 export interface SelectionContext {
   path: string;
@@ -527,40 +528,7 @@ function AgentPicker({ adapters, activeId, locked, onSelect, onManage }: AgentPi
         <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-72">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Agent for this chat</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={activeId} onValueChange={(v) => onSelect(String(v))}>
-            {adapters.map((a) => (
-              <DropdownMenuRadioItem key={a.id} value={a.id} disabled={!a.available} closeOnClick>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="flex items-center gap-2">
-                    {a.displayName}
-                    {a.termsUrl && (
-                      <a
-                        href={a.termsUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        onClick={(e) => e.stopPropagation()}
-                        className="pointer-events-auto text-xs text-muted-foreground underline-offset-2 hover:underline"
-                      >
-                        Terms
-                      </a>
-                    )}
-                  </span>
-                  <span className="text-xs whitespace-normal text-muted-foreground">
-                    {a.available ? (a.version ? `Ready, version ${a.version}` : "Ready") : (a.reason ?? "Unavailable")}
-                  </span>
-                </div>
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        {onManage && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onManage}>Manage agents…</DropdownMenuItem>
-          </>
-        )}
+        <AgentMenuBody adapters={adapters} activeId={activeId} onSelect={onSelect} onManage={onManage} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

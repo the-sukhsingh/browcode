@@ -25,6 +25,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { AgentMenuBody } from "./agent-menu";
 import * as React from "react";
 
 function StatusDot({ status }: { status: "ok" | "busy" | "off" }) {
@@ -96,38 +97,14 @@ export function AgentHeader({
           <StatusDot status={agentStatus} />
           <ChevronsUpDownIcon className="size-3 text-muted-foreground" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-60">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{onSelectAdapter ? "Agent for this chat" : "This chat's agent"}</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={activeAdapterId} onValueChange={(v) => onSelectAdapter?.(String(v))}>
-              {adapters.length === 0 && (
-                <DropdownMenuRadioItem value={activeAdapterId} disabled>
-                  Connecting…
-                </DropdownMenuRadioItem>
-              )}
-              {adapters.map((a) => (
-                <DropdownMenuRadioItem
-                  key={a.id}
-                  value={a.id}
-                  disabled={!a.available || (!onSelectAdapter && a.id !== activeAdapterId)}
-                  closeOnClick
-                >
-                  <div className="flex min-w-0 flex-col">
-                    <span>{a.displayName}</span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {a.available ? (a.version ?? "Ready") : (a.reason ?? "Unavailable")}
-                    </span>
-                  </div>
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          {onManageAgents && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onManageAgents}>Manage agents…</DropdownMenuItem>
-            </>
-          )}
+        <DropdownMenuContent align="start" className="w-72">
+          <AgentMenuBody
+            adapters={adapters}
+            activeId={activeAdapterId}
+            onSelect={onSelectAdapter}
+            onManage={onManageAgents}
+            label={onSelectAdapter ? "Agent for this chat" : "This chat's agent"}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
 
