@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CheckIcon, CircleIcon, CopyIcon, ListIcon, LockIcon, MinusIcon, RadioButtonIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CheckIcon, CircleIcon, CopyIcon, ListIcon, LockIcon, MinusIcon, RadioButtonIcon } from "@phosphor-icons/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -247,16 +247,20 @@ export function LandingPage() {
               </div>
             </div>
             <div data-intro className="flex flex-wrap items-center gap-3 px-5 pt-8 md:px-10">
-              <div className="w-full max-w-[560px]">
+              <div className="w-full sm:w-auto sm:max-w-[680px]">
                 <CommandBar command={command} />
               </div>
               <Button
                 render={<Link to="/pair" />}
                 nativeButton={false}
-                variant="secondary"
-                className="btn-tactile h-12 rounded-[14px] border border-transparent px-5 ring-0 shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]"
+                variant="outline"
+                className="btn-tactile h-12 rounded-[14px] ps-5 pe-4 text-sm ring-line hover:bg-foreground/[0.03] hover:ring-foreground/20"
               >
-                {openLabel}
+                <span>{openLabel}</span>
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  className="size-4 text-muted-foreground transition-transform duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5"
+                />
               </Button>
             </div>
             <div id="film" className="relative mt-12 md:mt-14">
@@ -463,16 +467,20 @@ export function LandingPage() {
                 </li>
               </ol>
               <div className="mt-10 flex flex-wrap items-center gap-3">
-                <div className="w-full max-w-[560px]">
+                <div className="w-full sm:w-auto sm:max-w-[680px]">
                   <CommandBar command={command} tone="onColor" />
                 </div>
                 <Button
                   render={<Link to="/pair" />}
                   nativeButton={false}
                   variant="secondary"
-                  className="btn-tactile h-12 rounded-[14px] border border-transparent px-5 ring-0 shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-20px_rgb(0_0_0/0.45)]"
+                  className="btn-tactile h-12 rounded-[14px] border border-transparent ps-5 pe-4 text-sm ring-0 shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-20px_rgb(0_0_0/0.45)]"
                 >
-                  {openLabel}
+                  <span>{openLabel}</span>
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground transition-transform duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5"
+                  />
                 </Button>
               </div>
             </div>
@@ -644,10 +652,10 @@ function CommandBar({ command, tone = "plain" }: { command: string; tone?: "plai
           : "shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-20px_rgb(0_0_0/0.45)]",
       )}
     >
-      <span aria-hidden="true" className="font-mono text-sm text-muted-foreground select-none">
+      <span aria-hidden="true" className="font-mono text-sm text-muted-foreground/75 select-none">
         $
       </span>
-      <code className="min-w-0 flex-1 truncate font-mono text-[13.5px]">{command}</code>
+      <code className="min-w-0 flex-1 overflow-x-auto scrollbar-hide whitespace-nowrap font-mono text-[13px] tracking-[-0.01em]">{command}</code>
       <Button type="button" variant="default" onClick={() => void copy()} className="btn-tactile shrink-0 max-sm:size-9 max-sm:px-0">
         <span data-icon="inline-start" className="relative grid size-4 place-items-center">
           <CopyIcon
@@ -667,7 +675,7 @@ function CommandBar({ command, tone = "plain" }: { command: string; tone?: "plai
         </span>
         <span className="max-sm:sr-only sm:inline-grid text-center">
           <span className="invisible col-start-1 row-start-1 select-none" aria-hidden="true">
-            Copy Command
+            Copied
           </span>
           <span
             className={cn(
@@ -675,7 +683,7 @@ function CommandBar({ command, tone = "plain" }: { command: string; tone?: "plai
               copied ? "opacity-0 blur-[2px]" : "opacity-100 blur-0",
             )}
           >
-            Copy Command
+            Copy
           </span>
           <span
             className={cn(
