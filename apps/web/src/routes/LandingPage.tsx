@@ -253,12 +253,12 @@ export function LandingPage() {
                   render={<Link to="/pair" />}
                   nativeButton={false}
                   variant="ghost"
-                  className="btn-tactile h-12 rounded-[14px] bg-linear-to-b from-[#f1f1f4] to-[#e2e2e7] ps-5 pe-4 text-sm text-foreground ring-0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.85),0_1px_2px_0_rgb(0_0_0/0.08)] hover:from-[#ebebf0] hover:to-[#d9d9e0] dark:from-[#2c2c30] dark:to-[#202024] dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_2px_6px_0_rgb(0_0_0/0.35)] dark:hover:from-[#333338] dark:hover:to-[#252529]"
+                  className="btn-tactile h-12 rounded-[14px] bg-linear-to-b from-[#2c2c30] to-[#18181b] ps-5 pe-4 text-sm text-white ring-0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.16),0_1px_2px_0_rgb(0_0_0/0.14)] hover:from-[#343439] hover:to-[#222226] dark:from-[#2c2c30] dark:to-[#202024] dark:text-foreground dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_2px_6px_0_rgb(0_0_0/0.35)] dark:hover:from-[#333338] dark:hover:to-[#252529]"
                 >
                   <span>{openLabel}</span>
                   <ArrowRightIcon
                     aria-hidden="true"
-                    className="size-4 text-muted-foreground transition-[transform,color] duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5 group-hover/button:text-foreground"
+                    className="size-4 text-white/75 transition-[transform,color] duration-150 ease-[var(--ease-out-snappy)] group-hover/button:translate-x-0.5 group-hover/button:text-white dark:text-muted-foreground dark:group-hover/button:text-foreground"
                   />
                 </Button>
               </div>
