@@ -170,20 +170,20 @@ export function CheckpointMarker({
   return (
     <Marker variant="separator" className="min-h-7 py-1 text-xs">
       <MarkerContent className="inline-flex items-center gap-2">
-        <MarkerIcon>
-          <FlagIcon className="size-3" />
+        <MarkerIcon className="inline-grid place-items-center">
+          <FlagIcon className="size-3.5" />
         </MarkerIcon>
         {label}
         {onRestore && (
           <Button
             size="xs"
             variant="outline"
-            className="h-6 gap-1 px-2 text-xs"
+            className="h-6 gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground"
             disabled={disabled}
             aria-label={`Restore to checkpoint: ${label}`}
             onClick={onRestore}
           >
-            <RotateCcwIcon className="size-3" />
+            <RotateCcwIcon className="size-3.5" />
             Restore
           </Button>
         )}
@@ -197,8 +197,8 @@ export function RestoredMarker({ hidden, onUndo }: { hidden: number; onUndo: () 
     <Marker variant="separator" className="min-h-7 py-1 text-xs">
       <MarkerContent className="inline-flex items-center gap-2 text-warning-fg">
         Restored to checkpoint, {hidden} message{hidden === 1 ? "" : "s"} hidden
-        <Button size="xs" variant="outline" className="h-6 gap-1 px-2 text-xs" onClick={onUndo}>
-          <Undo2Icon className="size-3" />
+        <Button size="xs" variant="outline" className="h-6 gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground" onClick={onUndo}>
+          <Undo2Icon className="size-3.5" />
           Undo
         </Button>
       </MarkerContent>
