@@ -309,6 +309,24 @@ export const AgentStatusEventSchema = z.object({
   error: z.string().optional(),
 });
 
+export const AgentLoginMethodSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  description: z.string().optional(),
+});
+export type AgentLoginMethod = z.infer<typeof AgentLoginMethodSchema>;
+
+/** Sign-in done by the agent's own program, run in a terminal on the machine that hosts the daemon. */
+export const AgentLoginStatusSchema = z.object({
+  methods: z.array(AgentLoginMethodSchema),
+  /** True or false when the daemon can tell, null when it cannot. */
+  signedIn: z.boolean().nullable(),
+  /** Who is signed in, for display. */
+  account: z.string().optional(),
+  canSignOut: z.boolean(),
+});
+export type AgentLoginStatus = z.infer<typeof AgentLoginStatusSchema>;
+
 export const AgentApiKeyStatusSchema = z.object({
   /** False for agents that manage their own sign-in (OpenCode). */
   supported: z.boolean(),
@@ -330,6 +348,8 @@ export const AgentAuthStatusSchema = z.object({
   apiKey: AgentApiKeyStatusSchema,
   /** How to sign in without a key, in words. Absent when the agent only runs with a key. */
   signInHint: z.string().optional(),
+  /** Present when the agent can sign in through a terminal run by the daemon. */
+  login: AgentLoginStatusSchema.optional(),
 });
 export type AgentAuthStatus = z.infer<typeof AgentAuthStatusSchema>;
 
@@ -344,3 +364,16 @@ export const AgentAuthSetApiKeyParamsSchema = z.object({
 });
 
 export const AgentAuthAdapterParamsSchema = z.object({ adapterId: z.string() });
+
+export const AgentLoginStartParamsSchema = z.object({
+  adapterId: z.string(),
+  methodId: z.string(),
+});
+
+export const AgentLoginFinishedEventSchema = z.object({
+  adapterId: z.string(),
+  /** The terminal the sign-in ran in. */
+  ptyId: z.string(),
+  ok: z.boolean(),
+  exitCode: z.number(),
+});
