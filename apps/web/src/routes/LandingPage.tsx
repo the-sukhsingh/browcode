@@ -237,7 +237,7 @@ export function LandingPage() {
         <main className="mx-auto max-w-[1200px] border-x border-line">
           {/* Hero: the claim, then the product doing it */}
           <section id="hero" className="relative overflow-hidden border-b border-line">
-            <div className="grid gap-x-12 gap-y-6 px-5 pt-12 md:px-10 md:pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+            <div className="grid gap-x-12 gap-y-8 px-5 pt-16 md:px-10 md:pt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
               <h1 className="font-wordmark text-[clamp(3rem,8.2vw,6rem)] leading-[0.92] font-semibold tracking-[-0.035em] text-balance">
                 <SplitWords text="Your machine, in any browser." />
               </h1>
@@ -249,7 +249,7 @@ export function LandingPage() {
                 </p>
               </div>
             </div>
-            <div data-intro className="flex flex-wrap items-center gap-3 px-5 pt-7 md:px-10">
+            <div data-intro className="flex flex-wrap items-center gap-3 px-5 pt-8 md:px-10 md:pt-10">
               <div className="w-full sm:w-auto sm:max-w-[680px]">
                 <CommandBar command={command} />
               </div>
@@ -266,7 +266,7 @@ export function LandingPage() {
                 />
               </Button>
             </div>
-            <div id="film" className="relative mt-8 md:mt-10">
+            <div id="film" className="relative mt-12 md:mt-16">
               <PairFilm />
             </div>
           </section>
