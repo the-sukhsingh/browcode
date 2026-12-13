@@ -9,6 +9,7 @@ import {
 } from "@/components/icons/huge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AgentLogo } from "@/components/agent/agent-logo";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { getLoginBacklog, subscribePtyData, useBrowcodeStore } from "../stores/browcode-store.js";
@@ -123,21 +124,18 @@ function AgentTab({
       onClick={onSelect}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "flex min-w-36 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary sm:min-w-0 sm:w-full",
+        "flex h-10 min-w-36 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary sm:min-w-0 sm:w-full",
         selected ? "bg-card shadow-xs ring-1 ring-line" : "hover:bg-muted/70",
       )}
     >
+      <AgentLogo id={a.id} className="size-[18px]" />
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{a.displayName}</span>
       <span
-        aria-hidden="true"
-        className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-xs font-semibold text-foreground"
-      >
-        {a.displayName.slice(0, 1).toUpperCase()}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium text-foreground">{a.displayName}</span>
-        <span className="truncate text-xs text-muted-foreground">{summary.label}</span>
-      </span>
-      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[summary.tone])} />
+        role="img"
+        aria-label={summary.label}
+        title={summary.label}
+        className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[summary.tone])}
+      />
     </button>
   );
 }
@@ -200,7 +198,10 @@ function AgentDetail({
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card shadow-xs ring-1 ring-line">
+            <AgentLogo id={a.id} className="size-5" />
+          </span>
           <h3 className="text-lg font-semibold tracking-tight text-foreground">{a.displayName}</h3>
           <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", TONE_PILL[summary.tone])}>
             {summary.label}
