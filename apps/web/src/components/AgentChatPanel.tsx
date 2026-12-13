@@ -14,6 +14,7 @@ import { AgentHeader } from "@/components/agent/agent-header";
 import { EmptyChat } from "@/components/agent/empty-chat";
 import { describeAgentError, ErrorNotice } from "@/components/agent/error-notice";
 import { PromptQueue } from "@/components/agent/prompt-queue";
+import { QuestionPrompt } from "@/components/agent/question-prompt";
 import { SuggestionChips } from "@/components/agent/suggestion-chips";
 import { pickEffort } from "@/lib/effort";
 import {
@@ -67,6 +68,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const activeSessionId = useBrowcodeStore((s) => s.activeAgentSessionId);
   const messagesBySession = useBrowcodeStore((s) => s.messagesBySession);
   const pendingPermissions = useBrowcodeStore((s) => s.pendingPermissions);
+  const pendingQuestions = useBrowcodeStore((s) => s.pendingQuestions);
   const agentError = useBrowcodeStore((s) => s.agentError);
   const selectionContext = useBrowcodeStore((s) => s.selectionContext);
 
@@ -88,6 +90,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const queuePaused = useBrowcodeStore((s) => s.queuePaused);
   const abortAgentPrompt = useBrowcodeStore((s) => s.abortAgentPrompt);
   const respondPermission = useBrowcodeStore((s) => s.respondPermission);
+  const respondQuestion = useBrowcodeStore((s) => s.respondQuestion);
   const setAgentMode = useBrowcodeStore((s) => s.setAgentMode);
   const setSelectedModel = useBrowcodeStore((s) => s.setSelectedModel);
 
@@ -123,6 +126,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const sessionPermissions = pendingPermissions.filter(
     (p) => !activeSessionId || p.sessionId === activeSessionId,
   );
+  const sessionQuestions = pendingQuestions.filter((q) => !activeSessionId || q.sessionId === activeSessionId);
   // OpenCode writes one assistant message per step; a turn reads as one reply, so they render merged.
   const turns = React.useMemo(() => mergeAssistantRuns(messages), [messages]);
   const lastAssistant = [...turns].reverse().find((m) => m.role === "assistant");
@@ -130,7 +134,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
 
   const errorView = React.useMemo(() => (agentError ? describeAgentError(agentError) : null), [agentError]);
-  const isEmpty = messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0;
+  const isEmpty = messages.length === 0 && hiddenCount === 0 && sessionPermissions.length === 0 && sessionQuestions.length === 0;
 
   const usage = React.useMemo(() => contextUsage(allMessages, models), [allMessages, models]);
   const todos = React.useMemo(() => latestTodos(messages), [messages]);
@@ -247,6 +251,16 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
                     <PermissionPrompt
                       permission={perm}
                       onRespond={(d) => void respondPermission(perm.permissionId, d)}
+                    />
+                  </MessageScrollerItem>
+                ))}
+
+                {sessionQuestions.map((ask) => (
+                  <MessageScrollerItem key={ask.questionId}>
+                    <QuestionPrompt
+                      request={ask}
+                      onSubmit={(answers) => void respondQuestion(ask.questionId, answers)}
+                      onDismiss={() => void respondQuestion(ask.questionId)}
                     />
                   </MessageScrollerItem>
                 ))}

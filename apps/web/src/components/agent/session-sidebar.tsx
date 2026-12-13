@@ -20,7 +20,7 @@ function groupLabel(updatedAt: number, now: number) {
 
 function StatusMark({ status }: { status: AgentSessionSummary["status"] }) {
   const label =
-    status === "running" ? "Working" : status === "waiting_permission" ? "Waiting for approval" : status === "error" ? "Error" : null;
+    status === "running" ? "Working" : status === "waiting_permission" ? "Waiting for you" : status === "error" ? "Error" : null;
   return (
     <span className="grid size-4 shrink-0 place-items-center" title={label ?? undefined} role={label ? "img" : undefined} aria-label={label ?? undefined}>
       <span

@@ -5,6 +5,8 @@ import type {
   AgentMode,
   AgentModelInfo,
   AgentPermissionRequest,
+  AgentQuestionAnswers,
+  AgentQuestionRequest,
   AgentSessionSummary,
   FileEntry,
   GitStatusResult,
@@ -223,6 +225,8 @@ export interface BrowcodeState {
   /** Sessions whose queue stopped after the user pressed stop. */
   queuePaused: Record<string, boolean>;
   pendingPermissions: AgentPermissionRequest[];
+  /** Questions the agent asked through ask_user, waiting for the user. */
+  pendingQuestions: AgentQuestionRequest[];
   agentError: string | null;
 
   // Actions
@@ -281,6 +285,8 @@ export interface BrowcodeState {
   resumeAgentQueue: (sessionId: string) => void;
   abortAgentPrompt: () => Promise<void>;
   respondPermission: (permissionId: string, decision: "once" | "always" | "reject") => Promise<void>;
+  /** Answer the agent's questions; leave `answers` out to dismiss them. */
+  respondQuestion: (questionId: string, answers?: AgentQuestionAnswers) => Promise<void>;
   setAgentMode: (mode: AgentMode) => Promise<void>;
   /** Choose the model for the open chat's agent. */
   setSelectedModel: (model: ModelRef | null) => void;
@@ -331,6 +337,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   queuedPrompts: {},
   queuePaused: {},
   pendingPermissions: [],
+  pendingQuestions: [],
   agentError: null,
 
   async connect({ relayUrl, roomId, secret, mode }) {
@@ -421,6 +428,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       queuedPrompts: {},
       queuePaused: {},
       pendingPermissions: [],
+      pendingQuestions: [],
     });
   },
 
@@ -969,6 +977,20 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
     }));
   },
 
+  async respondQuestion(questionId, answers) {
+    const transport = get().transport;
+    const ask = get().pendingQuestions.find((q) => q.questionId === questionId);
+    if (!transport || !ask) return;
+
+    await transport.rpc.call("agent.question.respond", {
+      adapterId: ask.adapterId,
+      sessionId: ask.sessionId,
+      questionId,
+      ...(answers ? { answers } : {}),
+    });
+    set((s) => ({ pendingQuestions: s.pendingQuestions.filter((q) => q.questionId !== questionId) }));
+  },
+
   async setAgentMode(mode) {
     const transport = get().transport;
     if (!transport) return;
@@ -1096,6 +1118,16 @@ function bindTransportEvents(
         perm,
       ],
     }));
+  });
+
+  transport.rpc.onEvent("agent.question.requested", (ask) => {
+    set((s) => ({
+      pendingQuestions: [...s.pendingQuestions.filter((q) => q.questionId !== ask.questionId), ask],
+    }));
+  });
+
+  transport.rpc.onEvent("agent.question.resolved", ({ questionId }) => {
+    set((s) => ({ pendingQuestions: s.pendingQuestions.filter((q) => q.questionId !== questionId) }));
   });
 
   transport.rpc.onEvent("agent.message.delta", (ev) => {
