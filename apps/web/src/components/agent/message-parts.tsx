@@ -85,35 +85,75 @@ function linkifyText(children: Children, onOpenFile: OpenFile): Children {
   return React.Children.map(children, (child) => (typeof child === "string" ? renderInline(child, onOpenFile) : child));
 }
 
-/** Words that mount this close together are staggered so they arrive one after another. */
-const WORD_STAGGER_MS = 28;
-const WORD_BACKLOG_MS = 320;
-let nextWordAt = 0;
+/** True while a reply is streaming, read once when a block mounts so only new blocks animate in. */
+const StreamingContext = React.createContext(false);
 
-/** A streamed word that blurs in on mount (see .word-in in index.css). */
-function Word({ children }: { children: string }) {
-  const [delay] = React.useState(() => {
-    const now = performance.now();
-    nextWordAt = Math.min(Math.max(now, nextWordAt + WORD_STAGGER_MS), now + WORD_BACKLOG_MS);
-    return nextWordAt - now;
-  });
-  return (
-    <span className="word-in" style={{ animationDelay: `${Math.round(delay)}ms` }}>
-      {children}
-    </span>
-  );
+/** A block of a reply (paragraph, list item, heading, code). New ones rise in as they appear. */
+function Fresh({
+  as: Tag = "div",
+  className,
+  children,
+}: {
+  as?: React.ElementType;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const streaming = React.useContext(StreamingContext);
+  const [fresh] = React.useState(streaming);
+  return <Tag className={cn(className, fresh && "block-in")}>{children}</Tag>;
 }
 
-/** Splits plain-text children into words that blur in as they arrive. */
-function fadeWords(children: React.ReactNode): React.ReactNode {
-  return React.Children.map(children, (child) => {
-    if (typeof child !== "string") return child;
-    return child.split(/(\s+)/).map((piece, i) =>
-      !piece || /^\s+$/.test(piece) ? piece : <Word key={i}>{piece}</Word>,
-    );
-  });
-}
+/** Characters shown per millisecond are set from the backlog, so the text catches up smoothly. */
+const CATCH_UP_MS = 420;
+const FINISH_MS = 140;
 
+/**
+ * Reveals streamed text at a steady pace instead of in the bursts the network delivers it. The pace
+ * follows the backlog (a big burst reveals faster, a trickle slower) and always lands on a word edge.
+ */
+function useSmoothText(text: string, active: boolean): string {
+  const [length, setLength] = React.useState(() => (active ? 0 : text.length));
+  const lengthRef = React.useRef(length);
+  const textRef = React.useRef(text);
+  const activeRef = React.useRef(active);
+  textRef.current = text;
+  activeRef.current = active;
+
+  React.useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || text.length < lengthRef.current) {
+      lengthRef.current = text.length;
+      setLength(text.length);
+      return;
+    }
+    if (lengthRef.current >= text.length) return;
+
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const full = textRef.current;
+      const backlog = full.length - lengthRef.current;
+      if (backlog > 0) {
+        const perMs = Math.max(activeRef.current ? 0.05 : 0.4, backlog / (activeRef.current ? CATCH_UP_MS : FINISH_MS));
+        let next = Math.min(full.length, lengthRef.current + Math.max(1, Math.round(perMs * dt)));
+        if (next < full.length) {
+          // Stop after the word being revealed, not in the middle of it.
+          const edge = full.slice(next, next + 14).search(/\s/);
+          if (edge >= 0) next += edge + 1;
+        }
+        lengthRef.current = next;
+        setLength(next);
+      }
+      if (lengthRef.current < textRef.current.length) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [text, active]);
+
+  return text.slice(0, length);
+}
 /**
  * An assistant reply rendered as Markdown (GitHub flavour): headings, lists, bold, tables and
  * fenced code. File paths and inline code that look like paths open the file; links show as citations.
@@ -125,7 +165,7 @@ export function MessageText({
 }: {
   text: string;
   onOpenFile: OpenFile;
-  /** While true, newly streamed words blur in. */
+  /** While true, text is revealed at a steady pace and new blocks rise in. */
   streaming?: boolean;
 }) {
   // The components must keep their identity while text streams in; a new `p` on
@@ -137,13 +177,12 @@ export function MessageText({
   const components = React.useMemo<Components>(() => {
     const onOpenFile: OpenFile = (...args) => openRef.current(...args);
     const urlsOf = () => extractUrls(textRef.current);
-    const linkify = (children: Children, open: OpenFile) =>
-      streaming ? fadeWords(linkifyText(children, open)) : linkifyText(children, open);
+    const linkify = (children: Children, open: OpenFile) => linkifyText(children, open);
     const heading = ({ children }: { children?: Children }) => (
-      <h3 className="mt-1 text-sm font-semibold text-foreground first:mt-0">{linkify(children, onOpenFile)}</h3>
+      <Fresh as="h3" className="mt-1 text-sm font-semibold text-foreground first:mt-0">{linkify(children, onOpenFile)}</Fresh>
     );
     return {
-      p: ({ children }) => <p className="wrap-break-word">{linkify(children, onOpenFile)}</p>,
+      p: ({ children }) => <Fresh as="p" className="wrap-break-word">{linkify(children, onOpenFile)}</Fresh>,
       h1: heading,
       h2: heading,
       h3: heading,
@@ -154,7 +193,7 @@ export function MessageText({
       em: ({ children }) => <em>{linkify(children, onOpenFile)}</em>,
       ul: ({ children }) => <ul className="flex list-disc flex-col gap-1 pl-5 marker:text-muted-foreground">{children}</ul>,
       ol: ({ children }) => <ol className="flex list-decimal flex-col gap-1 pl-5 marker:text-muted-foreground">{children}</ol>,
-      li: ({ children }) => <li className="pl-0.5 wrap-break-word [&>ol]:mt-1 [&>ul]:mt-1">{linkify(children, onOpenFile)}</li>,
+      li: ({ children }) => <Fresh as="li" className="pl-0.5 wrap-break-word [&>ol]:mt-1 [&>ul]:mt-1">{linkify(children, onOpenFile)}</Fresh>,
       blockquote: ({ children }) => <blockquote className="border-l-2 border-border pl-3 text-muted-foreground">{children}</blockquote>,
       hr: () => <hr className="border-border" />,
       a: ({ href, children }) => {
@@ -171,7 +210,11 @@ export function MessageText({
         const el = React.Children.toArray(children)[0] as React.ReactElement<{ className?: string; children?: Children }> | undefined;
         const lang = /language-(\S+)/.exec(el?.props.className ?? "")?.[1] ?? "";
         const code = String(el?.props.children ?? "").replace(/\n$/, "");
-        return <HighlightedCode code={code} language={lang} />;
+        return (
+          <Fresh>
+            <HighlightedCode code={code} language={lang} />
+          </Fresh>
+        );
       },
       table: ({ children }) => (
         <div className="overflow-x-auto rounded-lg ring-1 ring-border [&_tr:last-child_td]:border-b-0">
@@ -181,14 +224,18 @@ export function MessageText({
       th: ({ children }) => <th className="border-b border-border bg-muted/50 px-3 py-1.5 font-semibold">{linkify(children, onOpenFile)}</th>,
       td: ({ children }) => <td className="border-b border-border px-3 py-1.5 align-top">{linkify(children, onOpenFile)}</td>,
     };
-  }, [streaming]);
+  }, []);
+
+  const shown = useSmoothText(text, streaming);
 
   return (
-    <div className="flex min-w-0 flex-col gap-2.5 text-sm leading-relaxed">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {text}
-      </ReactMarkdown>
-    </div>
+    <StreamingContext.Provider value={streaming}>
+      <div className="flex min-w-0 flex-col gap-2.5 text-sm leading-relaxed">
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+          {shown}
+        </ReactMarkdown>
+      </div>
+    </StreamingContext.Provider>
   );
 }
 function HighlightedCode({ code, language }: { code: string; language: string }) {
