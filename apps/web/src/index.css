@@ -441,30 +441,44 @@ svg {
   }
 }
 
-/* Send flight (lib/send-flight.ts): the placeholder waits until the sent text has lifted out. */
-[data-slot="input-group"] textarea::placeholder {
-  transition: opacity 0.3s ease;
+/* A sent prompt (lib/prompt-enter.ts) fades in from just below where it sits. */
+@keyframes prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
-[data-send-flight] textarea::placeholder {
-  opacity: 0;
-  transition: none;
+.prompt-in {
+  animation: prompt-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Streamed reply words (message-parts Word) and the thinking row blur in as they arrive. */
+/* New blocks of a streaming reply (message-parts Fresh) rise in once, when they first appear. */
+@keyframes block-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.block-in {
+  animation: block-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prompt-in,
+  .block-in {
+    animation: none;
+  }
+}
+/* The thinking row blurs in. */
 @keyframes blur-in {
   from {
     opacity: 0;
     filter: blur(6px);
   }
 }
-.word-in {
-  animation: blur-in 0.5s cubic-bezier(0.2, 0.65, 0.3, 1) both;
-}
 .blur-in {
   animation: blur-in 0.45s cubic-bezier(0.2, 0.65, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .word-in,
   .blur-in {
     animation: none;
   }

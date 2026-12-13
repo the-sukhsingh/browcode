@@ -1,7 +1,8 @@
 import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
 import { Loading as LoaderCircleIcon, SecurityWarning as ShieldAlertIcon } from "@/components/icons/huge";
 import * as React from "react";
-import { attachSendFlight } from "@/lib/send-flight";
+import { promptEnterDelay } from "@/lib/prompt-enter";
+import { cn } from "@/lib/utils";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import {
   changedFiles,
@@ -420,19 +421,18 @@ function RunProgress({ startedAt, label }: { startedAt?: number; label: string }
   return <OrbProgress label={label} startedAt={startedAt} className="px-0.5 py-1" />;
 }
 
-/** The user's bubble. A freshly sent one flies in from the composer (see lib/send-flight). */
+/** The user's bubble. A freshly sent one fades in from just below (see lib/prompt-enter). */
 function UserMessage({ text }: { text: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useLayoutEffect(() => {
-    const content = ref.current?.querySelector<HTMLElement>('[data-slot="bubble-content"]');
-    if (content) attachSendFlight(content, text);
-    // Only a newly mounted bubble can be the one just sent.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <Message align="end">
+  // Read once on mount: only a bubble that mounts right after a send is new.
+  const [delay] = React.useState(() => promptEnterDelay(text));
+  return (<Message align="end">
       <MessageContent>
-        <Bubble ref={ref} align="end" variant="secondary" className="max-w-[88%]">
+        <Bubble
+          align="end"
+          variant="secondary"
+          className={cn("max-w-[88%]", delay !== null && "prompt-in")}
+          style={delay ? { animationDelay: `${delay}ms` } : undefined}
+        >
           <BubbleContent className="text-sm whitespace-pre-wrap">{text}</BubbleContent>
         </Bubble>
       </MessageContent>
@@ -488,9 +488,6 @@ function ChatMessage({  message,
           return <StepList key={block.key} parts={block.parts} streaming={active} onOpenFile={onOpenFile} />;
         })}
         {!streaming && <Sources urls={sources} />}
-        {streaming && lastPart?.partType === "text" && (
-          <span className="h-3.5 w-1.5 animate-pulse rounded-sm bg-primary/70" aria-hidden="true" />
-        )}
       </MessageContent>
     </Message>
   );

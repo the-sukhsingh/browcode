@@ -3,7 +3,7 @@ import { ArrowUpIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon
 import { AiBrain01Icon, ArrowDown01Icon, BotIcon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { ReasoningEffort } from "@/components/aicss/ReasoningEffort";
 import { EFFORT_LABELS, type ReasoningEffortLevel } from "@/lib/effort";
-import { prepareSendFlight } from "@/lib/send-flight";
+import { markPromptSent } from "@/lib/prompt-enter";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
@@ -170,7 +170,7 @@ export function AgentComposer({
     if (!canSend) return;
     const toSend = attachments;
     const body = text.trim();
-    prepareSendFlight(body, textareaRef.current);
+    markPromptSent(body);
     setText("");
     setAttachments([]);
     setMentionOpen(false);
