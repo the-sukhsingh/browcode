@@ -290,7 +290,18 @@ export function LandingPage() {
               <figcaption className="sr-only">Browcode editing its own repository over a live peer-to-peer session.</figcaption>
             </figure>
           </div>
-          <dl className="grid border-b border-line sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="relative grid border-b border-line sm:grid-cols-2 lg:grid-cols-4">
+            <Cross className="top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+            <Cross className="top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+            <Cross className="top-0 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 sm:block" />
+            <Cross className="top-0 left-1/4 hidden -translate-x-1/2 -translate-y-1/2 lg:block" />
+            <Cross className="top-0 left-3/4 hidden -translate-x-1/2 -translate-y-1/2 lg:block" />
+            <Cross className="top-1/2 left-0 hidden -translate-x-1/2 -translate-y-1/2 sm:max-lg:block" />
+            <Cross className="top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 sm:max-lg:block" />
+            <Cross className="top-1/2 right-0 hidden translate-x-1/2 -translate-y-1/2 sm:max-lg:block" />
+            <Cross className="bottom-0 left-1/2 hidden -translate-x-1/2 translate-y-1/2 sm:block" />
+            <Cross className="bottom-0 left-1/4 hidden -translate-x-1/2 translate-y-1/2 lg:block" />
+            <Cross className="bottom-0 left-3/4 hidden -translate-x-1/2 translate-y-1/2 lg:block" />
             {SERVES.map((s, i) => (
               <div
                 key={s.name}
@@ -313,7 +324,9 @@ export function LandingPage() {
             There is no account and no server holding your code. A link carries a secret from the daemon to your
             browser, and everything after that is encrypted with keys only those two ends can derive.
           </SectionHead>
-          <div className="grid border-b border-line lg:grid-cols-2">
+          <div className="relative grid border-b border-line lg:grid-cols-2">
+            <Cross className="top-0 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block" />
+            <Cross className="bottom-0 left-1/2 hidden -translate-x-1/2 translate-y-1/2 lg:block" />
             <div className="hidden border-r border-line lg:block">
               <div className="sticky top-14 px-10 py-10">
                 <div className="overflow-hidden rounded-2xl border border-transparent bg-background shadow-[var(--shadow-border)]">
@@ -326,8 +339,14 @@ export function LandingPage() {
                 <li
                   key={s.title}
                   data-step-index={i}
-                  className="flex flex-col justify-center border-b border-line px-5 py-10 last:border-b-0 md:px-10 md:py-12 lg:min-h-[52vh]"
+                  className="relative flex flex-col justify-center border-b border-line px-5 py-10 last:border-b-0 md:px-10 md:py-12 lg:min-h-[52vh]"
                 >
+                  {i < STEPS.length - 1 ? (
+                    <>
+                      <Cross className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2" />
+                      <Cross className="right-0 bottom-0 translate-x-1/2 translate-y-1/2" />
+                    </>
+                  ) : null}
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -364,8 +383,13 @@ export function LandingPage() {
               </p>
             </div>
           </div>
-          <div className="overflow-x-auto border-b border-line">
-            <table className="w-full min-w-[600px] border-collapse text-left text-[15px]">
+          <div className="relative border-b border-line">
+            <Cross className="top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+            <Cross className="top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+            <Cross className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2" />
+            <Cross className="right-0 bottom-0 translate-x-1/2 translate-y-1/2" />
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] border-collapse text-left text-[15px]">
               <caption className="sr-only">What the relay, the browser and the daemon can see</caption>
               <thead>
                 <tr className="border-b border-line bg-sunken/50">
@@ -399,6 +423,7 @@ export function LandingPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
           <p className="flex items-start gap-3 border-b border-line bg-sunken/35 px-5 py-5 text-sm leading-relaxed text-muted-foreground md:px-10">
             <LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
@@ -411,8 +436,14 @@ export function LandingPage() {
             OpenCode runs on the daemon host, so it reads the files you edit and runs commands in the same shell. You
             pick models and sign in from the page, even on a machine with no browser of its own.
           </SectionHead>
-          <div className="grid border-b border-line lg:grid-cols-2">
-            <div className="flex items-center justify-center border-b border-line bg-sunken/55 px-5 py-12 md:px-10 lg:border-r lg:border-b-0 dark:bg-white/[0.02]">
+          <div className="relative grid border-b border-line lg:grid-cols-2">
+            <Cross className="top-0 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block" />
+            <Cross className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2" />
+            <Cross className="bottom-0 left-1/2 hidden -translate-x-1/2 translate-y-1/2 lg:block" />
+            <Cross className="right-0 bottom-0 translate-x-1/2 translate-y-1/2" />
+            <div className="relative flex items-center justify-center border-b border-line bg-sunken/55 px-5 py-12 md:px-10 lg:border-r lg:border-b-0 dark:bg-white/[0.02]">
+              <Cross className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2 lg:hidden" />
+              <Cross className="right-0 bottom-0 translate-x-1/2 translate-y-1/2 lg:hidden" />
               <AskCard />
             </div>
             <div className="flex flex-col">
@@ -420,18 +451,20 @@ export function LandingPage() {
                 <Feature title="Any Model OpenCode Supports">
                   Connect a provider with an API key or an OAuth sign-in from the Models tab.
                 </Feature>
-                <Feature title="Sign-In That Works on a VM">
+                <Feature title="Sign-In That Works on a VM" showCross>
                   Device-code and terminal sign-ins run on the daemon host and stream into the page, with no localhost
                   redirect to forward.
                 </Feature>
-                <Feature title="Asks Instead of Guessing">
+                <Feature title="Asks Instead of Guessing" showCross>
                   The <Code>ask_user</Code> tool lets the agent stop for one choice, several, a yes or no, or free text.
                 </Feature>
-                <Feature title="Keys Stay on the Host">
+                <Feature title="Keys Stay on the Host" showCross>
                   Saved keys are written on the daemon&apos;s disk, never in the browser or the relay.
                 </Feature>
               </ul>
-              <div className="mt-auto flex items-center gap-3 border-t border-line px-5 py-4 text-sm text-muted-foreground md:px-10">
+              <div className="relative mt-auto flex items-center gap-3 border-t border-line px-5 py-4 text-sm text-muted-foreground md:px-10">
+                <Cross className="top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+                <Cross className="top-0 right-0 translate-x-1/2 -translate-y-1/2" />
                 Also runs over ACP
                 {(["kiro", "gemini", "claude", "codex"] as const).map((id) => (
                   <AgentLogo key={id} id={id} className="size-[18px]" />
@@ -516,8 +549,10 @@ function SectionHead({ id, heading, children }: { id: string; heading: string; c
       id={id}
       className="relative grid gap-x-12 gap-y-5 border-b border-line px-5 pt-20 pb-12 md:px-10 md:pt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end"
     >
-      <Cross className="-top-[5px] -left-[5px]" />
-      <Cross className="-top-[5px] -right-[5px]" />
+      <Cross className="top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+      <Cross className="top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+      <Cross className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2" />
+      <Cross className="right-0 bottom-0 translate-x-1/2 translate-y-1/2" />
       <h2 data-split-heading className="max-w-[18ch] font-wordmark text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1] font-semibold tracking-[-0.03em] text-balance">
         <SplitWords text={heading} />
       </h2>
@@ -526,11 +561,16 @@ function SectionHead({ id, heading, children }: { id: string; heading: string; c
   );
 }
 
-/** The small plus mark where a section rule meets the column rails. */
+/** The concave 4-point intersection mark in accent color where horizontal and vertical grid lines meet. */
 function Cross({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 9 9" aria-hidden="true" className={cn("absolute size-[9px] text-border-strong", className)}>
-      <path d="M4.5 0v9M0 4.5h9" stroke="currentColor" strokeWidth="1" />
+    <svg
+      viewBox="0 0 17 17"
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute z-10 size-[17px] text-primary", className)}
+    >
+      <path d="M8.5 1v15M1 8.5h15" stroke="currentColor" strokeWidth="1.25" />
+      <path d="M8.5 3.5Q8.5 8.5 13.5 8.5Q8.5 8.5 8.5 13.5Q8.5 8.5 3.5 8.5Q8.5 8.5 8.5 3.5Z" fill="currentColor" />
     </svg>
   );
 }
@@ -573,9 +613,15 @@ function TrustCell({ value, isLast = false }: { value: Cell; isLast?: boolean })
   );
 }
 
-function Feature({ title, children }: { title: string; children: React.ReactNode }) {
+function Feature({ title, showCross = false, children }: { title: string; showCross?: boolean; children: React.ReactNode }) {
   return (
-    <li className="px-5 py-5 md:px-10">
+    <li className="relative px-5 py-5 md:px-10">
+      {showCross ? (
+        <>
+          <Cross className="top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+          <Cross className="top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+        </>
+      ) : null}
       <h3 className="text-[15px] font-medium">{title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</p>
     </li>
