@@ -189,7 +189,9 @@ export function LandingPage() {
     <div ref={scrollerRef} className="landing h-full overflow-y-auto bg-background text-foreground">
       <div ref={contentRef}>
         <header className="sticky top-0 z-30 border-b border-line bg-background/85 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-6 border-x border-line px-5 md:px-10">
+          <div className="relative mx-auto flex h-14 max-w-[1200px] items-center gap-6 border-x border-line px-5 md:px-10">
+            <Cross className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2" />
+            <Cross className="right-0 bottom-0 translate-x-1/2 translate-y-1/2" />
             <Link
               to="/"
               className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -523,7 +525,9 @@ export function LandingPage() {
         </main>
 
         <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 border-x border-line px-5 py-6 text-sm text-muted-foreground md:px-10">
+          <div className="relative mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 border-x border-line px-5 py-6 text-sm text-muted-foreground md:px-10">
+            <Cross className="top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+            <Cross className="top-0 right-0 translate-x-1/2 -translate-y-1/2" />
             <span className="flex items-center gap-2 text-foreground">
               <BrowcodeMark size={20} />
               <BrowcodeWordmark className="text-base" />
