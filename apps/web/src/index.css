@@ -110,13 +110,16 @@
   background: transparent;
 }
 
-/* Tactile button press feedback */
-.btn-tactile {
-  transition: transform 140ms var(--ease-out-snappy);
-}
+@layer components {
+  /* Tactile button press feedback */
+  .btn-tactile {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms var(--ease-out-snappy);
+  }
 
-.btn-tactile:active:not(:disabled) {
-  transform: scale(0.97);
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 /* Kumo type scale (Cloudflare design system) */
@@ -288,6 +291,14 @@
   --sidebar-ring: oklch(15% 0 0);
   --shadow-edge: oklch(0% 0 0 / 0.12);
   --shadow-drop: oklch(0% 0 0 / 0.08);
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08),
+    0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
   --neon: oklch(80% 0.22 145);
   --glass-bg: oklch(99% 0 0 / 0.55);
   --glass-border: oklch(15% 0 0 / 0.08);
@@ -348,6 +359,8 @@
   --sidebar-ring: oklch(93.5% 0 0);
   --shadow-edge: oklch(100% 0 0 / 0.1);
   --shadow-drop: oklch(0% 0 0 / 0.3);
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
   --neon: oklch(80% 0.22 145);
   --glass-bg: rgb(28 28 28 / 0.55);
   --glass-border: rgb(255 255 255 / 0.08);
@@ -383,8 +396,10 @@
     inset 0 1px 0 0 color-mix(in oklch, var(--primary), white 30%),
     0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
-.kumo-btn-primary:hover:not(:disabled) {
-  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--primary), white 30%), color-mix(in oklch, var(--primary), white 8%));
+@media (hover: hover) {
+  .kumo-btn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(to bottom, color-mix(in oklch, var(--primary), white 30%), color-mix(in oklch, var(--primary), white 8%));
+  }
 }
 
 /* Kumo field: white control, 10% ring, focus ring at 50%. */
