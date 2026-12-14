@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite --port 3000",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build:landing": "tsc -p tsconfig.json --noEmit && vite build --mode landing",
+    "build:app": "tsc -p tsconfig.json --noEmit && vite build --mode app",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "preview": "vite preview --port 3000",
     "test": "vitest run",
-    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
+    "clean": "node -e \"for (const d of ['dist', 'dist-landing', 'dist-app']) require('fs').rmSync(d, { recursive: true, force: true })\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
