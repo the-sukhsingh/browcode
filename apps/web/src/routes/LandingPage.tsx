@@ -209,6 +209,9 @@ export function LandingPage() {
   const menuRef = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
+    document.title = "Browcode — Your local IDE, anywhere.";
+  }, []);
+  useEffect(() => {
     if (menu) document.querySelector<HTMLButtonElement>("#lp-nav button")?.focus();
   }, [menu]);
   function jump(id: string) {
@@ -251,7 +254,7 @@ export function LandingPage() {
               ))}
             </nav>
             <div className="lp-actions">
-              <a href={github} aria-label="Browcode on GitHub">
+              <a href={github} rel="noopener noreferrer" aria-label="Browcode on GitHub">
                 <Github size={17} /> GitHub
               </a>
               <button
@@ -329,7 +332,7 @@ export function LandingPage() {
                   {title}
                 </button>
               ))}
-              <a href={github}>
+              <a href={github} rel="noopener noreferrer">
                 <Github size={16} />
                 GitHub
               </a>
@@ -341,10 +344,10 @@ export function LandingPage() {
           <div className="lp-width lp-footnote">
             <span>© {new Date().getFullYear()} Browcode</span>
             <div className="lp-links">
-              <a href={github + "/releases"}>
+              <a href={github + "/releases"} rel="noopener noreferrer">
                 Releases <ArrowUpRight size={13} />
               </a>
-              <a href={github + "/issues"}>
+              <a href={github + "/issues"} rel="noopener noreferrer">
                 Report an issue <ArrowUpRight size={13} />
               </a>
             </div>

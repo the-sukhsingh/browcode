@@ -1,7 +1,7 @@
 import { parsePairingFragment } from "@browcode/crypto";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "@phosphor-icons/react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,10 @@ export function PairPage() {
   const pairingId = useId();
   const relayId = useId();
   const errorId = useId();
+
+  useEffect(() => {
+    document.title = "Pair Workspace — Browcode";
+  }, []);
 
   const [pairingInput, setPairingInput] = useState("");
   const [relayUrl, setRelayUrl] = useState(() => getDefaultRelayUrl());
