@@ -3,7 +3,7 @@ import { Loading as LoaderCircleIcon, SecurityWarning as ShieldAlertIcon } from 
 import * as React from "react";
 import { promptEnterDelay } from "@/lib/prompt-enter";
 import { cn } from "@/lib/utils";
-import { AgentComposer } from "@/components/agent/agent-composer";
+import { AgentComposer, type WorkspaceSkill } from "@/components/agent/agent-composer";
 import {
   changedFiles,
   contextUsage,
@@ -165,6 +165,39 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
     void openFile(rel, { line });
   };
 
+  // Skills installed in this folder: a SKILL.md under a known skills root. The first root
+  // wins when the same skill is installed in more than one place.
+  const listSkills = React.useCallback(async (): Promise<WorkspaceSkill[]> => {
+    if (!transport) return [];
+    const roots = [".agents/skills", ".claude/skills", ".opencode/skills", "skills"];
+    const found: WorkspaceSkill[] = [];
+    const seen = new Set<string>();
+    for (const source of roots) {
+      let entries;
+      try {
+        entries = (await transport.rpc.call("fs.listDir", { path: source })).entries;
+      } catch {
+        continue;
+      }
+      const dirs = entries.filter((e) => e.type === "dir").sort((a, b) => a.name.localeCompare(b.name));
+      for (const dir of dirs) {
+        const path = `${source}/${dir.name}/SKILL.md`;
+        let content: string;
+        try {
+          content = (await transport.rpc.call("fs.readFile", { path, maxBytes: 4096 })).content;
+        } catch {
+          continue;
+        }
+        const meta = parseSkillFrontmatter(content);
+        const name = meta.name ?? dir.name;
+        if (seen.has(name)) continue;
+        seen.add(name);
+        found.push({ name, description: meta.description, path, source });
+      }
+    }
+    return found.sort((a, b) => a.name.localeCompare(b.name));
+  }, [transport]);
+
   return (
     <WorkspaceRootContext.Provider value={rootPath}>
     <TooltipProvider delay={400}>
@@ -205,12 +238,12 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
                       hint={
                         full ? (
                           <>
-                            <Kbd>@</Kbd> attach files · <Kbd>/</Kbd> focus the message box · paste a screenshot
+                            <Kbd>@</Kbd> attach files · <Kbd>/</Kbd> commands · paste a screenshot
                           </>
                         ) : (
                           <>
-                            Type <Kbd>@</Kbd> to attach files, select lines in the editor to add them as context, or paste a
-                            screenshot.
+                            Type <Kbd>@</Kbd> to attach files or <Kbd>/</Kbd> for commands, select lines in the editor to add
+                            them as context, or paste a screenshot.
                           </>
                         )
                       }
@@ -336,6 +369,8 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
             isRunning ? queueAgentPrompt(text, attachments) : sendAgentPrompt(text, attachments)
           }
           onStop={() => void abortAgentPrompt()}
+          listSkills={listSkills}
+          onNewChat={startNewChat}
           extras={full ? <ContextIndicator usage={usage} side="top" /> : undefined}
           onReloadModels={activeAdapterId === "opencode" ? () => void refreshModels(activeAdapterId) : undefined}
           effort={
@@ -493,6 +528,16 @@ export function ChatMessage({
       </MessageContent>
     </Message>
   );
+}
+
+/** Reads the `name`/`description` lines from a SKILL.md's YAML frontmatter. */
+function parseSkillFrontmatter(content: string): { name?: string; description?: string } {
+  const pick = (key: string) => {
+    const m = new RegExp(`^${key}:\\s*(.+)$`, "m").exec(content);
+    const value = m?.[1]?.trim().replace(/^["']|["']$/g, "");
+    return value || undefined;
+  };
+  return { name: pick("name"), description: pick("description") };
 }
 
 function PermissionPrompt({

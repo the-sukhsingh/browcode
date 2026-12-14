@@ -1,5 +1,6 @@
 import type { AgentAdapterInfo, AgentContextAttachment, AgentMode, AgentModelInfo } from "@browcode/protocol";
-import { ArrowUpIcon, CodeIcon, FileCodeIcon, ImageIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon, PlusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
+import { Attachment as AttachmentHugeIcon, FileCode as FileCodeHugeIcon, Image as ImageHugeIcon, SourceCode as SourceCodeHugeIcon } from "@/components/icons/huge";
 import { AiBrain01Icon, ArrowDown01Icon, BotIcon, FlashIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { ReasoningEffort } from "@/components/aicss/ReasoningEffort";
 import { EFFORT_LABELS, type ReasoningEffortLevel } from "@/lib/effort";
@@ -56,6 +57,19 @@ export interface SelectionContext {
   text: string;
 }
 
+/** A skill installed in the workspace folder (a `SKILL.md` under a skills root). */
+export interface WorkspaceSkill {
+  name: string;
+  description?: string;
+  /** Workspace-relative path of the skill's `SKILL.md`. */
+  path: string;
+  /** Skills root the skill was found under, e.g. ".agents/skills". */
+  source: string;
+}
+
+const POPUP_CLASS =
+  "absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10";
+
 type ModelRef = { providerId: string; modelId: string };
 
 export function AgentComposer({
@@ -74,6 +88,8 @@ export function AgentComposer({
   agent,
   effort,
   onReloadModels,
+  listSkills,
+  onNewChat,
 }: {
   disabled?: boolean;
   isRunning: boolean;
@@ -94,23 +110,47 @@ export function AgentComposer({
   effort?: EffortPickerProps;
   /** Set when the agent picks models from a list; shows the picker even while the list is empty. */
   onReloadModels?: () => void;
+  /** Skills installed in the workspace folder, for the /skills command. */
+  listSkills?: () => Promise<WorkspaceSkill[]>;
+  /** Starts a new chat, for the /new command. */
+  onNewChat?: () => void;
 }) {
   const [text, setText] = React.useState("");
   const [attachments, setAttachments] = React.useState<AgentContextAttachment[]>([]);
   const [mentions, setMentions] = React.useState<string[]>([]);
   const [mentionOpen, setMentionOpen] = React.useState(false);
   const [mentionIndex, setMentionIndex] = React.useState(0);
+  // Slash commands: the query typed after a leading "/", or null when the menu is closed.
+  const [slashQuery, setSlashQuery] = React.useState<string | null>(null);
+  const [slashIndex, setSlashIndex] = React.useState(0);
+  const [skillsOpen, setSkillsOpen] = React.useState(false);
+  const [skills, setSkills] = React.useState<WorkspaceSkill[]>([]);
+  const [skillsLoading, setSkillsLoading] = React.useState(false);
+  const [skillIndex, setSkillIndex] = React.useState(0);
   const formRef = React.useRef<HTMLFormElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const imageInputRef = React.useRef<HTMLInputElement>(null);
   const searchSeq = React.useRef(0);
 
+  const slashCommands = React.useMemo(() => {
+    if (slashQuery === null) return [];
+    const q = slashQuery.toLowerCase();
+    return SLASH_COMMANDS.filter((c) => {
+      if (c.action === "skills" && !listSkills) return false;
+      if (c.action === "new" && !onNewChat) return false;
+      if (c.action === "stop" && !isRunning) return false;
+      return !q || c.name.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q);
+    });
+  }, [slashQuery, listSkills, onNewChat, isRunning]);
+  const slashOpen = slashQuery !== null && !skillsOpen && slashCommands.length > 0;
+
   React.useEffect(() => {
+    const activeIndex = skillsOpen ? skillIndex : slashOpen ? slashIndex : mentionIndex;
     listRef.current
-      ?.querySelector<HTMLElement>(`[data-index="${mentionIndex}"]`)
+      ?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
       ?.scrollIntoView({ block: "nearest" });
-  }, [mentionIndex]);
+  }, [mentionIndex, slashIndex, skillIndex, skillsOpen, slashOpen]);
 
   const agentName = agent?.adapters.find((a) => a.id === agent.activeId)?.displayName ?? "the agent";
   const canSend = !disabled && (text.trim().length > 0 || attachments.length > 0);
@@ -141,6 +181,65 @@ export function AgentComposer({
         : [...prev, { kind: "file", path: filePath }],
     );
     setMentionOpen(false);
+  };
+
+  const focusComposerEnd = (value: string) => {
+    setTimeout(() => {
+      const el = textareaRef.current;
+      el?.focus();
+      el?.setSelectionRange(value.length, value.length);
+    }, 0);
+  };
+
+  const updateSlash = (value: string) => {
+    if (skillsOpen) return;
+    const match = /^\/([^\s]*)$/.exec(value);
+    if (!match) {
+      setSlashQuery(null);
+      return;
+    }
+    setSlashQuery(match[1] ?? "");
+    setSlashIndex(0);
+  };
+
+  const applySlashCommand = (cmd: SlashCommand) => {
+    setSlashQuery(null);
+    if (cmd.kind === "prompt" && cmd.template) {
+      setText(cmd.template);
+      focusComposerEnd(cmd.template);
+      return;
+    }
+    if (cmd.action === "skills") {
+      setSkillsOpen(true);
+      setSkills([]);
+      setSkillIndex(0);
+      setSkillsLoading(true);
+      void listSkills?.()
+        .then((list) => {
+          setSkills(list);
+          setSkillIndex(0);
+        })
+        .catch(() => setSkills([]))
+        .finally(() => setSkillsLoading(false));
+      return;
+    }
+    setText("");
+    if (cmd.action === "new") onNewChat?.();
+    if (cmd.action === "stop" && isRunning) onStop();
+    textareaRef.current?.focus();
+  };
+
+  const applySkill = (skill: WorkspaceSkill) => {
+    setAttachments((prev) =>
+      prev.some((a) => a.kind === "file" && a.path === skill.path)
+        ? prev
+        : [...prev, { kind: "file", path: skill.path }],
+    );
+    const value = `Use the ${skill.name} skill: `;
+    setText(value);
+    setSkillsOpen(false);
+    setSlashQuery(null);
+    focusComposerEnd(value);
   };
 
   const attachImages = async (files: FileList | null) => {
@@ -174,10 +273,61 @@ export function AgentComposer({
     setText("");
     setAttachments([]);
     setMentionOpen(false);
+    setSlashQuery(null);
+    setSkillsOpen(false);
     await onSend(body, toSend);
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (skillsOpen) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSkillIndex((i) => (skills.length ? (i + 1) % skills.length : 0));
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setSkillIndex((i) => (skills.length ? (i - 1 + skills.length) % skills.length : 0));
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        const pick = skills[skillIndex];
+        if (pick) applySkill(pick);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSkillsOpen(false);
+        const match = /^\/([^\s]*)$/.exec(text);
+        setSlashQuery(match ? (match[1] ?? "") : null);
+        setSlashIndex(0);
+        return;
+      }
+    }
+    if (slashOpen) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSlashIndex((i) => (i + 1) % slashCommands.length);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setSlashIndex((i) => (i - 1 + slashCommands.length) % slashCommands.length);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        const pick = slashCommands[slashIndex] ?? slashCommands[0];
+        if (pick) applySlashCommand(pick);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSlashQuery(null);
+        return;
+      }
+    }
     if (mentionOpen && mentions.length > 0) {
       if (event.key === "ArrowDown") {
         event.preventDefault();
@@ -222,13 +372,70 @@ export function AgentComposer({
         }}
       />
 
+      {skillsOpen && (
+        <div ref={listRef} role="listbox" aria-label="Skills in this folder" className={POPUP_CLASS}>
+          <div className="px-2 py-1 text-xs text-muted-foreground">Skills in this folder</div>
+          {skillsLoading ? (
+            <div className="px-2 py-1.5 text-xs text-muted-foreground">Loading skills…</div>
+          ) : skills.length === 0 ? (
+            <div className="px-2 py-1.5 text-xs text-muted-foreground">
+              No skills found here. Skills live in <span className="font-mono">.agents/skills/&lt;name&gt;/SKILL.md</span>{" "}
+              (also <span className="font-mono">.claude/skills</span>).
+            </div>
+          ) : (
+            skills.map((skill, i) => (
+              <button
+                key={skill.path}
+                type="button"
+                role="option"
+                data-index={i}
+                aria-selected={i === skillIndex}
+                onMouseEnter={() => setSkillIndex(i)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => applySkill(skill)}
+                className={cn(
+                  "flex w-full flex-col gap-0.5 rounded-md px-2 py-1.5 text-left",
+                  i === skillIndex ? "bg-accent text-accent-foreground" : "text-foreground",
+                )}
+              >
+                <span className="flex items-baseline gap-2">
+                  <span className="text-sm font-medium">{skill.name}</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">{skill.source}</span>
+                </span>
+                {skill.description && <span className="truncate text-xs text-muted-foreground">{skill.description}</span>}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+
+      {slashOpen && (
+        <div ref={listRef} role="listbox" aria-label="Commands" className={POPUP_CLASS}>
+          <div className="px-2 py-1 text-xs text-muted-foreground">Commands</div>
+          {slashCommands.map((cmd, i) => (
+            <button
+              key={cmd.id}
+              type="button"
+              role="option"
+              data-index={i}
+              aria-selected={i === slashIndex}
+              onMouseEnter={() => setSlashIndex(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applySlashCommand(cmd)}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left",
+                i === slashIndex ? "bg-accent text-accent-foreground" : "text-foreground",
+              )}
+            >
+              <span className="shrink-0 font-mono text-sm font-medium">/{cmd.name}</span>
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{cmd.hint}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {mentionOpen && mentions.length > 0 && (
-        <div
-          ref={listRef}
-          role="listbox"
-          aria-label="Workspace files"
-          className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-52 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10"
-        >
+        <div ref={listRef} role="listbox" aria-label="Workspace files" className={POPUP_CLASS}>
           <div className="px-2 py-1 text-xs text-muted-foreground">Attach file</div>
           {mentions.map((fp, i) => (
             <button
@@ -245,7 +452,7 @@ export function AgentComposer({
                 i === mentionIndex ? "bg-accent text-accent-foreground" : "text-foreground",
               )}
             >
-              <FileCodeIcon className="size-3.5 shrink-0 text-muted-foreground" />
+              <FileCodeHugeIcon className="size-3.5 shrink-0 text-muted-foreground" />
               <span className="truncate">{fp}</span>
             </button>
           ))}
@@ -259,11 +466,11 @@ export function AgentComposer({
               <Attachment key={idx} size="xs" className="min-w-0">
                 <AttachmentMedia>
                   {att.kind === "image" ? (
-                    <ImageIcon />
+                    <ImageHugeIcon />
                   ) : att.kind === "selection" ? (
-                    <CodeIcon />
+                    <SourceCodeHugeIcon />
                   ) : (
-                    <FileCodeIcon />
+                    <FileCodeHugeIcon />
                   )}
                 </AttachmentMedia>
                 <AttachmentContent>
@@ -292,12 +499,17 @@ export function AgentComposer({
           onChange={(e) => {
             setText(e.target.value);
             void updateMentions(e.target.value);
+            updateSlash(e.target.value);
           }}
           onPaste={(e) => {
             if (e.clipboardData.files.length > 0) void attachImages(e.clipboardData.files);
           }}
           onKeyDown={onKeyDown}
-          onBlur={() => setMentionOpen(false)}
+          onBlur={() => {
+            setMentionOpen(false);
+            setSlashQuery(null);
+            setSkillsOpen(false);
+          }}
           placeholder={isRunning ? "Queue a message for when the agent is done…" : `Ask ${agentName} to build, fix or explain…`}
           aria-label="Message"
           className="max-h-56 min-h-20 px-5 pt-4 text-[15px] leading-relaxed placeholder:text-muted-foreground/80"
@@ -324,14 +536,14 @@ export function AgentComposer({
                 <DropdownMenuItem
                   onClick={() => imageInputRef.current?.click()}
                 >
-                  <ImageIcon />
+                  <ImageHugeIcon />
                   Image
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   disabled={!selectionContext}
                   onClick={attachSelection}
                 >
-                  <CodeIcon />
+                  <SourceCodeHugeIcon />
                   <span className="min-w-0 truncate">
                     {selectionContext
                       ? `Selection ${shortPath(selectionContext.path)}:${selectionContext.startLine}-${selectionContext.endLine}`
@@ -351,7 +563,7 @@ export function AgentComposer({
                     }, 0);
                   }}
                 >
-                  <PaperclipIcon />
+                  <AttachmentHugeIcon />
                   File
                   <Kbd className="ml-auto">@</Kbd>
                 </DropdownMenuItem>
@@ -371,7 +583,7 @@ export function AgentComposer({
                   />
                 }
               >
-                <CodeIcon />
+                <SourceCodeHugeIcon />
                 <span className="truncate">
                   {selectionContext.startLine}-{selectionContext.endLine}
                 </span>
@@ -780,3 +992,32 @@ function readAsDataUrl(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+interface SlashCommand {
+  id: string;
+  name: string;
+  hint: string;
+  kind: "prompt" | "action";
+  /** Replacement text for prompt commands; the cursor lands at its end. */
+  template?: string;
+  action?: "skills" | "new" | "stop";
+}
+
+/** Everyday commands offered by the leading-"/" menu, in display order. */
+const SLASH_COMMANDS: SlashCommand[] = [
+  { id: "skills", name: "skills", hint: "Skills installed in this folder", kind: "action", action: "skills" },
+  { id: "explain", name: "explain", hint: "Explain code or a concept", kind: "prompt", template: "Explain " },
+  { id: "fix", name: "fix", hint: "Fix a bug", kind: "prompt", template: "Fix this bug: " },
+  { id: "test", name: "test", hint: "Add or update tests", kind: "prompt", template: "Add tests for " },
+  { id: "review", name: "review", hint: "Review recent changes", kind: "prompt", template: "Review my recent changes" },
+  { id: "refactor", name: "refactor", hint: "Refactor code", kind: "prompt", template: "Refactor " },
+  {
+    id: "commit",
+    name: "commit",
+    hint: "Commit the current changes",
+    kind: "prompt",
+    template: "Commit my changes with a clear message",
+  },
+  { id: "new", name: "new", hint: "Start a new chat", kind: "action", action: "new" },
+  { id: "stop", name: "stop", hint: "Stop the agent", kind: "action", action: "stop" },
+];
