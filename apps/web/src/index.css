@@ -502,63 +502,12 @@ svg {
 /* Landing page (routes/LandingPage.tsx). Geist and Geist Mono are loaded in index.html for this
    page only; the IDE keeps its own faces. */
 .landing {
-  --line: oklch(14.5% 0 0 / 0.16);
+  --line: oklch(14.5% 0 0 / 0.065);
   font-family: Geist, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-feature-settings: "ss01";
 }
 .dark .landing {
-  --line: oklch(100% 0 0 / 0.18);
-}
-/* Circular 2px dotted grid rails and section dividers (1px dotted renders square in Blink). */
-.landing .border-line,
-.landing .divide-line > :not(:last-child) {
-  --tw-border-style: dotted;
-  border-style: dotted;
-}
-.landing .border-b.border-line:not(.last\:border-b-0):not(.lg\:border-b-0),
-.landing .last\:border-b-0.border-line:not(:last-child) {
-  border-bottom-width: 2px;
-}
-@media (width < 64rem) {
-  .landing .lg\:border-b-0.border-line {
-    border-bottom-width: 2px;
-  }
-}
-.landing .border-t.border-line,
-.landing .divide-line > :not(:last-child) {
-  border-top-width: 2px;
-}
-.landing .border-x.border-line {
-  border-inline-width: 2px;
-}
-.landing .border-l.border-line {
-  border-left-width: 2px;
-}
-.landing .border-r.border-line {
-  border-right-width: 2px;
-}
-@media (width < 40rem) {
-  .landing .max-sm\:border-t.border-line {
-    border-top-width: 2px;
-  }
-}
-@media (40rem <= width < 64rem) {
-  .landing .sm\:max-lg\:border-t.border-line {
-    border-top-width: 2px;
-  }
-}
-@media (width >= 40rem) {
-  .landing .sm\:border-l.border-line {
-    border-left-width: 2px;
-  }
-}
-@media (width >= 64rem) {
-  .landing .lg\:border-l.border-line {
-    border-left-width: 2px;
-  }
-  .landing .lg\:border-r.border-line {
-    border-right-width: 2px;
-  }
+  --line: oklch(100% 0 0 / 0.08);
 }
 .landing .font-mono,
 .landing code,
