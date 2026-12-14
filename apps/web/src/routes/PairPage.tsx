@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getDefaultRelayUrl, loadReconnectSession } from "@/lib/session-storage";
+import { LANDING_ORIGIN, SITE_MODE } from "@/lib/site-config";
 import { useBrowcodeStore } from "@/stores/browcode-store";
 
 export function PairPage() {
@@ -77,7 +78,21 @@ export function PairPage() {
 
   return (
     <div className="relative flex h-full overflow-y-auto bg-background p-6">
-      <Link to="/" className="absolute top-4 left-4 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeftIcon className="size-3.5" />Home</Link>
+      {SITE_MODE === "app" ? (
+        <a
+          href={LANDING_ORIGIN}
+          className="absolute top-4 left-4 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ArrowLeftIcon className="size-3.5" />Home
+        </a>
+      ) : (
+        <Link
+          to="/"
+          className="absolute top-4 left-4 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ArrowLeftIcon className="size-3.5" />Home
+        </Link>
+      )}
       <ThemeToggle className="absolute top-4 right-4" />
       <main className="m-auto flex w-full max-w-[400px] flex-col">
         <header className="mb-8 flex select-none flex-col items-start gap-4">

@@ -25,6 +25,7 @@ import { toggleTheme, useTheme } from "@/lib/theme";
 import { Features } from "@/components/landing/feature-grid";
 import { Button } from "@/components/ui/button";
 import { getDefaultRelayUrl, loadReconnectSession } from "@/lib/session-storage";
+import { APP_ORIGIN, SITE_MODE } from "@/lib/site-config";
 import "./landing.css";
 
 const github = "https://github.com/the-sukhsingh/browcode";
@@ -183,7 +184,7 @@ function WorkspaceActions({ label }: { label: string }) {
   return (
     <div className="lp-cta">
       <Button
-        render={<Link to="/pair" />}
+        render={SITE_MODE === "landing" ? <a href={`${APP_ORIGIN}/pair`} /> : <Link to="/pair" />}
         nativeButton={false}
         variant="default"
         size="lg"
