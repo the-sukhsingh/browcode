@@ -1,306 +1,215 @@
-/* The landing hero film (pair-film.tsx). Every rule is scoped under .pf. */
 .pf {
-  & .ss-stage {
+  .ss-stage {
     --ss-accent: var(--primary);
-    --ss-font: Geist, Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow: hidden;
+    --ss-font: Geist, "Segoe UI", sans-serif;
+    color: var(--ss-text-strong);
     background: transparent;
+    overflow: visible;
   }
-
-  /* Bottom bleed: the browser sits a gutter in from the top and sides and runs off the bottom;
-     the terminal straddles its left edge over the file tree. */
-  .pf-browser {
+  .pf-browser,
+  .pf-term {
     position: absolute;
-    top: 32px;
-    left: 170px;
-    width: 874px;
-    height: 600px;
+    width: 100%;
     box-shadow: var(--ss-shadow-hero);
-  }
-
-  .pf-viewport {
-    position: relative;
-    height: 100%;
-    background: var(--ss-surface);
-    overflow: hidden;
-  }
-
-  .pf-pair,
-  .pf-ide {
-    position: absolute;
     inset: 0;
-    transition:
-      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.45s ease;
+    will-change: transform;
   }
+  .pf-term .ss-window__bar {
+    border-bottom: 1px solid transparent;
+  }
+  .pf-term .ss-window__body {
+    display: flex;
+    flex-direction: column;
+  }
+  .pf-history {
+    margin-bottom: 20px;
+    color: #b9bfcd;
+  }
+  .pf-history > div:last-child {
+    margin-top: 6px;
+  }
+  .pf-status {
+    display: flex;
+    justify-content: space-between;
+    background: #ffffff0d;
+    color: #a9b3ca;
+    margin-top: auto;
+    font:
+      12px/28px "Geist Mono",
+      monospace;
+    padding: 0 20px;
+  }
+  .pf-busy {
+    width: 100px;
+    justify-content: center;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pf-connect {
+    will-change: transform;
+  }
+  .pf-composer {
+    position: absolute;
+    bottom: 20px;
+    left: 24px;
+    right: 24px;
+  }
+  .pf-term-body {
+    padding: 24px 28px;
 
-  /* Pairing page: one column, set where the IDE's centre will be. */
+    color: #f4f5fc;
+    font:
+      14px/1.7 "Geist Mono",
+      Consolas,
+      monospace;
+  }
+  .pf-output {
+    margin-top: 20px;
+  }
+  .pf-output .ok {
+    display: block;
+    margin-bottom: 14px;
+    color: #8be6bd;
+  }
+  .pf-output div span {
+    display: inline-block;
+    color: #989eac;
+    width: 12ch;
+  }
   .pf-pair {
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 12px;
-    padding-top: 112px;
   }
-  .pf-pair-title {
-    margin: 4px 0 6px;
-    font-size: 15px;
+  .pf-pair strong {
+    font-size: 18px;
+    letter-spacing: -0.035em;
     font-weight: 600;
-    color: var(--ss-text-strong);
+    margin-bottom: 10px;
   }
-  .pf-field {
+  .pf-field,
+  .pf-connect {
     display: flex;
     align-items: center;
-    width: 280px;
-    height: 36px;
+    width: min(82%, 286px);
+    height: 40px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  .pf-field {
     padding: 0 12px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: var(--ss-surface);
     box-shadow: inset 0 0 0 1px var(--ss-line);
-    font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: 0.02em;
-    color: var(--ss-text-strong);
-    transition: box-shadow 0.2s ease;
+    color: var(--ss-text-faint);
   }
   .pf-field[data-filled] {
     box-shadow:
       inset 0 0 0 1px var(--ss-accent),
-      0 0 0 3px color-mix(in oklch, var(--ss-accent), transparent 82%);
-  }
-  .pf-placeholder {
-    font-family: inherit;
-    letter-spacing: 0;
-    color: var(--ss-text-faint);
-  }
-  .pf-field-caret {
-    width: 1.5px;
-    height: 15px;
-    margin-left: 1px;
-    background: var(--ss-accent);
+      0 0 0 3px var(--ss-accent-soft);
+    color: var(--ss-text-strong);
+    font-family: "Geist Mono", Consolas, monospace;
   }
   .pf-connect {
-    display: grid;
-    place-items: center;
-    width: 280px;
-    height: 36px;
-    border-radius: 8px;
-    background: var(--ss-accent);
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklch, var(--ss-accent), white 28%),
-      0 1px 2px 0 rgb(0 0 0 / 0.08);
+    justify-content: center;
+    gap: 8px;
     color: #fff;
-    font-size: 13px;
     font-weight: 500;
-    transition: filter 150ms var(--ease-out-snappy, cubic-bezier(0.23, 1, 0.32, 1)), transform 150ms var(--ease-out-snappy, cubic-bezier(0.23, 1, 0.32, 1));
+    background: linear-gradient(color-mix(in srgb, var(--primary), white 18%), var(--primary));
+    box-shadow:
+      inset 0 1px 1px #ffffff38,
+      0 0 0 1px var(--primary);
   }
   .pf-connect[data-pressed] {
     transform: scale(0.98);
   }
-  .pf-busy {
-    display: inline-flex;
+  .pf-agent {
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .pf-head,
+  .pf-source {
+    display: flex;
     align-items: center;
     gap: 8px;
+    font-weight: 500;
   }
-
-  .pf-browser[data-phase="ide"] .pf-pair {
-    opacity: 0;
-    transform: scale(0.98);
-    filter: blur(4px);
+  .pf-agent .pf-question {
+    margin: 22px 0 16px auto;
+    width: fit-content;
   }
-  .pf-browser:not([data-phase="ide"]) .pf-ide {
-    opacity: 0;
-    transform: translateY(10px);
+  .pf-source {
+    margin-top: 16px;
+    font-size: 13px;
   }
-
-  /* Workspace */
-  .pf-ide {
-    display: flex;
-    flex-direction: column;
+  .pf-source b {
+    font-size: 11px;
+    color: #408aff;
   }
-  .pf-topbar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 10px;
-    height: 38px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--ss-line);
-  }
-  .pf-branch {
-    padding: 2px 7px;
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 1px var(--ss-line);
-    font: 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  .pf-source span {
     color: var(--ss-text);
   }
-  .pf-spacer {
-    flex: 1;
-  }
-  .pf-panes {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-  .pf-tree {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    gap: 2px;
-    width: 176px;
-    padding: 12px 8px;
-    border-right: 1px solid var(--ss-line);
-    background: var(--ss-canvas);
-  }
-  .pf-tree-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 6px;
-  }
-  .pf-tree-row[data-selected] {
-    background: var(--ss-surface);
-    box-shadow: 0 0 0 1px var(--ss-line);
-  }
-  .pf-ts {
-    display: grid;
-    place-items: center;
-    width: 14px;
-    height: 12px;
-    border-radius: 2px;
-    background: var(--ss-accent);
-    color: #fff;
-    font: 700 7px/1 ui-sans-serif, system-ui, sans-serif;
-  }
-  .pf-tree-name {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ss-text-strong);
-  }
-  .pf-editor {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .pf-tab {
-    align-self: flex-start;
-    padding: 9px 14px 8px;
-    border-right: 1px solid var(--ss-line);
-    box-shadow: inset 0 -2px 0 var(--ss-accent);
-    font-size: 12px;
-    color: var(--ss-text-strong);
-  }
-  .pf-code {
-    padding: 12px 0;
-    border-top: 1px solid var(--ss-line);
-  }
-
-  .pf-agent {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    width: 290px;
-    border-left: 1px solid var(--ss-line);
-  }
-  .pf-agent-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--ss-line);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ss-text-strong);
-  }
-  .pf-thread {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 14px;
-  }
-  .pf-q {
-    align-self: flex-end;
-    max-width: 92%;
-    margin-left: auto;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: var(--ss-canvas);
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: var(--ss-text-strong);
-  }
-  .pf-thinking {
-    font-size: 12px;
-    color: var(--ss-text-faint);
-  }
-  .pf-answer {
-    font-size: 12.5px;
-    line-height: 1.6;
-    color: var(--ss-text-strong);
-  }
-  .pf-composer {
-    display: flex;
-    align-items: center;
-    height: 40px;
-    margin: auto 12px 96px;
-    padding: 0 12px;
-    border-radius: 10px;
-    box-shadow: inset 0 0 0 1px var(--ss-line);
-  }
-
-  /* Terminal satellite */
-  .pf-term {
+  .pf-rest {
     position: absolute;
-    top: 292px;
-    left: 36px;
-    width: 336px;
-    z-index: 2;
-    box-shadow: var(--ss-shadow-satellite);
+    right: 20px;
+    bottom: 20px;
   }
-  .pf-term-body {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 12px 14px 16px;
-    font: 12px/1.6 ui-monospace, "SF Mono", Menlo, monospace;
-    color: #e7e7ea;
-  }
-  .pf-term-code {
-    color: #fff;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  /* Compact: terminal on top, the browser under it with the agent only. */
-  & .ss-stage[data-layout="compact"] {
-    .pf-browser {
-      top: 196px;
-      left: 20px;
-      width: 318px;
-      height: 420px;
+  .ss-stage[data-layout="compact"] {
+    .pf-composer {
+      display: none;
     }
-    .pf-term {
-      top: 20px;
-      left: 20px;
-      width: 318px;
+    .pf-term-body {
+      padding: 6px;
+      font-size: 12px;
+      line-height: 19px;
+    }
+    .pf-history,
+    .pf-output .ok {
+      margin-bottom: 6px;
+    }
+    .pf-output {
+      margin-top: 8px;
+    }
+    .pf-status {
+      line-height: 22px;
     }
     .pf-pair {
-      align-items: flex-start;
-      padding: 56px 20px 0;
+      gap: 8px;
+    }
+    .pf-pair strong {
+      font-size: 16px;
+      margin-bottom: 6px;
     }
     .pf-field,
     .pf-connect {
-      width: 278px;
+      height: 35px;
+      font-size: 13px;
     }
     .pf-agent {
-      flex: 1;
-      width: auto;
-      border-left: 0;
+      padding: 14px;
+      font-size: 13px;
     }
+    .pf-agent .pf-question {
+      margin: 16px 0 12px auto;
+    }
+  }
+}
+.pf .pf-scene {
+  position: absolute;
+  inset: 0;
+}
+.pf .pf-output[aria-hidden="true"] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf .pf-output {
+    transition: opacity 0.18s ease-out;
+  }
+  .pf .pf-connect {
+    transition: transform 135ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
