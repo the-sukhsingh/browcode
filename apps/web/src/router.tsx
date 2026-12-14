@@ -4,11 +4,27 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
+import { Suspense, lazy } from "react";
+import { SITE_MODE } from "./lib/site-config.js";
 import { ConnectPage } from "./routes/ConnectPage.js";
 import { IdePage } from "./routes/IdePage.js";
-import { LandingPage } from "./routes/LandingPage.js";
 import { PairPage } from "./routes/PairPage.js";
 import { TrainPage } from "./routes/TrainPage.js";
+
+const LazyLandingPage = lazy(() =>
+  import("./routes/LandingPage.js").then((m) => ({ default: m.LandingPage })),
+);
+
+function HomePage() {
+  if (SITE_MODE === "app") {
+    return <PairPage />;
+  }
+  return (
+    <Suspense fallback={null}>
+      <LazyLandingPage />
+    </Suspense>
+  );
+}
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -21,7 +37,7 @@ const rootRoute = createRootRoute({
 const landingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: LandingPage,
+  component: HomePage,
 });
 
 const pairRoute = createRoute({
