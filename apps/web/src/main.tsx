@@ -1,5 +1,5 @@
 ﻿import { IconContext } from "@phosphor-icons/react";
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { SITE_MODE } from "./lib/site-config.js";
@@ -9,14 +9,46 @@ if (!rootEl) {
   throw new Error("Root element #root not found");
 }
 
+const LazyLandingPage = lazy(() =>
+  import("./routes/LandingPage.js").then((m) => ({ default: m.LandingPage })),
+);
+const LazyBlogIndexPage = lazy(() =>
+  import("./routes/BlogIndexPage.js").then((m) => ({ default: m.BlogIndexPage })),
+);
+const LazyBlogPostPage = lazy(() =>
+  import("./routes/BlogPostPage.js").then((m) => ({ default: m.BlogPostPage })),
+);
+
+function LandingRouter() {
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+
+  useEffect(() => {
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  let view = <LazyLandingPage />;
+  if (cleanPath === "/blog") {
+    view = <LazyBlogIndexPage />;
+  } else if (cleanPath.startsWith("/blog/")) {
+    const slug = cleanPath.slice("/blog/".length);
+    view = <LazyBlogPostPage slug={slug} />;
+  }
+
+  return (
+    <div className="h-screen w-screen overflow-hidden bg-sunken text-foreground">
+      <Suspense fallback={null}>{view}</Suspense>
+    </div>
+  );
+}
+
 async function mount() {
   if (SITE_MODE === "landing") {
-    const { LandingPage } = await import("./routes/LandingPage.js");
     createRoot(rootEl!).render(
       <StrictMode>
-        <div className="h-screen w-screen overflow-hidden bg-sunken text-foreground">
-          <LandingPage />
-        </div>
+        <LandingRouter />
       </StrictMode>,
     );
     return;

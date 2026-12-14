@@ -14,6 +14,12 @@ import { TrainPage } from "./routes/TrainPage.js";
 const LazyLandingPage = lazy(() =>
   import("./routes/LandingPage.js").then((m) => ({ default: m.LandingPage })),
 );
+const LazyBlogIndexPage = lazy(() =>
+  import("./routes/BlogIndexPage.js").then((m) => ({ default: m.BlogIndexPage })),
+);
+const LazyBlogPostPage = lazy(() =>
+  import("./routes/BlogPostPage.js").then((m) => ({ default: m.BlogPostPage })),
+);
 
 function HomePage() {
   if (SITE_MODE === "app") {
@@ -64,7 +70,38 @@ const trainRoute = createRoute({
   component: TrainPage,
 });
 
-const routeTree = rootRoute.addChildren([landingRoute, pairRoute, connectRoute, ideRoute, trainRoute]);
+const blogIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/blog",
+  component: () => (
+    <Suspense fallback={null}>
+      <LazyBlogIndexPage />
+    </Suspense>
+  ),
+});
+
+const blogPostRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/blog/$slug",
+  component: () => {
+    const { slug } = blogPostRoute.useParams();
+    return (
+      <Suspense fallback={null}>
+        <LazyBlogPostPage slug={slug} />
+      </Suspense>
+    );
+  },
+});
+
+const routeTree = rootRoute.addChildren([
+  landingRoute,
+  pairRoute,
+  connectRoute,
+  ideRoute,
+  trainRoute,
+  blogIndexRoute,
+  blogPostRoute,
+]);
 
 export const router = createRouter({ routeTree });
 
