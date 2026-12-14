@@ -81,7 +81,10 @@ function Logo({ onClick }: { onClick: () => void }) {
 
 function Command() {
   const relay = getDefaultRelayUrl();
-  const command = relay === "ws://127.0.0.1:8787/ws" ? "npx browcode ." : `npx browcode . --relay ${relay}`;
+  const command =
+    relay === "ws://127.0.0.1:8787/ws" || relay === "wss://relay.browcode.sukhjitsingh.tech/ws"
+      ? "npx browcode ."
+      : `npx browcode . --relay ${relay}`;
   const [status, setStatus] = useState("");
   const timer = useRef<number | undefined>(undefined);
   const code = useRef<HTMLElement>(null);

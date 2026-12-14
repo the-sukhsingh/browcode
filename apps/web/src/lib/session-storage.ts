@@ -15,7 +15,10 @@ export function getDefaultRelayUrl(): string {
     typeof window !== "undefined" ? window.localStorage.getItem(RELAY_URL_KEY) : null;
   if (fromStorage) return fromStorage;
   const fromEnv = (import.meta.env.VITE_BROWCODE_RELAY_URL as string | undefined)?.trim();
-  return fromEnv || "ws://127.0.0.1:8787/ws";
+  const fallback = import.meta.env.DEV
+    ? "ws://127.0.0.1:8787/ws"
+    : "wss://relay.browcode.sukhjitsingh.tech/ws";
+  return fromEnv || fallback;
 }
 
 /** Persist preferred relay URL across sessions. */
