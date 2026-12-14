@@ -1,4 +1,5 @@
 import type { HtmlTagDescriptor } from "vite";
+import { BLOG_POSTS, type BlogPost } from "./blog-posts";
 
 export const LANDING_URL = "https://browcode.sukhjitsingh.tech";
 export const APP_URL = "https://app.browcode.sukhjitsingh.tech";
@@ -329,7 +330,225 @@ export function getLandingSemanticFallback(): string {
           </section>
         </main>
         <footer>
-          <p>Browcode — End-to-end encrypted browser IDE for local folders. <a href="${GITHUB_URL}">Source on GitHub</a>.</p>
+          <p>Browcode — End-to-end encrypted browser IDE for local folders. <a href="${LANDING_URL}/blog">Engineering Blog</a> · <a href="${GITHUB_URL}">Source on GitHub</a>.</p>
         </footer>
       </div>`;
+}
+
+function buildHeadMetaBlock(params: {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  keywords: string;
+  ogType: "website" | "article";
+  jsonLd: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  section?: string;
+}): string {
+  const articleMeta =
+    params.ogType === "article" && params.publishedAt
+      ? `
+    <meta property="article:published_time" content="${escapeHtml(params.publishedAt)}" />
+    <meta property="article:modified_time" content="${escapeHtml(params.updatedAt ?? params.publishedAt)}" />
+    <meta property="article:author" content="Sukhjit Singh" />
+    ${params.section ? `<meta property="article:section" content="${escapeHtml(params.section)}" />` : ""}`
+      : "";
+
+  return `
+    <meta name="description" content="${escapeHtml(params.description)}" />
+    <meta name="keywords" content="${escapeHtml(params.keywords)}" />
+    <meta name="author" content="Sukhjit Singh" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="${escapeHtml(params.canonicalUrl)}" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="${params.ogType}" />
+    <meta property="og:site_name" content="Browcode" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="${escapeHtml(params.title)}" />
+    <meta property="og:description" content="${escapeHtml(params.description)}" />
+    <meta property="og:url" content="${escapeHtml(params.canonicalUrl)}" />
+    <meta property="og:image" content="${LANDING_URL}/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${escapeHtml(params.title)}" />${articleMeta}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(params.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(params.description)}" />
+    <meta name="twitter:image" content="${LANDING_URL}/og-image.png" />
+    <meta name="twitter:image:alt" content="${escapeHtml(params.title)}" />
+    <script type="application/ld+json">${params.jsonLd}</script>`;
+}
+
+function replaceDocumentShell(
+  builtLandingHtml: string,
+  opts: {
+    title: string;
+    headMetaBlock: string;
+    rootInnerHtml: string;
+  },
+): string {
+  // Strip existing landing-specific tags from <head> while keeping Vite's asset <script>/<link> tags
+  let html = builtLandingHtml
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(opts.title)}</title>`)
+    .replace(/<meta name="description"[\s\S]*?(?=<\/head>)/, `${opts.headMetaBlock}\n  `);
+
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>\s*<\/body>/, `<div id="root">${opts.rootInnerHtml}\n    </div>\n  </body>`);
+  return html;
+}
+
+export function renderBlogIndexHtml(builtLandingHtml: string): string {
+  const title = "Engineering Blog — Browcode";
+  const description =
+    "Deep dives into Browcode's architecture: end-to-end encryption (X25519 + AES-256-GCM), WebRTC data channels, AI coding agents, Monaco Editor RPC, PTY terminals, and Git.";
+  const canonicalUrl = `${LANDING_URL}/blog`;
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Blog",
+        "@id": `${canonicalUrl}#blog`,
+        name: title,
+        description,
+        url: canonicalUrl,
+        publisher: { "@type": "Person", name: "Sukhjit Singh", url: "https://github.com/the-sukhsingh" },
+        blogPost: BLOG_POSTS.map((p) => ({
+          "@type": "BlogPosting",
+          headline: p.title,
+          description: p.description,
+          url: `${LANDING_URL}/blog/${p.slug}`,
+          datePublished: p.publishedAt,
+          dateModified: p.updatedAt,
+          author: { "@type": "Person", name: "Sukhjit Singh" },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${LANDING_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Blog", item: canonicalUrl },
+        ],
+      },
+    ],
+  });
+
+  const listHtml = BLOG_POSTS.map(
+    (p) =>
+      `<article><h2><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></h2><p>${escapeHtml(p.description)}</p></article>`,
+  ).join("");
+
+  const rootInnerHtml = `
+      <div class="browcode-static-shell" style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6">
+        <header><nav aria-label="Main"><a href="/">Home</a> <a href="/blog">Blog</a> <a href="${APP_URL}/pair">Open workspace</a></nav></header>
+        <main>
+          <h1>Browcode Engineering Blog</h1>
+          <p>${escapeHtml(description)}</p>
+          ${listHtml}
+        </main>
+      </div>`;
+
+  return replaceDocumentShell(builtLandingHtml, {
+    title,
+    headMetaBlock: buildHeadMetaBlock({
+      title,
+      description,
+      canonicalUrl,
+      keywords: "Browcode blog, browser IDE architecture, WebRTC IDE, X25519 AES-256-GCM, OpenCode",
+      ogType: "website",
+      jsonLd,
+    }),
+    rootInnerHtml,
+  });
+}
+
+export function renderBlogPostHtml(builtLandingHtml: string, post: BlogPost): string {
+  const title = `${post.title} — Browcode`;
+  const canonicalUrl = `${LANDING_URL}/blog/${post.slug}`;
+
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "BlogPosting",
+      "@id": `${canonicalUrl}#article`,
+      mainEntityOfPage: canonicalUrl,
+      headline: post.title,
+      description: post.description,
+      abstract: post.tldr,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      articleSection: post.category,
+      keywords: post.keywords.join(", "),
+      image: `${LANDING_URL}/og-image.png`,
+      author: { "@type": "Person", name: "Sukhjit Singh", url: "https://github.com/the-sukhsingh" },
+      publisher: { "@type": "Person", name: "Sukhjit Singh", url: "https://github.com/the-sukhsingh" },
+      isPartOf: { "@type": "Blog", "@id": `${LANDING_URL}/blog#blog` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${LANDING_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${LANDING_URL}/blog` },
+        { "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl },
+      ],
+    },
+  ];
+
+  if (post.faq.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${canonicalUrl}#faq`,
+      mainEntity: post.faq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    });
+  }
+
+  const sectionsHtml = post.sections
+    .map((sec) => {
+      const paras = sec.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+      const bullets = sec.bullets ? `<ul>${sec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : "";
+      const code = sec.code ? `<pre><code>${escapeHtml(sec.code.snippet)}</code></pre>` : "";
+      return `<section><h2>${escapeHtml(sec.heading)}</h2>${paras}${bullets}${code}</section>`;
+    })
+    .join("");
+
+  const faqHtml = post.faq
+    .map((f) => `<details><summary>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`)
+    .join("");
+
+  const rootInnerHtml = `
+      <div class="browcode-static-shell" style="max-width:780px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6">
+        <header><nav aria-label="Main"><a href="/">Home</a> <a href="/blog">Blog</a> <a href="${APP_URL}/pair">Open workspace</a></nav></header>
+        <main>
+          <article>
+            <h1>${escapeHtml(post.title)}</h1>
+            <p>${escapeHtml(post.description)}</p>
+            <aside><strong>TL;DR:</strong> ${escapeHtml(post.tldr)}</aside>
+            ${sectionsHtml}
+            ${post.faq.length > 0 ? `<section><h2>Frequently asked questions</h2>${faqHtml}</section>` : ""}
+          </article>
+        </main>
+      </div>`;
+
+  return replaceDocumentShell(builtLandingHtml, {
+    title,
+    headMetaBlock: buildHeadMetaBlock({
+      title,
+      description: post.description,
+      canonicalUrl,
+      keywords: post.keywords.join(", "),
+      ogType: "article",
+      jsonLd: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }),
+      publishedAt: post.publishedAt,
+      updatedAt: post.updatedAt,
+      section: post.category,
+    }),
+    rootInnerHtml,
+  });
 }
