@@ -1,4 +1,4 @@
-﻿// Vendored from Stageshow (MIT, Benji Taylor; see ../LICENSE), trimmed to the parts the landing page uses.
+// Vendored from Stageshow (MIT, Benji Taylor; see ../LICENSE), trimmed to the parts the landing page uses.
 // Components import their own CSS.
 export { Stage } from './stage'
 export { useReducedMotion } from './reduced-motion'
