@@ -252,6 +252,19 @@ export function LandingPage() {
                   {title}
                 </button>
               ))}
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  setMenu(false);
+                  window.history.pushState(null, "", "/blog");
+                  window.dispatchEvent(new PopStateEvent("popstate"));
+                  window.scrollTo({ top: 0 });
+                }}
+              >
+                Blog
+              </a>
             </nav>
             <div className="lp-actions">
               <a href={github} rel="noopener noreferrer" aria-label="Browcode on GitHub">
@@ -332,6 +345,18 @@ export function LandingPage() {
                   {title}
                 </button>
               ))}
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  window.history.pushState(null, "", "/blog");
+                  window.dispatchEvent(new PopStateEvent("popstate"));
+                  window.scrollTo({ top: 0 });
+                }}
+              >
+                Blog
+              </a>
               <a href={github} rel="noopener noreferrer">
                 <Github size={16} />
                 GitHub
