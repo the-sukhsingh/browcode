@@ -18,7 +18,7 @@ function StepRow({ item }: { item: AgentActivityStep }) {
   const state = item.status ?? "complete";
 
   return (
-    <div className="flex min-h-7 items-start gap-2.5 rounded-md px-1.5 py-1">
+    <div className="flex min-h-7 items-start gap-2.5 rounded-md py-1">
       {/* The marker morphs as the step moves on: a finished step's dot
           blurs into its check rather than snapping. */}
       <span
@@ -61,7 +61,7 @@ function StepRow({ item }: { item: AgentActivityStep }) {
 
 function TextRow({ item }: { item: AgentActivityText }) {
   return (
-    <div className="rounded-md px-1.5 py-1 leading-5 text-muted-foreground">
+    <div className="rounded-md py-1 leading-5 text-muted-foreground">
       {item.content}
     </div>
   );
@@ -91,7 +91,7 @@ function SearchResultRow({
     </>
   );
   const className = cn(
-    "flex min-h-7 items-center gap-2 rounded-md px-1.5 py-1 text-left outline-none transition-colors",
+    "flex min-h-7 items-center gap-2 rounded-md py-1 text-left outline-none transition-colors",
     result.url && "hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring",
   );
 
@@ -125,7 +125,7 @@ function SearchRow({
 
   return (
     <div className="space-y-0.5">
-      <div className="flex min-h-7 items-center gap-2.5 rounded-md px-1.5 py-1 text-muted-foreground">
+      <div className="flex min-h-7 items-center gap-2.5 rounded-md py-1 text-muted-foreground">
         <Search aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.7} />
         <span className="min-w-0 truncate">{item.query}</span>
       </div>
@@ -155,7 +155,7 @@ function SearchRow({
             animate={visible}
             exit={exit}
             transition={transition}
-            className="px-1.5 py-1 pl-8 text-muted-foreground/55"
+            className="py-1 pl-8 text-muted-foreground/55"
           >
             {t("moreResults", { count: item.moreCount })}
           </motion.div>
@@ -189,7 +189,7 @@ function ToolRow({
     : item.action.charAt(0).toUpperCase() + item.action.slice(1);
 
   return (
-    <div className="flex min-h-8 min-w-0 items-center gap-2.5 rounded-md px-1.5 py-0.5 leading-5">
+    <div className="flex min-h-8 min-w-0 items-center gap-2.5 rounded-md py-0.5 leading-5">
       <span
         aria-hidden="true"
         className="grid size-4 shrink-0 place-items-center text-muted-foreground/70"
@@ -225,7 +225,7 @@ function TraceIcon({ kind }: { kind: AgentActivityTrace["kind"] }) {
 
 function TraceRow({ item }: { item: AgentActivityTrace }) {
   return (
-    <div className="grid min-h-8 grid-cols-[1rem_auto_minmax(0,1fr)] items-center gap-2.5 rounded-md px-1.5 py-0.5">
+    <div className="grid min-h-8 grid-cols-[1rem_auto_minmax(0,1fr)] items-center gap-2.5 rounded-md py-0.5">
       <span
         aria-hidden="true"
         className="grid size-4 place-items-center text-muted-foreground/70"

@@ -211,8 +211,12 @@ export function AgentActivity({
           type="button"
           aria-expanded={expanded}
           aria-controls={contentId}
-          onClick={toggle}
-          className="group flex h-7 min-w-0 items-center gap-1.5 rounded-full text-left font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          onClick={(e) => {
+            toggle();
+            // A mouse click keeps focus on the button; drop it so the ring does not linger as a pill.
+            if (e.detail > 0) e.currentTarget.blur();
+          }}
+          className="group -mx-1 flex h-7 min-w-0 items-center gap-1.5 rounded-md px-1 text-left font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <span className="truncate">
             {renderCompletedStatus
@@ -240,7 +244,7 @@ export function AgentActivity({
         <div
           ref={viewportRef}
           className={cn(
-            "scrollbar-hide pr-1",
+            "scrollbar-hide",
             capped && expanded && !working ? "overflow-y-auto" : "overflow-y-hidden",
           )}
           style={{ height: viewportHeight, maskImage, WebkitMaskImage: maskImage }}

@@ -19,8 +19,8 @@ export function PromptQueue({
 }) {
   if (items.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1 px-2 pt-2" role="region" aria-label="Queued messages">
-      <div className="flex items-center justify-between gap-2 px-1">
+    <div className="flex flex-col gap-1 pt-2" role="region" aria-label="Queued messages">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
           {paused ? `Queue paused · ${items.length} waiting` : `${items.length} queued`}
         </span>

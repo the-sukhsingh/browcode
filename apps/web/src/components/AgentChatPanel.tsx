@@ -58,6 +58,9 @@ import { useBrowcodeStore } from "../stores/browcode-store.js";
 export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "full" }) {
   const full = layout === "full";
   const column = full ? "mx-auto w-full max-w-3xl" : "";
+  // One gutter for the whole conversation: messages, dock, queue, errors, composer and
+  // chips all start and end on this edge, in both layouts.
+  const gutter = full ? "px-4" : "px-3";
   const transport = useBrowcodeStore((s) => s.transport);
   const sessionInfo = useBrowcodeStore((s) => s.sessionInfo);
   const adapters = useBrowcodeStore((s) => s.adapters);
@@ -230,7 +233,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           <ScrollToEndOnSend turnId={lastUser?.id} />
           <MessageScroller className="min-h-0 flex-1">
             <MessageScrollerViewport>
-              <MessageScrollerContent className={full ? "mx-auto w-full max-w-3xl gap-6 px-4 py-6" : "gap-5 px-3 py-4"}>
+              <MessageScrollerContent className={full ? `mx-auto w-full max-w-3xl gap-6 ${gutter} py-6` : `gap-5 ${gutter} py-4`}>
                 {isEmpty && (
                   <MessageScrollerItem className="my-auto">
                     <EmptyChat
@@ -318,7 +321,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
 
         {showDock && (
           <div
-            className={`flex max-h-[40%] shrink-0 flex-col gap-1.5 overflow-y-auto overscroll-contain px-3 pt-2.5 pb-1 ${
+            className={`flex max-h-[40%] shrink-0 flex-col gap-1.5 overflow-y-auto overscroll-contain ${gutter} pt-2.5 pb-1 ${
               full ? column : "border-t"
             }`}
           >
@@ -328,7 +331,7 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
         )}
 
         {activeSessionId && (
-          <div className={column}>
+          <div className={`${column} ${gutter}`}>
           <PromptQueue
             items={queuedPrompts[activeSessionId] ?? []}
             paused={queuePaused[activeSessionId] === true}
@@ -338,9 +341,9 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
           </div>
         )}
 
-        <div className={column}>
+        <div className={`${column} ${gutter}`}>
         {((adapter && !adapter.available) || agentError) && (
-          <div className="flex flex-col gap-2 px-2 pt-2">
+          <div className="flex flex-col gap-2 pt-2">
             {adapter && !adapter.available && (
               <ErrorNotice
                 tone="warning"
@@ -351,6 +354,8 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
             {agentError && <ErrorNotice {...errorView!} onDismiss={clearAgentError} />}
           </div>
         )}
+        {/* The composer pads itself p-2; pull it back so its card edge lands on the gutter. */}
+        <div className="-mx-2">
         <AgentComposer
           disabled={!transport}
           isRunning={isRunning}
@@ -390,9 +395,10 @@ export function AgentChatPanel({ layout = "sidebar" }: { layout?: "sidebar" | "f
             onManage: () => setManageAgentsOpen(true),
           }}
         />
+        </div>
         {isEmpty && (
           <SuggestionChips
-            className="px-2 pb-3"
+            className="pb-3"
             arrowsOutside={full}
             disabled={!transport}
             onPick={(text) => void sendAgentPrompt(text, [])}
@@ -453,7 +459,7 @@ function ScrollToEndOnSend({ turnId }: { turnId?: string }) {
 
 /** The agent's loading state: a random thinking orb per turn, a verb and a live timer. */
 function RunProgress({ startedAt, label }: { startedAt?: number; label: string }) {
-  return <OrbProgress label={label} startedAt={startedAt} className="px-0.5 py-1" />;
+  return <OrbProgress label={label} startedAt={startedAt} className="py-1" />;
 }
 
 /** The user's bubble. A freshly sent one fades in from just below (see lib/prompt-enter). */

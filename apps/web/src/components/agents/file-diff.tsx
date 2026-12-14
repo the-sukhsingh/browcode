@@ -192,8 +192,12 @@ export function FileDiff({
         type="button"
         aria-expanded={currentOpen}
         aria-controls={contentId}
-        onClick={() => setOpen(!currentOpen)}
-        className="group flex min-h-9 w-full items-center gap-2 rounded-full py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        onClick={(e) => {
+          setOpen(!currentOpen);
+          // A mouse click keeps focus on the button; drop it so the ring does not linger as a pill.
+          if (e.detail > 0) e.currentTarget.blur();
+        }}
+        className="group -mx-1 flex min-h-9 w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <FileCode2
           aria-hidden="true"
