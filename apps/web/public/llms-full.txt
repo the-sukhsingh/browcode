@@ -3,9 +3,20 @@
 > Browcode lets you work on a folder on your machine from any browser. A local daemon exposes files, Git, PTY terminals, and AI coding agents over an end-to-end encrypted WebRTC or WebSocket relay channel.
 
 - Website: https://browcode.sukhjitsingh.tech/
+- Engineering Blog: https://browcode.sukhjitsingh.tech/blog
 - Web App: https://app.browcode.sukhjitsingh.tech/pair
 - GitHub: https://github.com/the-sukhsingh/browcode
 - License / Package: `browcode` on npm (`npx browcode .`)
+
+## Deep-Dive Engineering Articles
+
+- https://browcode.sukhjitsingh.tech/blog/introducing-browcode-local-ide-anywhere
+- https://browcode.sukhjitsingh.tech/blog/end-to-end-encryption-x25519-aes-gcm
+- https://browcode.sukhjitsingh.tech/blog/webrtc-data-channels-and-relay-fallback
+- https://browcode.sukhjitsingh.tech/blog/ai-coding-agents-in-the-browser
+- https://browcode.sukhjitsingh.tech/blog/monaco-editor-and-local-filesystem-rpc
+- https://browcode.sukhjitsingh.tech/blog/integrated-terminal-and-git-source-control
+- https://browcode.sukhjitsingh.tech/blog/protocol-design-and-monorepo-architecture
 
 ## How Browcode Works
 

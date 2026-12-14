@@ -7,9 +7,20 @@ Browcode connects a web-based IDE directly to a lightweight local daemon running
 ## Canonical Links
 
 - Landing & Documentation: https://browcode.sukhjitsingh.tech/
+- Engineering Blog: https://browcode.sukhjitsingh.tech/blog
 - Web IDE Workspace Pairing: https://app.browcode.sukhjitsingh.tech/pair
 - Source Code & Releases: https://github.com/the-sukhsingh/browcode
 - Extended AI Reference: https://browcode.sukhjitsingh.tech/llms-full.txt
+
+## Engineering Articles
+
+- [Introducing Browcode: Your Local IDE, Anywhere](https://browcode.sukhjitsingh.tech/blog/introducing-browcode-local-ide-anywhere): Architecture overview and one-command quick start (`npx browcode .`).
+- [End-to-End Encryption With X25519, HKDF, and AES-256-GCM](https://browcode.sukhjitsingh.tech/blog/end-to-end-encryption-x25519-aes-gcm): URL-fragment secrets, directional keys, and 64-packet anti-replay `SessionCipher`.
+- [Direct WebRTC Data Channels & Relay Fallback](https://browcode.sukhjitsingh.tech/blog/webrtc-data-channels-and-relay-fallback): Signaling, STUN traversal, chunking, and 12-hour reconnect tokens.
+- [AI Coding Agents in the Browser](https://browcode.sukhjitsingh.tech/blog/ai-coding-agents-in-the-browser): OpenCode 1.x integration, Claude/Codex/Gemini/Kiro support, tool approvals, and local API key storage.
+- [Monaco Editor & Sandboxed Filesystem RPC](https://browcode.sukhjitsingh.tech/blog/monaco-editor-and-local-filesystem-rpc): `fs.*` JSON-RPC methods, path traversal protection, and live file watching.
+- [Integrated PTY Terminal & Git Source Control](https://browcode.sukhjitsingh.tech/blog/integrated-terminal-and-git-source-control): `node-pty` + `xterm.js` streaming and local Git diffs/commits.
+- [TypeScript Monorepo & Zod RPC Architecture](https://browcode.sukhjitsingh.tech/blog/protocol-design-and-monorepo-architecture): Shared `@browcode/protocol` schemas and split landing/app builds.
 
 ## Quick Start
 
