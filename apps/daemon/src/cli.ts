@@ -23,7 +23,7 @@ if (values.help) {
 browcode [dir] [options]
 
 Options:
-  -r, --relay <url>              Relay WebSocket URL (default: ws://127.0.0.1:8787/ws)
+  -r, --relay <url>              Relay WebSocket URL (default: wss://relay.browcode.sukhjitsingh.tech/ws)
   -w, --web <url>                Web IDE origin URL (default: https://app.browcode.sukhjitsingh.tech)
       --allow-workspace-switch   Allow switching folders from the browser UI
       --roots <paths>            Comma-separated allowed workspace root folders
@@ -36,7 +36,7 @@ Options:
 }
 
 const workspaceDir = path.resolve(positionals[0] ?? process.cwd());
-const relayUrl = values.relay || process.env.BROWCODE_RELAY_URL || "ws://127.0.0.1:8787/ws";
+const relayUrl = values.relay || process.env.BROWCODE_RELAY_URL || "wss://relay.browcode.sukhjitsingh.tech/ws";
 const webUrl = values.web || process.env.BROWCODE_WEB_URL || "https://app.browcode.sukhjitsingh.tech";
 const ttlHours = Number(values["session-ttl"] || "12");
 const sessionTtlMs = Number.isFinite(ttlHours) && ttlHours > 0 ? ttlHours * 3600_000 : undefined;

@@ -1,6 +1,6 @@
 {
   "name": "browcode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local workspace daemon and CLI for Browcode (E2EE files, terminal, git, and AI agents in any browser)",
   "license": "MIT",
   "repository": {

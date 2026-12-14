@@ -63,7 +63,7 @@ The daemon runs from `dist`, so run `pnpm --filter browcode build` after changin
 ```
 browcode [dir] [options]
 
-  -r, --relay <url>              Relay WebSocket URL (default: ws://127.0.0.1:8787/ws)
+  -r, --relay <url>              Relay WebSocket URL (default: wss://relay.browcode.sukhjitsingh.tech/ws)
   -w, --web <url>                Web IDE origin URL (default: https://app.browcode.sukhjitsingh.tech)
       --allow-workspace-switch   Allow switching folders from the browser UI
       --roots <paths>            Comma-separated allowed workspace root folders
