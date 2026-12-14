@@ -370,16 +370,41 @@ export function LandingPage() {
             The relay introduces the two ends and forwards their frames. It never holds a key, so it can tell that you
             are connected but not what you are doing.
           </SectionHead>
-          <div className="relative isolate h-[360px] overflow-hidden border-b border-line bg-background md:h-[420px]">
+          <div className="relative isolate h-[480px] overflow-hidden border-b border-line bg-background md:h-[460px]">
+            <Cross className="top-0 left-0 z-20 -translate-x-1/2 -translate-y-1/2" />
+            <Cross className="top-0 right-0 z-20 translate-x-1/2 -translate-y-1/2" />
+            <Cross className="bottom-0 left-0 z-20 -translate-x-1/2 translate-y-1/2" />
+            <Cross className="right-0 bottom-0 z-20 translate-x-1/2 translate-y-1/2" />
             <CipherField source={HANDSHAKE_SOURCE} />
-            <div className="pointer-events-none relative flex h-full flex-col justify-end bg-linear-to-r from-background from-10% via-background/70 via-35% to-transparent to-60% p-5 md:p-10">
-              <p className="max-w-[18ch] font-wordmark text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.025em]">
+            <p className="sr-only">
+              An interactive field of ciphertext glyphs. A soft patch of light follows the pointer — inside it, the
+              glyphs become readable source code, the way the browser reads them with the session key. Outside the
+              patch they stay unreadable, the way the relay sees them.
+            </p>
+            <div className="pointer-events-none absolute bottom-5 left-5 z-10 max-w-[min(440px,calc(100%-2.5rem))] rounded-2xl bg-background p-6 shadow-[var(--shadow-border)] md:bottom-10 md:left-10 md:p-7">
+              <h3 className="font-wordmark text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.025em]">
                 This is all the relay ever gets.
-              </p>
-              <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-muted-foreground">
+              </h3>
+              <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-muted-foreground">
                 <span className="pointer-fine:hidden">The bright patch is what your browser reads with the session key.</span>
-                <span className="hidden pointer-fine:inline">Move your pointer over it to read it the way your browser does, with the session key.</span>
+                <span className="hidden pointer-fine:inline">
+                  Move your pointer over the field to read it the way your browser does, with the session key.
+                </span>
               </p>
+              <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-[12.5px] leading-none text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <span aria-hidden="true" className="font-mono text-foreground/45">
+                    aGVsbG8=
+                  </span>
+                  Relay sees ciphertext
+                </li>
+                <li className="flex items-center gap-2">
+                  <span aria-hidden="true" className="font-mono font-medium text-primary">
+                    generateKeyPair
+                  </span>
+                  Browser reads plaintext
+                </li>
+              </ul>
             </div>
           </div>
           <div className="relative border-b border-line">
@@ -480,15 +505,15 @@ export function LandingPage() {
                 <SplitWords text="Open your machine." />
               </h2>
               <ol className="mt-12 grid max-w-[880px] gap-8 text-[15px] leading-relaxed text-white/85 md:grid-cols-3">
-                <li className="border-t border-white/20 pt-4">
+                <li>
                   <span className="font-mono text-xs font-medium tracking-wider text-white/65">01</span>
                   <p className="mt-2">Run the daemon in your project folder on any machine with Node 20+.</p>
                 </li>
-                <li className="border-t border-white/20 pt-4">
+                <li>
                   <span className="font-mono text-xs font-medium tracking-wider text-white/65">02</span>
                   <p className="mt-2">Open the link it prints, or paste the pairing code on the connect page.</p>
                 </li>
-                <li className="border-t border-white/20 pt-4">
+                <li>
                   <span className="font-mono text-xs font-medium tracking-wider text-white/65">03</span>
                   <p className="mt-2">
                     Press{" "}

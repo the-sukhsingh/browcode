@@ -82,7 +82,11 @@ void main() {
   float arrive = smoothstep(0.0, 0.25, uReveal * 1.25 - (1.0 - (cell.x / uGrid.x)) * 0.6 - seed * 0.25);
 
   float d = distance((cell + 0.5) * uCell, uLens) / uLensR;
-  float inside = 1.0 - smoothstep(0.62, 1.0, d);
+  float inside = 1.0 - smoothstep(0.42, 1.12, d);
+
+  // Per-pixel falloff so the lens edge fades smoothly instead of ending at an outline.
+  float pd = distance(px, uLens) / uLensR;
+  float soft = 1.0 - smoothstep(0.5, 1.08, pd);
 
   // Ciphertext: each cell rerolls at its own pace; the edge of the lens rerolls fast.
   float rate = mix(0.35 + seed * 0.6, 14.0, smoothstep(0.55, 0.85, d) * (1.0 - smoothstep(0.85, 1.2, d)));
@@ -96,7 +100,8 @@ void main() {
   float plainInk = plain > 32.5 ? glyph(plain, local) : 0.0;
 
   float ink = mix(cipherInk, plainInk, inside) * arrive;
-  gl_FragColor = vec4(mix(uInk, uPlainInk, inside), ink);
+  vec3 col = mix(uInk, uPlainInk, max(inside, soft));
+  gl_FragColor = vec4(col, max(ink, soft * 0.09 * arrive));
 }
 `;
 
@@ -157,7 +162,7 @@ function prefersReducedMotion() {
 
 export function CipherField({ source, className }: { source: string; className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const lensTagRef = useRef<HTMLSpanElement>(null);
+  const lensRingRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(prefersReducedMotion);
   const lines = useMemo(() => source.replace(/\t/g, "  ").split("\n"), [source]);
 
@@ -204,7 +209,7 @@ export function CipherField({ source, className }: { source: string; className?:
       const primary = readColor(host, "--primary");
       uniforms.uInk.value.setRGB(fg[0], fg[1], fg[2], SRGBColorSpace);
       uniforms.uPlainInk.value.setRGB(primary[0], primary[1], primary[2], SRGBColorSpace);
-      uniforms.uInkAlpha.value = document.documentElement.classList.contains("dark") ? 0.16 : 0.13;
+      uniforms.uInkAlpha.value = document.documentElement.classList.contains("dark") ? 0.19 : 0.16;
     };
     applyTheme();
     const themeObserver = new MutationObserver(applyTheme);
@@ -238,6 +243,11 @@ export function CipherField({ source, className }: { source: string; className?:
       uniforms.uCell.value.set(CELL_W * dpr, CELL_H * dpr);
       uniforms.uRes.value.set(width * dpr, height * dpr);
       uniforms.uLensR.value = Math.min(220, Math.max(120, width * 0.14)) * dpr;
+      if (lensRingRef.current) {
+        const diameter = (uniforms.uLensR.value / dpr) * 2;
+        lensRingRef.current.style.width = `${diameter}px`;
+        lensRingRef.current.style.height = `${diameter}px`;
+      }
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -274,9 +284,14 @@ export function CipherField({ source, className }: { source: string; className?:
     const frame = (now: number) => {
       raf = 0;
       const t = (now - start) / 1000;
+      const rCss = uniforms.uLensR.value / dpr;
       if (!pointerActive || now - idleSince > 4000) {
-        target.x = width * (0.7 + 0.18 * Math.sin(t * 0.17));
-        target.y = height * (0.5 + 0.22 * Math.sin(t * 0.29 + 1.2));
+        // Keep the drifting lens (and its tag) inside the field.
+        // Margin covers the ring plus the tag that rides its perimeter.
+        const marginX = Math.min(rCss * 1.06, width * 0.38);
+        const marginY = Math.min(rCss * 1.06, height * 0.4);
+        target.x = Math.min(Math.max(width * (0.68 + 0.2 * Math.sin(t * 0.17)), marginX), width - marginX);
+        target.y = Math.min(Math.max(height * (0.44 + 0.24 * Math.sin(t * 0.29 + 1.2)), marginY), height - marginY);
       }
       lens.x += (target.x - lens.x) * 0.12;
       lens.y += (target.y - lens.y) * 0.12;
@@ -284,9 +299,8 @@ export function CipherField({ source, className }: { source: string; className?:
       uniforms.uTime.value = t;
       uniforms.uReveal.value = Math.min(1, (now - start) / introMs);
       renderer.render(scene, camera);
-      if (lensTagRef.current) {
-        const r = uniforms.uLensR.value / dpr;
-        lensTagRef.current.style.transform = `translate3d(${lens.x + r * 0.55}px, ${lens.y + r * 0.62}px, 0)`;
+      if (lensRingRef.current) {
+        lensRingRef.current.style.transform = `translate3d(${lens.x - rCss}px, ${lens.y - rCss}px, 0)`;
       }
       schedule();
     };
@@ -341,12 +355,16 @@ export function CipherField({ source, className }: { source: string; className?:
     <div ref={hostRef} className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden="true">
       {failed ? <CipherPoster lines={lines} /> : null}
       {!failed && (
-        <span
-          ref={lensTagRef}
-          className="absolute top-0 left-0 hidden rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] font-medium text-primary-foreground will-change-transform pointer-fine:block"
+        <div
+          ref={lensRingRef}
+          className="pointer-events-none absolute top-0 left-0 will-change-transform"
+          style={{ transform: "translate3d(-9999px, -9999px, 0)" }}
         >
-          your key
-        </span>
+          <span aria-hidden="true" className="absolute -inset-[10%] rounded-full bg-primary/10 blur-xl" />
+          <span className="absolute top-[14.64%] left-[85.36%] hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap text-primary-foreground pointer-fine:block">
+            your key
+          </span>
+        </div>
       )}
     </div>
   );
@@ -370,7 +388,7 @@ function CipherPoster({ lines }: { lines: string[] }) {
       <pre className="absolute inset-0 m-0 overflow-hidden font-mono text-[13px] leading-[19px] text-foreground/15 select-none">
         {rows.join("\n")}
       </pre>
-      <pre className="absolute top-[10%] right-[2%] m-0 hidden max-w-[22%] overflow-hidden rounded-xl border border-transparent bg-background px-4 py-3 font-mono text-[12px] leading-[18px] text-primary shadow-[var(--shadow-border)] xl:block">
+      <pre className="absolute top-[8%] right-[4%] m-0 max-w-[62%] overflow-hidden rounded-xl border border-transparent bg-background px-3 py-2.5 font-mono text-[10px] leading-[15px] text-primary shadow-[var(--shadow-border)] sm:max-w-[44%] md:top-[10%] md:right-[2%] md:max-w-[30%] md:px-4 md:py-3 md:text-[12px] md:leading-[18px] xl:max-w-[22%]">
         {lines.slice(0, 14).join("\n")}
       </pre>
     </>
