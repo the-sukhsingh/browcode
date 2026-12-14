@@ -568,6 +568,7 @@ export class AcpAdapter implements AgentAdapter {
       role: "user",
       createdAt: now,
       parts: [{ partType: "text", partId: `${userId}_text`, text: input.text }],
+      attachments: input.attachments.length > 0 ? input.attachments : undefined,
     };
     live.messages.push(user);
     this.emit({

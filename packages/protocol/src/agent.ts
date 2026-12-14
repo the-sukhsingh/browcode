@@ -114,18 +114,6 @@ export const AgentTokenUsageSchema = z.object({
 });
 export type AgentTokenUsage = z.infer<typeof AgentTokenUsageSchema>;
 
-export const AgentMessageSchema = z.object({
-  id: z.string(),
-  sessionId: z.string(),
-  role: z.enum(["user", "assistant", "system"]),
-  createdAt: z.number(),
-  parts: z.array(AgentMessagePartSchema),
-  usage: AgentTokenUsageSchema.optional(),
-  providerId: z.string().optional(),
-  modelId: z.string().optional(),
-});
-export type AgentMessage = z.infer<typeof AgentMessageSchema>;
-
 export const AgentContextAttachmentSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("file"),
@@ -150,6 +138,20 @@ export const AgentContextAttachmentSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 export type AgentContextAttachment = z.infer<typeof AgentContextAttachmentSchema>;
+
+/** What the user attached to a prompt, carried on their message so the conversation can show it. */
+export const AgentMessageSchema = z.object({
+  id: z.string(),
+  sessionId: z.string(),
+  role: z.enum(["user", "assistant", "system"]),
+  createdAt: z.number(),
+  parts: z.array(AgentMessagePartSchema),
+  attachments: z.array(AgentContextAttachmentSchema).optional(),
+  usage: AgentTokenUsageSchema.optional(),
+  providerId: z.string().optional(),
+  modelId: z.string().optional(),
+});
+export type AgentMessage = z.infer<typeof AgentMessageSchema>;
 
 export const AgentPromptSendParamsSchema = z.object({
   adapterId: z.string().default("opencode"),

@@ -2,10 +2,11 @@ import { existsSync } from "node:fs";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import type {
   AgentCapabilities,
+  AgentContextAttachment,
   AgentMessage,
   AgentMessagePart,
   AgentMode,
@@ -423,6 +424,7 @@ export class OpenCodeAdapter implements AgentAdapter {
         sessionId: entry.info.sessionID,
         role: entry.info.role,
         createdAt: entry.info.time.created,
+        attachments: entry.info.role === "user" ? this.attachmentsOf(entry.parts) : undefined,
         ...messageMeta(entry.info),
         parts: entry.parts
           .map((p) => this.mapPart(p))
@@ -727,6 +729,28 @@ export class OpenCodeAdapter implements AgentAdapter {
       status: this.sessionStatuses.get(session.id) ?? "idle",
       revertMessageId: session.revert?.messageID,
     };
+  }
+
+  /** The files a user attached to a prompt, recovered from OpenCode's file parts for display. */
+  private attachmentsOf(parts: Part[]): AgentContextAttachment[] | undefined {
+    const out: AgentContextAttachment[] = [];
+    for (const p of parts) {
+      if (p.type !== "file") continue;
+      if (p.mime.startsWith("image/") && p.url.startsWith("data:")) {
+        const dataBase64 = p.url.slice(p.url.indexOf(",") + 1);
+        if (dataBase64) out.push({ kind: "image", filename: p.filename ?? "image", mimeType: p.mime, dataBase64 });
+      } else if (p.url.startsWith("file:")) {
+        let label = p.filename ?? "file";
+        try {
+          const rel = path.relative(this.workspaceRoot, fileURLToPath(p.url));
+          if (!rel.startsWith("..")) label = rel.split(path.sep).join("/");
+        } catch {
+          // Keep the filename OpenCode recorded.
+        }
+        out.push({ kind: "file", path: label });
+      }
+    }
+    return out.length > 0 ? out : undefined;
   }
 
   private mapPart(part: Part): AgentMessagePart | null {

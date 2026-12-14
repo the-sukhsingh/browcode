@@ -1,5 +1,5 @@
-import type { AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
-import { Loading as LoaderCircleIcon, SecurityWarning as ShieldAlertIcon } from "@/components/icons/huge";
+import type { AgentContextAttachment, AgentMessage, AgentPermissionRequest } from "@browcode/protocol";
+import { FileCode as FileCodeIcon, Folder as FolderIcon, Loading as LoaderCircleIcon, SecurityWarning as ShieldAlertIcon, SourceCode as SourceCodeIcon } from "@/components/icons/huge";
 import * as React from "react";
 import { promptEnterDelay } from "@/lib/prompt-enter";
 import { cn } from "@/lib/utils";
@@ -457,7 +457,7 @@ function RunProgress({ startedAt, label }: { startedAt?: number; label: string }
 }
 
 /** The user's bubble. A freshly sent one fades in from just below (see lib/prompt-enter). */
-function UserMessage({ text }: { text: string }) {
+function UserMessage({ text, attachments }: { text: string; attachments?: AgentContextAttachment[] }) {
   // Read once on mount: only a bubble that mounts right after a send is new.
   const [delay] = React.useState(() => promptEnterDelay(text));
   return (
@@ -469,11 +469,53 @@ function UserMessage({ text }: { text: string }) {
           className={cn("max-w-[88%]", delay !== null && "prompt-in")}
           style={delay ? { animationDelay: `${delay}ms` } : undefined}
         >
-          <BubbleContent className="text-sm whitespace-pre-wrap">{text}</BubbleContent>
+          <BubbleContent className="flex flex-col gap-2 text-sm">
+            {attachments && attachments.length > 0 && <UserAttachments attachments={attachments} />}
+            {text && <span className="whitespace-pre-wrap">{text}</span>}
+          </BubbleContent>
         </Bubble>
       </MessageContent>
     </Message>
   );
+}
+
+/** The files attached to a prompt, shown inside its bubble: images as thumbnails, the rest as chips. */
+function UserAttachments({ attachments }: { attachments: AgentContextAttachment[] }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {attachments.map((att, i) => {
+        if (att.kind === "image") {
+          return (
+            <img
+              key={i}
+              src={`data:${att.mimeType};base64,${att.dataBase64}`}
+              alt={att.filename}
+              className="max-h-44 w-auto max-w-full rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10"
+            />
+          );
+        }
+        const Icon = att.kind === "selection" ? SourceCodeIcon : att.kind === "folder" ? FolderIcon : FileCodeIcon;
+        return (
+          <span
+            key={i}
+            className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-background/60 px-2 py-1 text-xs ring-1 ring-black/5 dark:bg-black/20 dark:ring-white/10"
+          >
+            <Icon className="size-3.5 shrink-0" />
+            <span className="truncate font-mono">{attachmentLabel(att)}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function attachmentLabel(att: AgentContextAttachment): string {
+  if (att.kind === "image") return att.filename;
+  if (att.kind === "selection") {
+    const base = att.path.split(/[\\/]/).pop() ?? att.path;
+    return `${base}:${att.startLine}-${att.endLine}`;
+  }
+  return att.path;
 }
 
 export function ChatMessage({
@@ -490,7 +532,7 @@ export function ChatMessage({
       .filter((p) => p.partType === "text")
       .map((p) => p.text)
       .join("\n");
-    return <UserMessage text={text} />;
+    return <UserMessage text={text} attachments={message.attachments} />;
   }
 
   if (message.parts.length === 0) return null;

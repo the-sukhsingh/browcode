@@ -1025,6 +1025,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       role: "user",
       createdAt: Date.now(),
       parts: [{ partType: "text", partId: `${optimisticId}_text`, text }],
+      attachments: attachments.length > 0 ? attachments : undefined,
     };
 
     set((s) => {
@@ -1290,7 +1291,10 @@ function bindTransportEvents(
   transport.rpc.onEvent("agent.message.delta", (ev) => {
     set((s) => {
       const existing = s.messagesBySession[ev.sessionId] ?? [];
-      // Remove optimistic user message if OpenCode echoes user prompt back
+      // Remove optimistic user message if OpenCode echoes user prompt back,
+      // carrying its attachments onto the echoed message (the echo is text-only).
+      const locals = ev.role === "user" ? existing.filter((m) => m.id.startsWith("local_")) : [];
+      const carried = locals.find((m) => m.attachments?.length)?.attachments;
       const filtered =
         ev.role === "user"
           ? existing.filter((m) => !m.id.startsWith("local_"))
@@ -1304,6 +1308,7 @@ function bindTransportEvents(
           sessionId: ev.sessionId,
           role: ev.role,
           createdAt: Date.now(),
+          attachments: ev.role === "user" ? carried : undefined,
           parts: [
             {
               partType: ev.partType,
@@ -1333,7 +1338,7 @@ function bindTransportEvents(
             };
           }
         }
-        nextMsgs[msgIdx] = { ...msg, parts: nextParts };
+        nextMsgs[msgIdx] = { ...msg, parts: nextParts, attachments: msg.attachments ?? (ev.role === "user" ? carried : undefined) };
       }
 
       return {
