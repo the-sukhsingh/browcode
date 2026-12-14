@@ -26,7 +26,7 @@ console.log(
 );
 
 execSync(
-  "pnpm --filter @browcode/crypto --filter @browcode/protocol --filter @browcode/transport-client build",
+  "pnpm --filter @browcode/crypto --filter @browcode/protocol --filter @browcode/relay --filter @browcode/transport-client build",
   {
     cwd: repoRoot,
     stdio: "inherit",
