@@ -1,0 +1,22 @@
+{
+  "name": "Browcode",
+  "short_name": "Browcode",
+  "description": "Your local IDE, anywhere. Access your local files, terminal, Git, and AI coding agents from any browser with end-to-end encryption.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}
