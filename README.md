@@ -18,7 +18,7 @@ This is a pnpm workspace built with Turborepo.
 
 | Path | Package | What it does |
 | --- | --- | --- |
-| `apps/daemon` | `@browcode/daemon` | Node CLI (`browcode`). Serves files, git, PTY terminals and the agent for one workspace folder. |
+| `apps/daemon` | `browcode` | Node CLI (`browcode`). Serves files, git, PTY terminals and the agent for one workspace folder. |
 | `apps/web` | `@browcode/web` | Vite and React web IDE: file explorer, Monaco editor, xterm terminal, git panel, search and the agent sidebar. |
 | `apps/relay` | `@browcode/relay` | WebSocket signaling and fallback relay. Holds rooms in memory and only sees ciphertext. |
 | `packages/protocol` | `@browcode/protocol` | Zod schemas for RPC methods, events, relay messages and chunking. Shared by every other package. |
@@ -56,7 +56,7 @@ node apps/daemon/dist/cli.js /path/to/project
 
 Open the URL the daemon prints. To pair from another device, start the web IDE and relay on addresses that device can reach and pass them with `--web` and `--relay`, then scan the QR code.
 
-The daemon runs from `dist`, so run `pnpm --filter @browcode/daemon build` after changing daemon code. To run the daemon from source with reload on save, use `pnpm --filter @browcode/daemon dev`.
+The daemon runs from `dist`, so run `pnpm --filter browcode build` after changing daemon code. To run the daemon from source with reload on save, use `pnpm --filter browcode dev`.
 
 ## Daemon options
 
@@ -64,7 +64,7 @@ The daemon runs from `dist`, so run `pnpm --filter @browcode/daemon build` after
 browcode [dir] [options]
 
   -r, --relay <url>              Relay WebSocket URL (default: ws://127.0.0.1:8787/ws)
-  -w, --web <url>                Web IDE origin URL (default: http://127.0.0.1:3000)
+  -w, --web <url>                Web IDE origin URL (default: https://app.browcode.sukhjitsingh.tech)
       --allow-workspace-switch   Allow switching folders from the browser UI
       --roots <paths>            Comma-separated allowed workspace root folders
       --session-ttl <hours>      Reconnect token TTL in hours (default: 12)
@@ -81,6 +81,8 @@ browcode [dir] [options]
 | `BROWCODE_WEB_URL` | daemon | Web origin used to build the pairing URL when `--web` is not given. |
 | `BROWCODE_OPENCODE_BIN` | daemon | Path to the `opencode` binary to start. |
 | `VITE_BROWCODE_RELAY_URL` | web | Relay URL baked into the web build. |
+| `VITE_APP_URL` | web | App origin linked from the landing-only build (`https://app.browcode.sukhjitsingh.tech`). |
+| `VITE_LANDING_URL` | web | Landing origin linked from the app-only build (`https://browcode.sukhjitsingh.tech`). |
 | `HOST`, `PORT` | relay | Listen address. Defaults are `0.0.0.0` and `8787`. |
 | `ROOM_TTL_MS` | relay | How long an idle room lives. Default is 24 hours. |
 | `MAX_MESSAGE_BYTES` | relay | Largest accepted frame. Default is 1 MiB. |
