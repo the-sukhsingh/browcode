@@ -1,12 +1,42 @@
 {
-  "name": "@browcode/daemon",
+  "name": "browcode",
   "version": "0.1.0",
-  "private": true,
+  "description": "Local workspace daemon and CLI for Browcode (E2EE files, terminal, git, and AI agents in any browser)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/the-sukhsingh/browcode.git",
+    "directory": "apps/daemon"
+  },
+  "keywords": [
+    "browcode",
+    "ide",
+    "remote-ide",
+    "ai-agent",
+    "opencode",
+    "e2ee"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "bin": {
     "browcode": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
