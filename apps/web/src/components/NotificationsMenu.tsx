@@ -11,6 +11,7 @@ import {
 import {
   base64UrlToBytes,
   bytesToBase64Url,
+  getOrCreateVapid,
   pushBlocker,
   registerServiceWorker,
   type PushStatus,
@@ -52,13 +53,13 @@ export function NotificationsMenu() {
         const reg = await registerServiceWorker();
         const sub = await reg.pushManager.getSubscription();
         if (!sub || Notification.permission !== "granted") return !cancelled && setStatus("off");
-        const { publicKey } = await rpc.call("push.getPublicKey", {});
-        if (bytesToBase64Url(sub.options.applicationServerKey) !== publicKey) {
-          // The subscription belongs to another daemon's keys; it cannot receive from this one.
+        const vapid = await getOrCreateVapid();
+        if (bytesToBase64Url(sub.options.applicationServerKey) !== vapid.publicKey) {
+          // Made with keys this browser no longer has (storage was cleared); start over.
           await sub.unsubscribe();
           return !cancelled && setStatus("off");
         }
-        await rpc.call("push.subscribe", { subscription: sub.toJSON() as never });
+        await rpc.call("push.subscribe", { subscription: sub.toJSON() as never, vapid });
         endpointRef.current = sub.endpoint;
         if (!cancelled) setStatus("on");
       } catch {
@@ -115,14 +116,18 @@ export function NotificationsMenu() {
       }
       const reg = await registerServiceWorker();
       await navigator.serviceWorker.ready;
-      const { publicKey } = await rpc.call("push.getPublicKey", {});
+      const vapid = await getOrCreateVapid();
       const existing = await reg.pushManager.getSubscription();
-      await existing?.unsubscribe();
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: base64UrlToBytes(publicKey),
-      });
-      await rpc.call("push.subscribe", { subscription: sub.toJSON() as never });
+      if (existing && bytesToBase64Url(existing.options.applicationServerKey) !== vapid.publicKey) {
+        await existing.unsubscribe();
+      }
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToBytes(vapid.publicKey),
+        }));
+      await rpc.call("push.subscribe", { subscription: sub.toJSON() as never, vapid });
       endpointRef.current = sub.endpoint;
       setStatus("on");
       await rpc.call("push.test", { endpoint: sub.endpoint }).catch(() => {});
