@@ -70,6 +70,12 @@ import {
   PtyWriteParamsSchema,
 } from "./pty.js";
 import {
+  PushEndpointParamsSchema,
+  PushPresenceParamsSchema,
+  PushPublicKeyResultSchema,
+  PushSubscribeParamsSchema,
+} from "./push.js";
+import {
   ReconnectTokenRotateResultSchema,
   SessionInfoResultSchema,
   WorkspaceInfoSchema,
@@ -188,6 +194,12 @@ export const RpcMethodSchemas = {
     params: AgentSetModeParamsSchema,
     result: z.object({ mode: AgentModeSchema }),
   },
+
+  "push.getPublicKey": { params: EmptyParamsSchema, result: PushPublicKeyResultSchema },
+  "push.subscribe": { params: PushSubscribeParamsSchema, result: OkResultSchema },
+  "push.unsubscribe": { params: PushEndpointParamsSchema, result: OkResultSchema },
+  "push.presence": { params: PushPresenceParamsSchema, result: OkResultSchema },
+  "push.test": { params: PushEndpointParamsSchema, result: OkResultSchema },
 } as const;
 
 export type RpcMethod = keyof typeof RpcMethodSchemas;
