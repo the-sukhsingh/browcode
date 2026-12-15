@@ -5,6 +5,7 @@ import {
   RpcMethodSchemas,
   type EventPayload,
   type EventTopic,
+  type PushSubscriptionJson,
   type RpcMethod,
   type WorkspaceInfo,
 } from "@browcode/protocol";
@@ -13,6 +14,7 @@ import { startAgentLogin } from "./agent/login-flow.js";
 import { DaemonServiceError, type FsService } from "./fs-service.js";
 import type { GitService } from "./git-service.js";
 import type { PtyManager } from "./pty-manager.js";
+import type { PushService } from "./push-service.js";
 
 export interface ReconnectTokenProvider {
   getOrIssue(): { token: string; expiresAt: number };
@@ -25,6 +27,7 @@ export interface RpcRouterOptions {
   gitService: GitService;
   ptyManager: PtyManager;
   agentHost: AgentHost;
+  pushService: PushService;
   reconnectTokens: ReconnectTokenProvider;
   allowWorkspaceSwitch: boolean;
   allowedRoots: string[];
@@ -366,6 +369,22 @@ export class RpcRouter {
         this.opts.agentHost.setModeAll(mode);
         return { mode };
       }
+      case "push.getPublicKey":
+        return { publicKey: await this.opts.pushService.getPublicKey() };
+      case "push.subscribe":
+        await this.opts.pushService.subscribe(
+          (params as { subscription: PushSubscriptionJson }).subscription,
+        );
+        return { ok: true as const };
+      case "push.unsubscribe":
+        await this.opts.pushService.unsubscribe(String(params.endpoint));
+        return { ok: true as const };
+      case "push.presence":
+        this.opts.pushService.setPresence(String(params.endpoint), Boolean(params.focused));
+        return { ok: true as const };
+      case "push.test":
+        await this.opts.pushService.sendTest(String(params.endpoint));
+        return { ok: true as const };
     }
   }
 

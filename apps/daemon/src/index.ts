@@ -8,6 +8,7 @@ import { OpenCodeAdapter } from "./agent/opencode-adapter.js";
 import { FsService } from "./fs-service.js";
 import { GitService } from "./git-service.js";
 import { PtyManager } from "./pty-manager.js";
+import { PushService, vapidSubject } from "./push-service.js";
 import { RpcRouter } from "./rpc-router.js";
 import { DaemonTransportHost } from "./transport-host.js";
 
@@ -58,6 +59,10 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
   await agentHost.init(fsService.jail.root);
 
   let hostRef: DaemonTransportHost | null = null;
+  const pushService = new PushService({
+    subject: vapidSubject(options.webUrl),
+    workspaceName: () => path.basename(fsService.jail.root) || fsService.jail.root,
+  });
   const emitEvent = <T extends EventTopic>(topic: T, payload: EventPayload<T>) => {
     hostRef?.emitEvent(topic, payload);
   };
@@ -69,6 +74,7 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
 
   agentHost.onEvent((ev) => {
     emitEvent(ev.topic, ev.payload as never);
+    pushService.handleAgentEvent(ev);
   });
 
   const router: RpcRouter = new RpcRouter({
@@ -77,6 +83,7 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
     gitService,
     ptyManager,
     agentHost,
+    pushService,
     reconnectTokens: {
       getOrIssue: () => {
         if (!hostRef) throw new Error("Daemon transport not initialized");
