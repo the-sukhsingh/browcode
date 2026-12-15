@@ -267,6 +267,13 @@ export function getAppHeadTags(): HtmlTagDescriptor[] {
       attrs: { rel: "canonical", href: `${APP_URL}/` },
       injectTo: "head",
     },
+    // Installable on iOS, which only allows web push for a site on the Home Screen.
+    { tag: "link", attrs: { rel: "manifest", href: "/site.webmanifest" }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }, injectTo: "head" },
+    { tag: "meta", attrs: { name: "apple-mobile-web-app-capable", content: "yes" }, injectTo: "head" },
+    { tag: "meta", attrs: { name: "mobile-web-app-capable", content: "yes" }, injectTo: "head" },
+    { tag: "meta", attrs: { name: "apple-mobile-web-app-title", content: "Browcode" }, injectTo: "head" },
+    { tag: "meta", attrs: { name: "theme-color", content: "#0a0a0a" }, injectTo: "head" },
   ];
 }
 
