@@ -11,12 +11,22 @@ export const PushSubscriptionSchema = z.object({
 });
 export type PushSubscriptionJson = z.infer<typeof PushSubscriptionSchema>;
 
-export const PushPublicKeyResultSchema = z.object({
-  /** The daemon's VAPID public key, base64url, passed to `pushManager.subscribe`. */
-  publicKey: z.string(),
+export const PushVapidSchema = z.object({
+  /** Raw uncompressed P-256 public key, base64url. The browser subscribed with this key. */
+  publicKey: z.string().min(80).max(100),
+  /** P-256 private scalar, base64url. Only ever sent over the encrypted channel. */
+  privateKey: z.string().min(40).max(50),
 });
+export type PushVapid = z.infer<typeof PushVapidSchema>;
 
-export const PushSubscribeParamsSchema = z.object({ subscription: PushSubscriptionSchema });
+/**
+ * The browser owns one VAPID key pair and hands it to every daemon it pairs with, so one
+ * subscription works with all of them.
+ */
+export const PushSubscribeParamsSchema = z.object({
+  subscription: PushSubscriptionSchema,
+  vapid: PushVapidSchema,
+});
 
 export const PushEndpointParamsSchema = z.object({ endpoint: z.string().url().max(2048) });
 

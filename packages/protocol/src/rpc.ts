@@ -72,7 +72,6 @@ import {
 import {
   PushEndpointParamsSchema,
   PushPresenceParamsSchema,
-  PushPublicKeyResultSchema,
   PushSubscribeParamsSchema,
 } from "./push.js";
 import {
@@ -195,7 +194,6 @@ export const RpcMethodSchemas = {
     result: z.object({ mode: AgentModeSchema }),
   },
 
-  "push.getPublicKey": { params: EmptyParamsSchema, result: PushPublicKeyResultSchema },
   "push.subscribe": { params: PushSubscribeParamsSchema, result: OkResultSchema },
   "push.unsubscribe": { params: PushEndpointParamsSchema, result: OkResultSchema },
   "push.presence": { params: PushPresenceParamsSchema, result: OkResultSchema },
