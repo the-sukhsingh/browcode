@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { PushPayload, PushSubscriptionJson } from "@browcode/protocol";
+import type { PushPayload, PushSubscriptionJson, PushVapid } from "@browcode/protocol";
 import webpush from "web-push";
 import { browcodeDataDir } from "./agent/acp-session-store.js";
 import type { NormalizedAgentEvent } from "./agent/types.js";
@@ -17,9 +17,13 @@ const PUSH_HOST_SUFFIXES = [
 /** A tab counts as in view for this long after its last "focused" report. */
 const PRESENCE_TTL_MS = 45_000;
 
+/** A browser subscription with the VAPID pair that browser subscribed with. */
+interface StoredSubscription extends PushSubscriptionJson {
+  vapid: PushVapid;
+}
+
 interface PushFile {
-  vapid: { publicKey: string; privateKey: string };
-  subscriptions: PushSubscriptionJson[];
+  subscriptions: StoredSubscription[];
 }
 
 export interface PushServiceOptions {
@@ -32,9 +36,11 @@ export interface PushServiceOptions {
 }
 
 /**
- * Web Push for agent events. Browsers register a subscription over the encrypted RPC channel;
- * the daemon sends straight to the browser vendor's push service, so the relay never sees
- * subscriptions or notifications. Keys and subscriptions live in ~/.browcode/push.json (mode 0600).
+ * Web Push for agent events. Each browser owns one VAPID key pair and registers its subscription
+ * and that pair over the encrypted RPC channel, so one subscription works with every daemon the
+ * browser pairs with. The daemon sends straight to the browser vendor's push service, so the relay
+ * never sees subscriptions or notifications. Subscriptions and their keys live in
+ * ~/.browcode/push.json (mode 0600).
  */
 export class PushService {
   private state: PushFile | null = null;
@@ -47,14 +53,13 @@ export class PushService {
     this.file = opts.file ?? path.join(browcodeDataDir(), "push.json");
   }
 
-  async getPublicKey(): Promise<string> {
-    return (await this.load()).vapid.publicKey;
-  }
-
-  async subscribe(sub: PushSubscriptionJson): Promise<void> {
+  async subscribe(sub: PushSubscriptionJson, vapid: PushVapid): Promise<void> {
     assertAllowedEndpoint(sub.endpoint);
     const state = await this.load();
-    state.subscriptions = [...state.subscriptions.filter((s) => s.endpoint !== sub.endpoint), sub];
+    state.subscriptions = [
+      ...state.subscriptions.filter((s) => s.endpoint !== sub.endpoint),
+      { ...sub, vapid },
+    ];
     await this.save();
   }
 
@@ -149,21 +154,24 @@ export class PushService {
   }
 
   /** Returns false when the push failed. A subscription the service reports gone is deleted. */
-  private async deliver(sub: PushSubscriptionJson, payload: PushPayload): Promise<boolean> {
+  private async deliver(sub: StoredSubscription, payload: PushPayload): Promise<boolean> {
     const body = JSON.stringify(payload);
     try {
       if (this.opts.send) await this.opts.send(sub, body);
       else {
-        const state = await this.load();
-        await webpush.sendNotification(sub as webpush.PushSubscription, body, {
-          TTL: 3600,
-          urgency: payload.kind === "input" ? "high" : "normal",
-          vapidDetails: {
-            subject: this.opts.subject,
-            publicKey: state.vapid.publicKey,
-            privateKey: state.vapid.privateKey,
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: sub.keys },
+          body,
+          {
+            TTL: 3600,
+            urgency: payload.kind === "input" ? "high" : "normal",
+            vapidDetails: {
+              subject: this.opts.subject,
+              publicKey: sub.vapid.publicKey,
+              privateKey: sub.vapid.privateKey,
+            },
           },
-        });
+        );
       }
       return true;
     } catch (err) {
@@ -175,22 +183,15 @@ export class PushService {
 
   private async load(): Promise<PushFile> {
     if (this.state) return this.state;
-    let loaded: PushFile | null = null;
+    const loaded: PushFile = { subscriptions: [] };
     try {
       const raw = JSON.parse(await readFile(this.file, "utf8")) as Partial<PushFile>;
-      if (raw.vapid?.publicKey && raw.vapid.privateKey) {
-        loaded = {
-          vapid: { publicKey: raw.vapid.publicKey, privateKey: raw.vapid.privateKey },
-          subscriptions: Array.isArray(raw.subscriptions) ? raw.subscriptions : [],
-        };
+      // Entries saved by an earlier version have no per-browser key and cannot be used.
+      if (Array.isArray(raw.subscriptions)) {
+        loaded.subscriptions = raw.subscriptions.filter((s) => s?.vapid?.privateKey && s.endpoint);
       }
     } catch {
       // No file yet, or unreadable: start fresh.
-    }
-    if (!loaded) {
-      loaded = { vapid: webpush.generateVAPIDKeys(), subscriptions: [] };
-      this.state = loaded;
-      await this.save();
     }
     this.state = loaded;
     return loaded;

@@ -6,6 +6,7 @@ import {
   type EventPayload,
   type EventTopic,
   type PushSubscriptionJson,
+  type PushVapid,
   type RpcMethod,
   type WorkspaceInfo,
 } from "@browcode/protocol";
@@ -369,13 +370,14 @@ export class RpcRouter {
         this.opts.agentHost.setModeAll(mode);
         return { mode };
       }
-      case "push.getPublicKey":
-        return { publicKey: await this.opts.pushService.getPublicKey() };
-      case "push.subscribe":
-        await this.opts.pushService.subscribe(
-          (params as { subscription: PushSubscriptionJson }).subscription,
-        );
+      case "push.subscribe": {
+        const { subscription, vapid } = params as {
+          subscription: PushSubscriptionJson;
+          vapid: PushVapid;
+        };
+        await this.opts.pushService.subscribe(subscription, vapid);
         return { ok: true as const };
+      }
       case "push.unsubscribe":
         await this.opts.pushService.unsubscribe(String(params.endpoint));
         return { ok: true as const };
