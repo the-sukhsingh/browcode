@@ -16,6 +16,7 @@ import { DaemonServiceError, type FsService } from "./fs-service.js";
 import type { GitService } from "./git-service.js";
 import type { PtyManager } from "./pty-manager.js";
 import type { PushService } from "./push-service.js";
+import type { TunnelManager } from "./tunnel-manager.js";
 
 export interface ReconnectTokenProvider {
   getOrIssue(): { token: string; expiresAt: number };
@@ -29,6 +30,7 @@ export interface RpcRouterOptions {
   ptyManager: PtyManager;
   agentHost: AgentHost;
   pushService: PushService;
+  tunnelManager: TunnelManager;
   reconnectTokens: ReconnectTokenProvider;
   allowWorkspaceSwitch: boolean;
   allowedRoots: string[];
@@ -386,6 +388,19 @@ export class RpcRouter {
         return { ok: true as const };
       case "push.test":
         await this.opts.pushService.sendTest(String(params.endpoint));
+        return { ok: true as const };
+
+      case "tunnel.list":
+        return await this.opts.tunnelManager.list();
+
+      case "tunnel.start":
+        return await this.opts.tunnelManager.start(
+          Number(params.port),
+          params.protocol === "https" ? "https" : "http",
+        );
+
+      case "tunnel.stop":
+        this.opts.tunnelManager.stop(Number(params.port));
         return { ok: true as const };
     }
   }

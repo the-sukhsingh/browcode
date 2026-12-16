@@ -11,10 +11,12 @@ import { PtyManager } from "./pty-manager.js";
 import { PushService, vapidSubject } from "./push-service.js";
 import { RpcRouter } from "./rpc-router.js";
 import { DaemonTransportHost } from "./transport-host.js";
+import { TunnelManager } from "./tunnel-manager.js";
 
 export * from "./fs-service.js";
 export * from "./git-service.js";
 export * from "./pty-manager.js";
+export * from "./tunnel-manager.js";
 export * from "./agent/types.js";
 export * from "./agent/opencode-adapter.js";
 export * from "./agent/acp-adapter.js";
@@ -72,6 +74,8 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
     onExit: (ptyId, exitCode, signal) => emitEvent("pty.exit", { ptyId, exitCode, signal }),
   });
 
+  const tunnelManager = new TunnelManager((info) => emitEvent("tunnel.updated", info));
+
   agentHost.onEvent((ev) => {
     emitEvent(ev.topic, ev.payload as never);
     pushService.handleAgentEvent(ev);
@@ -84,6 +88,7 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
     ptyManager,
     agentHost,
     pushService,
+    tunnelManager,
     reconnectTokens: {
       getOrIssue: () => {
         if (!hostRef) throw new Error("Daemon transport not initialized");
@@ -142,6 +147,7 @@ export async function startDaemon(options: StartDaemonOptions): Promise<RunningD
       if (gitRefreshTimer) clearTimeout(gitRefreshTimer);
       fsService.stopWatcher();
       ptyManager.killAll();
+      tunnelManager.stopAll();
       await agentHost.stopAll();
       await host.close();
     },
