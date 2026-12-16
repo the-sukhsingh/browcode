@@ -83,7 +83,7 @@
     gap: 8px;
   }
   nav :is(button, a),
-  .lp-actions a,
+  .lp-actions a:not([data-slot]),
   .lp-theme,
   .lp-menu {
     display: flex;
@@ -104,7 +104,7 @@
     justify-self: end;
     gap: 8px;
   }
-  .lp-actions a,
+  .lp-actions a:not([data-slot]),
   .lp-menu,
   .lp-theme {
     width: 36px;
@@ -112,7 +112,7 @@
     color: var(--ink);
   }
   nav :is(button, a):hover,
-  .lp-actions a:hover,
+  .lp-actions a:not([data-slot]):hover,
   .lp-menu:hover,
   .lp-theme:hover {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
@@ -677,7 +677,7 @@
     .lp-logo svg {
       width: 25px;
     }
-    .lp-actions a {
+    .lp-actions a:not([data-slot]) {
       display: none;
     }
     .lp-actions [data-slot] {
