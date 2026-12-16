@@ -76,20 +76,22 @@
   border-radius: 20px;
   background: var(--quiet);
   border: 1px solid var(--border-soft);
+  overflow: hidden;
   --ss-accent: var(--primary);
   --ss-font: var(--font-sans);
   --ss-mono: var(--font-mono);
 }
 
 /* Card 1: Dark CLI terminal */
-.hw-stage-dark {
+.hw-stage-dark .ss-stage {
   background: var(--ss-canvas);
-  border-color: var(--ss-line);
 }
 
 .hw-cli {
   position: absolute;
-  inset: 20px 16px 0 20px;
+  inset: 0;
+  padding: 20px 16px 20px 20px;
+  background: var(--ss-canvas);
   display: flex;
   flex-direction: column;
   gap: 16px;
