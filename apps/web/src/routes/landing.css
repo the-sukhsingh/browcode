@@ -394,27 +394,91 @@
   .lp-up:hover {
     background: var(--paper);
   }
-  details p {
-    margin: 14px 0 0;
+  .lp-faq-intro p {
+    margin-top: 16px;
     color: var(--sub);
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 28ch;
+  }
+  .lp-faq-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 24px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-soft);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.04);
+    transition:
+      border-color 0.16s,
+      background-color 0.16s;
+  }
+  .lp-faq-pill:hover {
+    border-color: var(--sub);
+  }
+  .lp-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
   details {
-    padding: 21px 0;
-    border-bottom: 1px solid var(--border-soft);
+    padding: 20px 24px;
+    border-radius: 16px;
+    border: 1px solid var(--border-soft);
+    background: var(--quiet);
+    transition:
+      background-color 0.18s,
+      box-shadow 0.18s;
   }
-  details:first-child {
-    padding-top: 4px;
+  details[open] {
+    background: var(--paper);
+    box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.08);
+  }
+  details p {
+    margin: 12px 0 0;
+    color: var(--sub);
+    font-size: 15px;
+    line-height: 1.55;
+    padding-right: 40px;
   }
   summary {
-    gap: 14px;
-    font-size: 18px;
-    font-weight: 500;
+    gap: 16px;
+    font-size: 16px;
+    font-weight: 550;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .lp-faq-icon {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    border: 1px solid var(--border-soft);
+    color: var(--sub);
+    transition:
+      background-color 0.16s,
+      color 0.16s;
+  }
+  details[open] .lp-faq-icon {
+    background: var(--quiet);
+    color: var(--ink);
   }
   summary svg {
     flex: none;
   }
-  details[open] svg {
-    transform: rotate(180deg);
+  details[open] .lp-faq-icon svg {
+    transform: rotate(45deg);
   }
   footer {
     border-top: 1px solid var(--border-soft);

@@ -3,13 +3,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronDown,
   ArrowUp,
   Copy,
   Sun,
   Github,
   Menu,
   Moon,
+  Plus,
   Terminal,
   X,
 } from "lucide-react";
@@ -265,13 +265,25 @@ export function LandingPage() {
           <Features />
           <Setup />
           <section className="lp-width lp-section lp-split" id="faq" tabIndex={-1}>
-            <h2>FAQ</h2>
-            <div>
-              {questions.map(([title, body]) => (
-                <details key={title}>
+            <div className="lp-faq-intro">
+              <h2>
+                Questions
+                <br />
+                developers ask
+              </h2>
+              <p>Still deciding? Ask a question or report an issue on GitHub.</p>
+              <a className="lp-faq-pill" href={github + "/issues"} rel="noopener noreferrer">
+                Open an issue
+              </a>
+            </div>
+            <div className="lp-faq-list">
+              {questions.map(([title, body], index) => (
+                <details key={title} open={index === 0}>
                   <summary>
-                    {title}
-                    <ChevronDown size={17} />
+                    <span>{title}</span>
+                    <span className="lp-faq-icon" aria-hidden="true">
+                      <Plus size={15} />
+                    </span>
                   </summary>
                   <p>{body}</p>
                 </details>
