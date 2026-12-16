@@ -80,7 +80,7 @@ const fragment = `
   }
 `;
 
-export function SignalWave() {
+export function SignalWave({ className }: { className?: string } = {}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -166,5 +166,5 @@ export function SignalWave() {
       gl.deleteProgram(program);
     };
   }, [theme, reduced]);
-  return <canvas className="signal-wave" ref={ref} aria-hidden="true" />;
+  return <canvas className={className ? `signal-wave ${className}` : "signal-wave"} ref={ref} aria-hidden="true" />;
 }

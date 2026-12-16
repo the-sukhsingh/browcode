@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useState } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
+import { SignalWave } from "@/components/landing/signal-wave";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,23 +83,24 @@ export function PairPage() {
 
   return (
     <div className="relative flex h-full overflow-y-auto bg-background p-6">
+      <SignalWave className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-75" />
       {SITE_MODE === "app" ? (
         <a
           href={LANDING_ORIGIN}
-          className="absolute top-4 left-4 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute top-4 left-4 z-10 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ArrowLeftIcon className="size-3.5" />Home
         </a>
       ) : (
         <Link
           to="/"
-          className="absolute top-4 left-4 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute top-4 left-4 z-10 flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ArrowLeftIcon className="size-3.5" />Home
         </Link>
       )}
-      <ThemeToggle className="absolute top-4 right-4" />
-      <main className="m-auto flex w-full max-w-[400px] flex-col">
+      <ThemeToggle className="absolute top-4 right-4 z-10" />
+      <main className="relative z-10 m-auto flex w-full max-w-[400px] flex-col">
         <header className="mb-8 flex select-none flex-col items-start gap-4">
           <BrowcodeMark size={36} />
           <div className="space-y-1">
