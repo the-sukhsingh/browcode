@@ -127,11 +127,7 @@ function Command() {
 function Setup() {
   return (
     <section className="lp-width lp-section" id="how" tabIndex={-1}>
-      <h2>
-        From terminal
-        <br />
-        to browser
-      </h2>
+      <h2>How it works</h2>
       <SetupSteps />
     </section>
   );
@@ -255,7 +251,7 @@ export function LandingPage() {
                 Your local IDE, <span>anywhere.</span>
               </h1>
               <p>
-                Access your files, terminal, Git, and AI agents from any browser. Your code stays on your machine.
+                Edit files, run terminal commands, and use AI agents from any browser.
               </p>
               <WorkspaceActions label={label} />
             </div>
