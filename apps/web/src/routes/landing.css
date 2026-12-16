@@ -177,12 +177,11 @@
     margin: 30px 0 clamp(84px, 8.5vw, 136px);
   }
   .lp-cta [data-slot] {
-    height: 46px;
-    padding-inline: 24px;
+    height: 44px;
+    padding-inline: 22px;
     border-radius: 9999px;
     font-size: 15px;
     gap: 10px;
-    box-shadow: 0 2px 12px color-mix(in srgb, var(--primary) 24%, transparent);
   }
   [data-slot] > span {
     max-width: min(50vw, 250px);

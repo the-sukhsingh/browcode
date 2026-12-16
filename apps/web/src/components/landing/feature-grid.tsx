@@ -1,10 +1,12 @@
 import {
   Check,
   ChevronDown,
+  Code2,
   FileCode2,
   FolderOpen,
   GitBranch,
   GitCommitHorizontal,
+  Sparkles,
   Terminal,
   X,
 } from "lucide-react";
@@ -168,6 +170,18 @@ function Changes({ ready, wide }: { ready: boolean; wide: boolean }) {
   );
 }
 
+function TileBadge({ id }: { id: Tile["id"] }) {
+  const Icon =
+    id === "editor" ? Code2 : id === "agents" ? Sparkles : id === "terminal" ? Terminal : GitBranch;
+  return (
+    <div className="fg-corner" aria-hidden="true">
+      <div className="fg-badge">
+        <Icon size={18} strokeWidth={2} />
+      </div>
+    </div>
+  );
+}
+
 // Each illustration keeps native type sizes. The article owns the crop at every width.
 function FeatureTile({ tile, index }: { tile: Tile; index: number }) {
   const reduced = useReducedMotion();
@@ -204,6 +218,7 @@ function FeatureTile({ tile, index }: { tile: Tile; index: number }) {
       }}
     >
       <motion.div aria-hidden="true" className="fg-glow" style={{ x, y }} />
+      <TileBadge id={tile.id} />
       <div className="fg-copy">
         <h3>{tile.title}</h3>
         <p>{tile.text}</p>
