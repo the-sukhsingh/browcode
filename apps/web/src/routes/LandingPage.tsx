@@ -293,7 +293,6 @@ export function LandingPage() {
         </main>
         <footer>
           <div className="lp-final">
-            <SignalWave />
             <h2>
               Your workspace, <span>one link away.</span>
             </h2>
