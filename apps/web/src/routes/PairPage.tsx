@@ -100,18 +100,19 @@ export function PairPage() {
         </Link>
       )}
       <ThemeToggle className="absolute top-4 right-4 z-10" />
-      <main className="relative z-10 m-auto flex w-full max-w-[400px] flex-col">
-        <header className="mb-8 flex select-none flex-col items-start gap-4">
-          <BrowcodeMark size={36} />
-          <div className="space-y-1">
-            <h1 className="text-lg font-semibold text-foreground">
-              Connect to Browcode
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Paste the pairing link or code your daemon printed.
-            </p>
-          </div>
-        </header>
+      <main className="relative z-10 m-auto flex w-full max-w-[420px] flex-col">
+        <div className="rounded-2xl bg-card/95 p-7 shadow-[0_18px_50px_-16px_rgba(15,23,42,0.14)] ring-1 ring-border/70 backdrop-blur-md dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)]">
+          <header className="mb-6 flex select-none flex-col items-start gap-3.5">
+            <BrowcodeMark size={38} />
+            <div className="space-y-1">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                Connect to Browcode
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Paste the pairing link or code your daemon printed.
+              </p>
+            </div>
+          </header>
 
         {savedSession && (
           <>
@@ -153,7 +154,7 @@ export function PairPage() {
             placeholder="Pairing link or code"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="h-10 px-3 font-mono text-sm md:text-sm"
+            className="h-10 rounded-xl px-3.5 font-mono text-sm md:text-sm"
           />
 
           {editingRelay && (
@@ -182,7 +183,7 @@ export function PairPage() {
           <Button
             type="submit"
             disabled={busy || !pairingInput.trim()}
-            variant="default" size="lg" className="btn-tactile w-full"
+            variant="default" size="lg" className="btn-tactile h-10 w-full rounded-xl"
           >
             {busy ? (
               <>
@@ -212,11 +213,11 @@ export function PairPage() {
           )}
         </form>
 
-        <footer className="mt-10 flex flex-col gap-2 border-t border-border pt-5">
+        <div className="mt-6 flex flex-col gap-2 border-t border-border/70 pt-5">
           <span className="select-none text-xs text-muted-foreground">
             No daemon running? Start one in your project:
           </span>
-          <div className="flex items-center gap-2 rounded-lg bg-muted/60 py-1.5 pr-1.5 pl-3">
+          <div className="flex items-center gap-2 rounded-xl bg-muted/80 py-1.5 pr-1.5 pl-3 ring-1 ring-border/50">
             <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-foreground/90">
               {daemonCommand}
             </code>
@@ -231,11 +232,13 @@ export function PairPage() {
               {copied ? <CheckIcon /> : <CopyIcon />}
             </Button>
           </div>
-          <span className="mt-2 flex select-none items-center gap-1.5 text-xs text-muted-foreground">
-            <LockIcon className="size-3" />
-            End-to-end encrypted. The relay only sees ciphertext.
-          </span>
-        </footer>
+        </div>
+        </div>
+
+        <p className="mt-4 flex select-none items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <LockIcon className="size-3.5 shrink-0" />
+          End-to-end encrypted. The relay only sees ciphertext.
+        </p>
       </main>
     </div>
   );
