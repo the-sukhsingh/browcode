@@ -217,8 +217,8 @@ export function LandingPage() {
               </a>
             </nav>
             <div className="lp-actions">
-              <a href={github} rel="noopener noreferrer" aria-label="Browcode on GitHub">
-                <Github size={17} /> GitHub
+              <a href={github} rel="noopener noreferrer" aria-label="Browcode on GitHub" title="Browcode on GitHub">
+                <Github size={17} />
               </a>
               <button
                 className="lp-theme"
