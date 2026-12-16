@@ -1,4 +1,4 @@
-import { Check as CheckIcon, Code2, GitBranch, Lock, QrCode, Terminal } from "lucide-react";
+import { Code2, Lock, QrCode, Terminal } from "lucide-react";
 import { useCallback } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
 import { useTheme } from "@/lib/theme";
@@ -15,7 +15,6 @@ import {
   Spinner,
   Stage,
   States,
-  Window,
   type Act,
 } from "./stageshow/kit";
 import { Row } from "./stageshow/kit/parts/Row";
@@ -31,13 +30,13 @@ const steps = [
   {
     id: "pair",
     title: "Pair your browser",
-    body: "Open the link from your terminal or scan the QR code on your phone.",
+    body: "Open the link from your terminal or scan the QR code.",
     icon: QrCode,
   },
   {
     id: "work",
     title: "Get to work",
-    body: "Edit files, run tests and ask your agent questions from the same workspace.",
+    body: "Edit files, run tests, and ask your agent in one workspace.",
     icon: Code2,
   },
 ] as const;
@@ -46,47 +45,47 @@ type S1 = { cmd: string; ready: boolean };
 const s1Init: S1 = { cmd: "", ready: false };
 const s1Poster: S1 = { cmd: "npx browcode .", ready: true };
 async function s1Script(a: Act<S1>) {
-  await a.wait(380);
-  await a.type("cmd", "npx browcode .", { interval: 48 });
+  await a.wait(360);
+  await a.type("cmd", "npx browcode .", { interval: 46 });
   await a.wait(280);
   await a.set({ ready: true });
-  await a.wait(2400);
+  await a.wait(2600);
 }
 
 type S2 = { code: string; status: "idle" | "connecting" | "connected" };
 const s2Init: S2 = { code: "", status: "idle" };
 const s2Poster: S2 = { code: "7K2-QX9-41F", status: "connected" };
 async function s2Script(a: Act<S2>) {
-  await a.wait(450);
+  await a.wait(420);
   await a.move("field");
   await a.click();
-  await a.type("code", "7K2-QX9-41F", { interval: 46 });
+  await a.type("code", "7K2-QX9-41F", { interval: 44 });
   await a.wait(260);
   await a.move("connect");
   await a.click();
   await a.set({ status: "connecting" });
-  await a.wait(680);
+  await a.wait(640);
   await a.set({ status: "connected" });
   await a.move("rest");
-  await a.wait(2200);
+  await a.wait(2400);
 }
 
 type S3 = { saved: boolean; tested: boolean };
 const s3Init: S3 = { saved: false, tested: false };
 const s3Poster: S3 = { saved: true, tested: true };
 async function s3Script(a: Act<S3>) {
-  await a.wait(600);
+  await a.wait(560);
   await a.set({ saved: true });
-  await a.wait(550);
+  await a.wait(520);
   await a.set({ tested: true });
-  await a.wait(2500);
+  await a.wait(2600);
 }
 
 function BootStage() {
   const script = useCallback(s1Script, []);
   return (
     <Stage
-      width={348}
+      width={344}
       height={240}
       initial={s1Init}
       poster={s1Poster}
@@ -98,10 +97,9 @@ function BootStage() {
       className="hw-stage-box"
     >
       {(s) => (
-        <Window
-          className="hw-win"
-          title="~/storefront"
-          toolbar={
+        <Card className="hw-surface hw-term-surface" lift>
+          <div className="hw-surface-head">
+            <span className="hw-surface-title">~/storefront</span>
             <States
               value={s.ready ? "ready" : "boot"}
               align="end"
@@ -114,30 +112,22 @@ function BootStage() {
                 ),
               }}
             />
-          }
-        >
-          <div className="hw-term-body">
-            <Prompt>
-              {s.cmd}
-              <Caret still={s.ready} />
-            </Prompt>
-            <Collapse open={s.ready}>
-              <div className="hw-term-out">
-                <Row
-                  pad={8}
-                  lead={<Lock size={13} />}
-                  title="E2EE room ready"
-                  meta={<Badge>7K2-QX9-41F</Badge>}
-                />
-                <Row
-                  pad={8}
-                  lead={<QrCode size={13} />}
-                  title="Open link or scan QR"
-                />
-              </div>
-            </Collapse>
           </div>
-        </Window>
+          <Prompt>
+            {s.cmd}
+            <Caret still={s.ready} />
+          </Prompt>
+          <Collapse open={s.ready}>
+            <div className="hw-surface-foot">
+              <Row
+                pad={8}
+                lead={<Lock size={14} />}
+                title="Encrypted room"
+                meta={<Badge>7K2-QX9-41F</Badge>}
+              />
+            </div>
+          </Collapse>
+        </Card>
       )}
     </Stage>
   );
@@ -148,7 +138,7 @@ function PairStage() {
   const script = useCallback(s2Script, []);
   return (
     <Stage
-      width={348}
+      width={344}
       height={240}
       initial={s2Init}
       poster={s2Poster}
@@ -161,11 +151,11 @@ function PairStage() {
       className="hw-stage-box"
     >
       {(s) => (
-        <Card className="hw-pair-card" lift>
-          <div className="hw-pair-head">
-            <div className="hw-pair-brand">
+        <Card className="hw-surface" lift>
+          <div className="hw-surface-head">
+            <div className="hw-brand-row">
               <BrowcodeMark size={20} />
-              <span>Pair workspace</span>
+              <span className="hw-surface-title">Pair workspace</span>
             </div>
             <States
               value={s.status === "connected" ? "ok" : "wait"}
@@ -197,12 +187,12 @@ function PairStage() {
                 idle: <span>Connect</span>,
                 connecting: (
                   <span className="hw-btn-row">
-                    <Spinner size={13} /> Connecting
+                    <Spinner size={14} /> Connecting
                   </span>
                 ),
                 connected: (
                   <span className="hw-btn-row">
-                    <Check on size={13} /> Connected
+                    <Check on size={14} /> Connected
                   </span>
                 ),
               }}
@@ -220,7 +210,7 @@ function WorkStage() {
   const script = useCallback(s3Script, []);
   return (
     <Stage
-      width={348}
+      width={344}
       height={240}
       initial={s3Init}
       poster={s3Poster}
@@ -232,10 +222,9 @@ function WorkStage() {
       className="hw-stage-box"
     >
       {(s) => (
-        <Window
-          className="hw-win"
-          title="cart.ts"
-          toolbar={
+        <Card className="hw-surface" lift>
+          <div className="hw-surface-head">
+            <span className="hw-surface-title">cart.ts</span>
             <States
               value={s.saved ? "saved" : "editing"}
               align="end"
@@ -248,33 +237,26 @@ function WorkStage() {
                 ),
               }}
             />
-          }
-        >
-          <div className="hw-work-body">
-            <Code
-              start={14}
-              lines={[
-                "export function total(items) {",
-                "  return items.reduce((a, b) => a + b.price, 0);",
-                "}",
-              ]}
-            />
-            <Collapse open={s.tested}>
-              <div className="hw-work-foot">
-                <Row
-                  pad={8}
-                  lead={<CheckIcon size={13} />}
-                  title="12 tests passed"
-                  meta={
-                    <span className="hw-branch-meta">
-                      <GitBranch size={12} /> main
-                    </span>
-                  }
-                />
-              </div>
-            </Collapse>
           </div>
-        </Window>
+          <Code
+            start={14}
+            lines={[
+              "export function total(items) {",
+              "  return items.reduce((a, b) => a + b.price, 0);",
+              "}",
+            ]}
+          />
+          <Collapse open={s.tested}>
+            <div className="hw-surface-foot">
+              <Row
+                pad={8}
+                lead={<Check on size={14} />}
+                title="12 tests passed"
+                meta={<Badge>main</Badge>}
+              />
+            </div>
+          </Collapse>
+        </Card>
       )}
     </Stage>
   );
@@ -287,7 +269,7 @@ export function SetupSteps() {
         <div className="hw-col" key={id}>
           <div className="hw-node-row">
             <span className="hw-node">
-              <Icon size={17} />
+              <Icon size={16} />
             </span>
             {index < steps.length - 1 && <span className="hw-connector" aria-hidden="true" />}
           </div>

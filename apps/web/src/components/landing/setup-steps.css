@@ -1,8 +1,17 @@
+/* hallmark · v2.0.0 · genre: modern-minimal · theme: browcode (preserved) · scope: component
+ * critique: removed nested OS window chrome, skeleton blobs, and off-scale spacing; aligned to 4px grid and Stageshow cards.
+ */
+
 .hw-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2.2vw, 28px);
-  margin-top: clamp(36px, 4vw, 52px);
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.hw-grid :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
 }
 
 .hw-col {
@@ -14,8 +23,8 @@
 .hw-node-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .hw-node {
@@ -33,22 +42,23 @@
 .hw-connector {
   flex: 1;
   height: 0;
-  border-top: 1.5px dashed var(--border-soft);
-  margin-right: calc(-1 * clamp(18px, 2.2vw, 28px));
+  border-top: 1px dashed var(--border-soft);
+  margin-right: -24px;
 }
 
 .hw-title {
-  font:
-    600 19px/1.25 "Plus Jakarta Sans",
-    Geist,
-    Arial,
-    sans-serif;
+  font-family: var(--font-wordmark);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.025em;
   color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .hw-body {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--sub);
@@ -67,37 +77,14 @@
   background: var(--quiet);
   border: 1px solid var(--border-soft);
   --ss-accent: var(--primary);
-  --ss-font: Geist, "Segoe UI", sans-serif;
-  --ss-mono: "Geist Mono", Consolas, monospace;
+  --ss-font: var(--font-sans);
+  --ss-mono: var(--font-mono);
 }
 
-/* Windows bleed off bottom and right edge inside Stage */
-.hw-win {
+/* Single elevated card cropped cleanly at the bottom edge of the stage */
+.hw-surface {
   position: absolute;
-  inset: 22px -16px -18px 22px;
-  box-shadow: var(--ss-shadow-hero);
-}
-
-.hw-term-body {
-  padding: 16px 28px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.hw-term-out {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ss-line);
-}
-
-/* Pair card fills stage with clean bottom bleed */
-.hw-pair-card {
-  position: absolute;
-  inset: 22px 22px -18px;
+  inset: 20px 20px -16px;
   padding: 16px 16px 28px;
   display: flex;
   flex-direction: column;
@@ -105,19 +92,32 @@
   background: var(--ss-surface);
 }
 
-.hw-pair-head {
+.hw-term-surface {
+  font-size: 13px;
+}
+
+.hw-surface-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.hw-pair-brand {
+.hw-surface-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ss-text-strong);
+}
+
+.hw-brand-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
+}
+
+.hw-surface-foot {
+  border-top: 1px solid var(--ss-line);
+  padding-top: 8px;
   color: var(--ss-text-strong);
 }
 
@@ -129,7 +129,7 @@
 .hw-btn-row {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .hw-rest {
@@ -138,28 +138,6 @@
   bottom: 24px;
   width: 1px;
   height: 1px;
-}
-
-/* Work window */
-.hw-work-body {
-  padding: 12px 24px 20px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hw-work-foot {
-  border-top: 1px solid var(--ss-line);
-  padding-top: 8px;
-  color: var(--ss-text-strong);
-}
-
-.hw-branch-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--ss-text);
 }
 
 @media (max-width: 890px) {
@@ -172,5 +150,12 @@
   }
   .hw-stage {
     padding-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-grid * {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
   }
 }
