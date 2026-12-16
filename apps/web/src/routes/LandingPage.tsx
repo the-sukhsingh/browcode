@@ -203,6 +203,19 @@ export function LandingPage() {
                 </button>
               ))}
               <a
+                href="/docs"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  setMenu(false);
+                  window.history.pushState(null, "", "/docs");
+                  window.dispatchEvent(new PopStateEvent("popstate"));
+                  window.scrollTo({ top: 0 });
+                }}
+              >
+                Docs
+              </a>
+              <a
                 href="/blog"
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -306,6 +319,18 @@ export function LandingPage() {
                   {title}
                 </button>
               ))}
+              <a
+                href="/docs"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  window.history.pushState(null, "", "/docs");
+                  window.dispatchEvent(new PopStateEvent("popstate"));
+                  window.scrollTo({ top: 0 });
+                }}
+              >
+                Docs
+              </a>
               <a
                 href="/blog"
                 onClick={(e) => {

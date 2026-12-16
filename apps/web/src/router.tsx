@@ -20,6 +20,9 @@ const LazyBlogIndexPage = lazy(() =>
 const LazyBlogPostPage = lazy(() =>
   import("./routes/BlogPostPage.js").then((m) => ({ default: m.BlogPostPage })),
 );
+const LazyDocsPage = lazy(() =>
+  import("./routes/DocsPage.js").then((m) => ({ default: m.DocsPage })),
+);
 
 function HomePage() {
   if (SITE_MODE === "app") {
@@ -93,6 +96,16 @@ const blogPostRoute = createRoute({
   },
 });
 
+const docsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/docs",
+  component: () => (
+    <Suspense fallback={null}>
+      <LazyDocsPage />
+    </Suspense>
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   landingRoute,
   pairRoute,
@@ -101,6 +114,7 @@ const routeTree = rootRoute.addChildren([
   trainRoute,
   blogIndexRoute,
   blogPostRoute,
+  docsRoute,
 ]);
 
 export const router = createRouter({ routeTree });
