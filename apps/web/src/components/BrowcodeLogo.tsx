@@ -5,19 +5,20 @@ interface BrowcodeMarkProps {
   className?: string;
 }
 
-/** A lowercase b cut out of one solid block: a stem and a bowl with a square counter. */
-const BLOCK_B = "M7 4h6v9h12v15H7Zm5.5 13.5v6h7v-6Z";
+/** A clean geometric lowercase b with a rounded stem cap and circular counter. */
+const GEOMETRIC_B =
+  "M9.9 8a1.8 1.8 0 0 1 3.6 0v5.32a6.6 6.6 0 1 1-3.6 5.88Zm6.6 8.2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z";
 
 /**
- * The Browcode mark. Framed, the cut b sits on a black tile with a faint edge, so it stays
- * visible on a dark background. Colours come from the `--brand-*` tokens in `index.css`.
+ * The Browcode mark. Framed, the b sits on a rounded squircle tile with a subtle edge, so it stays
+ * visible on both light and dark backgrounds. Colours come from the `--brand-*` tokens in `index.css`.
  */
 export function BrowcodeMark({ size = 24, framed = true, className = "" }: BrowcodeMarkProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={framed ? "0 0 32 32" : "6 3 20 26"}
-      width={framed ? size : (size * 20) / 26}
+      viewBox={framed ? "0 0 32 32" : "9 5.5 15 21"}
+      width={framed ? size : (size * 15) / 21}
       height={size}
       fill="none"
       aria-hidden="true"
@@ -25,19 +26,23 @@ export function BrowcodeMark({ size = 24, framed = true, className = "" }: Browc
     >
       {framed ? (
         <>
-          <rect x="0.5" y="0.5" width="31" height="31" rx="3.5" fill="var(--brand-ink)" stroke="var(--brand-edge)" />
-          <g transform="translate(16 16) scale(0.74) translate(-16 -16)">
-            <path fillRule="evenodd" d={BLOCK_B} fill="var(--brand-paper)" />
+          <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="var(--brand-ink)" stroke="var(--brand-edge)" />
+          <g transform="translate(-0.5 0)">
+            <path fillRule="evenodd" d={GEOMETRIC_B} fill="var(--brand-paper)" />
           </g>
         </>
       ) : (
-        <path fillRule="evenodd" d={BLOCK_B} fill="currentColor" />
+        <path fillRule="evenodd" d={GEOMETRIC_B} fill="currentColor" />
       )}
     </svg>
   );
 }
 
-/** The name, set in Clash Grotesk 600 and lowercase to match the mark's lowercase b. */
+/** The name, set in Plus Jakarta Sans 600 and lowercase to match the mark's lowercase b. */
 export function BrowcodeWordmark({ className = "" }: { className?: string }) {
-  return <span className={`font-wordmark font-semibold leading-none ${className}`.trim()}>browcode</span>;
+  return (
+    <span className={`font-wordmark font-semibold tracking-[-0.03em] leading-none ${className}`.trim()}>
+      browcode
+    </span>
+  );
 }

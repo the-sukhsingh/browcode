@@ -66,13 +66,13 @@
     padding: 0;
   }
   .lp-logo {
-    gap: 8px;
+    gap: 9px;
     font:
-      600 23px/1 "Clash Grotesk",
+      600 20px/1 "Plus Jakarta Sans",
       Geist,
       Arial,
       sans-serif;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
   }
   nav {
     margin-inline: auto;
@@ -148,14 +148,14 @@
   }
   h1,
   h2 {
-    font-family: "Clash Grotesk", Geist, Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", Geist, Arial, sans-serif;
     font-weight: 600;
-    line-height: 1.03;
-    letter-spacing: -0.048em;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
   }
   h1 {
     font-feature-settings: normal;
-    font-size: clamp(50px, 5.8vw, 88px);
+    font-size: clamp(46px, 5.4vw, 80px);
   }
   h1 span {
     display: block;
