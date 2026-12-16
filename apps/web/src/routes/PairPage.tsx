@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useState } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
-import { SignalWave } from "@/components/landing/signal-wave";
+import { PairMeshWave } from "@/components/landing/pair-mesh";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,7 +83,7 @@ export function PairPage() {
 
   return (
     <div className="relative flex h-full overflow-y-auto bg-background p-6">
-      <SignalWave className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-75" />
+      <PairMeshWave className="pointer-events-none fixed inset-0 z-0 h-full w-full" />
       {SITE_MODE === "app" ? (
         <a
           href={LANDING_ORIGIN}
