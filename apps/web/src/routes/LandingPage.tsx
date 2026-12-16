@@ -305,7 +305,7 @@ export function LandingPage() {
               </p>
               <WorkspaceActions label={label} />
             </div>
-            <figure className="lp-workspace">
+            <figure className="lp-workspace bg-transparent">
               <WorkspacePreview />
               <figcaption className="sr-only">
                 Switch between the editor and agent views of an OpenCode session adding a health check.

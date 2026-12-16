@@ -1,4 +1,4 @@
-﻿import { IconContext } from "@phosphor-icons/react";
+import { IconContext } from "@phosphor-icons/react";
 import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
