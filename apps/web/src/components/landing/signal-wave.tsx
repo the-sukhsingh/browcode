@@ -17,40 +17,69 @@ const fragment = `
   uniform float time;
   uniform float night;
   uniform float compact;
+  uniform vec2 resolution;
 
-  // A bright, sharp lip over a translucent falloff. The fine contours
-  // share the displacement of the fold so they travel along the fabric.
-  float fold(float d, float scale){
-    float side = smoothstep(-.002, .006, d);
-    float body = exp(-abs(d)*scale);
-    float lines = .5 + .5*cos(d*540.);
-    return body*(.16 + side*(.66 + .18*lines)) + .21*exp(-abs(d)*180.);
-  }
+  // Sweeping bundle of fine luminous strands entering from the upper-left,
+  // dipping below the hero CTAs, and fanning out gently toward the right.
   void main(){
     float x = uv.x;
-    float edge = abs(x-.5)*2.;
-    float t = time * .38;
-    float u = x + .025*sin(5.*x+t);
-    float y = uv.y - .12*compact;
-    float path = .63 - .24*edge*edge + .047*sin(9.*u + t*.7);
-    float a = y-path-.051*sin(14.*u-t);
-    float b = y-path-.105*cos(12.*u+t*.6)-.022;
-    float c = y-path+.14*sin(u*9.+.6+t*.5);
-    float glow = exp(-abs(y-path)*5.);
-    float density = .52*fold(a,12.) + .56*fold(b,10.) + .29*fold(c,15.) + .24*glow;
-    float mask = smoothstep(.1,.93,edge) + .19;
-    mask *= smoothstep(.11,.39,y)*(1.-smoothstep(.55,.93,y));
-    mask *= mix(1.,.72,compact);
-    vec3 base = mix(vec3(.22,.52,1.),vec3(.055,.23,.85),night);
-    vec3 tint = mix(base,vec3(.12,.31,1.),smoothstep(.25,1.,density));
-    tint = mix(tint,vec3(.32,.87,1.),.69*exp(-abs(b)*42.));
-    float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
-    float alpha = clamp((density + grain*.092)*mask,0.,.91);
-    gl_FragColor = vec4(tint*alpha,alpha);
+    float y = uv.y;
+    float px = 1.0 / max(resolution.y, 1.0);
+    float t = time * 0.34;
+
+    // Base catenary-like sweep: high on left, flattens out across center-right
+    float sweep = 0.09 + 0.59 * (1.0 - exp(-3.55 * x));
+    // Gentle upward lift on mobile so strands stay framed behind the hero
+    sweep -= 0.05 * compact;
+
+    vec3 colA = mix(vec3(0.16, 0.44, 0.98), vec3(0.24, 0.56, 1.00), night);
+    vec3 colB = mix(vec3(0.32, 0.78, 1.00), vec3(0.42, 0.86, 1.00), night);
+
+    float accumAlpha = 0.0;
+    vec3 accumColor = vec3(0.0);
+
+    const int STRANDS = 15;
+    for (int i = 0; i < STRANDS; i++) {
+      float fi = float(i);
+      float norm = fi / float(STRANDS - 1); // 0..1
+      float centered = norm - 0.5;          // -0.5..0.5
+
+      // Strands start tight at upper-left, pinch slightly near the waist, and fan out to the right
+      float fan = mix(0.045, 0.24, smoothstep(0.18, 0.96, x));
+      float pinch = 1.0 - 0.35 * exp(-pow((x - 0.22) * 5.0, 2.0));
+      float spread = centered * fan * pinch;
+
+      // Per-strand organic undulation
+      float phase = fi * 1.37 + sin(fi * 2.13) * 0.6;
+      float freq = 3.2 + 0.9 * sin(fi * 1.7);
+      float wave = (0.011 + 0.014 * smoothstep(0.25, 0.95, x))
+        * sin(x * freq + t * (0.75 + 0.25 * cos(fi)) + phase);
+      float subWave = 0.004 * cos(x * 7.5 - t * 0.6 + fi * 2.4);
+
+      float strandY = sweep + spread + wave + subWave;
+      float dist = abs(y - strandY);
+
+      // Crisp ~1.1px - 1.6px anti-aliased filament
+      float thickness = px * (1.25 + 0.45 * sin(fi * 1.9));
+      float line = smoothstep(thickness * 1.6, 0.0, dist);
+      float halo = 0.09 * exp(-dist / (px * 5.5));
+
+      // Subtle variation per strand and gentle fade at far edges
+      float weight = 0.24 + 0.34 * (0.5 + 0.5 * sin(fi * 2.7 + 0.4));
+      float edgeFade = smoothstep(0.0, 0.02, x) * (1.0 - 0.55 * smoothstep(0.78, 1.0, x));
+      float a = (line + halo) * weight * edgeFade;
+
+      vec3 strandCol = mix(colA, colB, fract(fi * 0.37));
+      accumColor += strandCol * a;
+      accumAlpha += a * (1.0 - accumAlpha * 0.55);
+    }
+
+    float alpha = clamp(accumAlpha, 0.0, 0.92);
+    vec3 finalCol = accumAlpha > 0.001 ? accumColor / max(accumAlpha, 0.001) : colA;
+    gl_FragColor = vec4(finalCol * alpha, alpha);
   }
 `;
 
-// The CSS wash remains behind the canvas if the GPU isn't available.
 export function SignalWave() {
   const ref = useRef<HTMLCanvasElement>(null);
   const theme = useTheme();
@@ -90,6 +119,7 @@ export function SignalWave() {
     gl.uniform1f(gl.getUniformLocation(program, "night"), theme === "dark" ? 1 : 0);
     const time = gl.getUniformLocation(program, "time");
     const compact = gl.getUniformLocation(program, "compact");
+    const resolution = gl.getUniformLocation(program, "resolution");
     let frame = 0,
       last = 0,
       elapsed = 0;
@@ -112,10 +142,11 @@ export function SignalWave() {
       if (visible && !reduced && !document.hidden) frame = requestAnimationFrame(animate);
     };
     const resize = new ResizeObserver(() => {
-      const scale = Math.min(devicePixelRatio, 1.5, 1600 / canvas.clientWidth);
+      const scale = Math.min(devicePixelRatio, 2, 1920 / Math.max(canvas.clientWidth, 1));
       canvas.width = Math.round(canvas.clientWidth * scale);
       canvas.height = Math.round(canvas.clientHeight * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(resolution, canvas.width, canvas.height);
       gl.uniform1f(compact, canvas.clientWidth <= 890 ? 1 : 0);
       draw();
     });

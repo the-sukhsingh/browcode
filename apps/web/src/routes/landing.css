@@ -52,35 +52,31 @@
   }
   .lp-header {
     position: sticky;
-    top: 16px;
-    margin: 20px auto 0;
-    width: min(94%, 1020px);
+    top: 0;
+    margin: 0 auto;
+    width: 100%;
     z-index: 10;
-    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--paper) 86%, transparent);
-    box-shadow:
-      inset 0 1px 1px #ffffff18,
-      0 2px 4px #0e244009,
-      0 10px 35px -12px #0e244021;
-    backdrop-filter: blur(22px) saturate(155%);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
   }
   .lp-nav-bar {
-    height: 54px;
-    padding: 0 10px 0 18px;
+    width: min(92%, 1240px);
+    margin-inline: auto;
+    height: 72px;
+    padding: 0;
   }
   .lp-logo {
     gap: 8px;
     font:
-      600 25px/1 "Clash Grotesk",
+      600 23px/1 "Clash Grotesk",
       Geist,
       Arial,
       sans-serif;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
   }
   nav {
-    margin-left: clamp(22px, 3vw, 54px);
-    gap: 4px;
+    margin-inline: auto;
+    gap: 8px;
   }
   nav :is(button, a),
   .lp-actions a,
@@ -90,23 +86,23 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    border-radius: 9px;
+    border-radius: 9999px;
     height: 36px;
     color: var(--sub);
     font-weight: 500;
     font-size: 14px;
-    padding: 0 13px;
+    padding: 0 14px;
     transition:
       background-color 0.16s,
       color 0.16s;
   }
   .lp-actions {
-    margin-left: auto;
+    margin-left: 0;
     gap: 6px;
   }
   .lp-actions a {
     color: var(--ink);
-    padding: 0 10px;
+    padding: 0 12px;
   }
   .lp-menu,
   .lp-theme {
@@ -118,11 +114,15 @@
   .lp-actions a:hover,
   .lp-menu:hover,
   .lp-theme:hover {
-    background: var(--quiet);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
     color: var(--ink);
   }
   .lp-actions [data-slot] {
-    margin-left: 7px;
+    margin-left: 6px;
+    border-radius: 9999px;
+    height: 38px;
+    padding-inline: 18px;
+    font-size: 14px;
   }
   .lp-menu {
     display: none;
@@ -134,7 +134,7 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: clamp(84px, 7.2vw, 120px) 0 40px;
+    padding: clamp(72px, 7.6vw, 122px) 0 40px;
   }
   .lp-intro {
     text-align: center;
@@ -150,34 +150,39 @@
   h2 {
     font-family: "Clash Grotesk", Geist, Arial, sans-serif;
     font-weight: 600;
-    line-height: 1.025;
-    letter-spacing: -0.052em;
+    line-height: 1.03;
+    letter-spacing: -0.048em;
   }
   h1 {
     font-feature-settings: normal;
-    font-size: clamp(56px, 6.35vw, 100px);
+    font-size: clamp(50px, 5.8vw, 88px);
+  }
+  h1 span {
+    display: block;
   }
   h2 {
     font-size: clamp(38px, 4vw, 58px);
   }
   .lp-intro p {
-    font-size: clamp(17px, 1.36vw, 21px);
-    line-height: 1.48;
+    font-size: clamp(16px, 1.25vw, 19px);
+    line-height: 1.5;
     color: var(--sub);
-    max-width: 28em;
-    margin: 22px auto 0;
+    max-width: 30em;
+    margin: 20px auto 0;
     text-wrap: balance;
   }
   .lp-cta {
-    gap: 14px;
+    gap: 12px;
     justify-content: center;
-    margin: 31px 0 clamp(68px, 5.65vw, 98px);
+    margin: 30px 0 clamp(84px, 8.5vw, 136px);
   }
   .lp-cta [data-slot] {
-    height: 44px;
-    padding-inline: 20px;
+    height: 46px;
+    padding-inline: 24px;
+    border-radius: 9999px;
     font-size: 15px;
-    gap: 12px;
+    gap: 10px;
+    box-shadow: 0 2px 12px color-mix(in srgb, var(--primary) 24%, transparent);
   }
   [data-slot] > span {
     max-width: min(50vw, 250px);
@@ -191,14 +196,15 @@
     min-width: 0;
   }
   .lp-command button {
-    height: 44px;
-    padding: 0 14px;
-    gap: 12px;
+    height: 46px;
+    padding: 0 20px;
+    gap: 10px;
     border: 1px solid var(--border-soft);
-    border-radius: 9px;
-    background: var(--quiet);
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--ink);
     font-size: 14px;
-    box-shadow: 0 1px 2px #00000008;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
     max-width: 100%;
   }
   .lp-command svg {
@@ -235,10 +241,7 @@
     pointer-events: none;
     inset: 0 0 auto;
     width: 100%;
-    height: clamp(600px, 58vw, 1000px);
-    background:
-      radial-gradient(ellipse 52% 35% at 0 55%, var(--halo), transparent),
-      radial-gradient(ellipse 52% 35% at 100% 54%, var(--halo), transparent);
+    height: clamp(620px, 60vw, 960px);
   }
   .lp-workspace {
     width: min(87%, 1098px);
@@ -489,6 +492,9 @@
   --border-soft: #27272c;
   --quiet: #141417;
   --halo: rgb(37 99 235 / 0.2);
+  .lp-command button {
+    background: var(--quiet);
+  }
   .lp-final h2 span {
     color: #639fff;
   }
@@ -510,14 +516,16 @@
       display: grid;
     }
     .lp-nav-bar {
-      height: 50px;
-      padding: 0 10px 0 15px;
+      height: 58px;
+      padding: 0;
     }
     .lp-header {
-      top: 10px;
-      margin-top: 12px;
-      width: 94%;
-      border-radius: 16px;
+      top: 0;
+      margin-top: 0;
+      width: 100%;
+    }
+    .lp-actions {
+      margin-left: auto;
     }
     .lp-footer-bar {
       gap: 22px;
