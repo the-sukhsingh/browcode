@@ -1,8 +1,24 @@
-import { Check, Copy, FolderGit2, Lock, QrCode, Sparkles, Terminal } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { Check as CheckIcon, Code2, GitBranch, Lock, QrCode, Terminal } from "lucide-react";
+import { useCallback } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
-import { useReducedMotion } from "./stageshow/kit/reduced-motion";
+import { useTheme } from "@/lib/theme";
+import {
+  Badge,
+  Button,
+  Card,
+  Caret,
+  Check,
+  Code,
+  Collapse,
+  Field,
+  Prompt,
+  Spinner,
+  Stage,
+  States,
+  Window,
+  type Act,
+} from "./stageshow/kit";
+import { Row } from "./stageshow/kit/parts/Row";
 import "./setup-steps.css";
 
 const steps = [
@@ -22,254 +38,255 @@ const steps = [
     id: "work",
     title: "Get to work",
     body: "Edit files, run tests and ask your agent questions from the same workspace.",
-    icon: Sparkles,
+    icon: Code2,
   },
 ] as const;
 
-const spring = { type: "spring", stiffness: 360, damping: 28 } as const;
+type S1 = { cmd: string; ready: boolean };
+const s1Init: S1 = { cmd: "", ready: false };
+const s1Poster: S1 = { cmd: "npx browcode .", ready: true };
+async function s1Script(a: Act<S1>) {
+  await a.wait(380);
+  await a.type("cmd", "npx browcode .", { interval: 48 });
+  await a.wait(280);
+  await a.set({ ready: true });
+  await a.wait(2400);
+}
 
-function BootCard({ beat }: { beat: number }) {
-  const step = Math.min(3, beat);
-  const items = [
-    { label: "Run command", meta: "npx browcode ." },
-    { label: "E2EE keys", meta: "X25519" },
-    { label: "Relay room", meta: "7K2-QX9" },
-  ];
+type S2 = { code: string; status: "idle" | "connecting" | "connected" };
+const s2Init: S2 = { code: "", status: "idle" };
+const s2Poster: S2 = { code: "7K2-QX9-41F", status: "connected" };
+async function s2Script(a: Act<S2>) {
+  await a.wait(450);
+  await a.move("field");
+  await a.click();
+  await a.type("code", "7K2-QX9-41F", { interval: 46 });
+  await a.wait(260);
+  await a.move("connect");
+  await a.click();
+  await a.set({ status: "connecting" });
+  await a.wait(680);
+  await a.set({ status: "connected" });
+  await a.move("rest");
+  await a.wait(2200);
+}
 
+type S3 = { saved: boolean; tested: boolean };
+const s3Init: S3 = { saved: false, tested: false };
+const s3Poster: S3 = { saved: true, tested: true };
+async function s3Script(a: Act<S3>) {
+  await a.wait(600);
+  await a.set({ saved: true });
+  await a.wait(550);
+  await a.set({ tested: true });
+  await a.wait(2500);
+}
+
+function BootStage() {
+  const script = useCallback(s1Script, []);
   return (
-    <div className="hw-card-inner hw-boot">
-      <div className="hw-boot-head">
-        <div className="hw-boot-brand">
-          <BrowcodeMark size={24} />
-          <div>
-            <div className="hw-label-strong">Local daemon</div>
-            <div className="hw-label-muted">~/storefront</div>
+    <Stage
+      width={348}
+      height={240}
+      initial={s1Init}
+      poster={s1Poster}
+      script={script}
+      play="loop"
+      theme="dark"
+      greys="cool"
+      fidelity="realistic"
+      className="hw-stage-box"
+    >
+      {(s) => (
+        <Window
+          className="hw-win"
+          title="~/storefront"
+          toolbar={
+            <States
+              value={s.ready ? "ready" : "boot"}
+              align="end"
+              states={{
+                boot: <Badge dot>Starting</Badge>,
+                ready: (
+                  <Badge dot tone="success">
+                    Ready
+                  </Badge>
+                ),
+              }}
+            />
+          }
+        >
+          <div className="hw-term-body">
+            <Prompt>
+              {s.cmd}
+              <Caret still={s.ready} />
+            </Prompt>
+            <Collapse open={s.ready}>
+              <div className="hw-term-out">
+                <Row
+                  pad={8}
+                  lead={<Lock size={13} />}
+                  title="E2EE room ready"
+                  meta={<Badge>7K2-QX9-41F</Badge>}
+                />
+                <Row
+                  pad={8}
+                  lead={<QrCode size={13} />}
+                  title="Open link or scan QR"
+                />
+              </div>
+            </Collapse>
           </div>
-        </div>
-        <span className="hw-pill" data-tone={step >= 3 ? "ok" : "neutral"}>
-          {step >= 3 ? "Ready" : "Starting"}
-        </span>
-      </div>
+        </Window>
+      )}
+    </Stage>
+  );
+}
 
-      <div className="hw-segments" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <div className="hw-seg" key={i}>
-            <motion.div
-              className="hw-seg-fill"
-              initial={false}
-              animate={{ scaleX: step > i ? 1 : 0 }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+function PairStage() {
+  const theme = useTheme();
+  const script = useCallback(s2Script, []);
+  return (
+    <Stage
+      width={348}
+      height={240}
+      initial={s2Init}
+      poster={s2Poster}
+      script={script}
+      play="loop"
+      cursor={{ at: "rest" }}
+      theme={theme}
+      greys="cool"
+      fidelity="realistic"
+      className="hw-stage-box"
+    >
+      {(s) => (
+        <Card className="hw-pair-card" lift>
+          <div className="hw-pair-head">
+            <div className="hw-pair-brand">
+              <BrowcodeMark size={20} />
+              <span>Pair workspace</span>
+            </div>
+            <States
+              value={s.status === "connected" ? "ok" : "wait"}
+              align="end"
+              states={{
+                wait: <Badge>Relay</Badge>,
+                ok: (
+                  <Badge dot tone="success">
+                    Encrypted
+                  </Badge>
+                ),
+              }}
             />
           </div>
-        ))}
-      </div>
-
-      <div className="hw-checklist">
-        {items.map((item, i) => {
-          const done = step > i;
-          return (
-            <div className="hw-check-row" key={item.label}>
-              <span className="hw-check-dot" data-done={done}>
-                {done ? (
-                  <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring}>
-                    <Check size={11} strokeWidth={3} />
-                  </motion.span>
-                ) : (
-                  <span className="hw-spinner" />
-                )}
-              </span>
-              <span className="hw-check-label" data-done={done}>
-                {item.label}
-              </span>
-              <motion.span
-                className="hw-check-meta"
-                animate={{ opacity: done ? 1 : 0.45 }}
-                transition={{ duration: 0.2 }}
-              >
-                {item.meta}
-              </motion.span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+          <Field
+            data-target="field"
+            label="Pairing code"
+            value={s.code}
+            placeholder="XXX-XXX-XXX"
+          />
+          <Button
+            data-target="connect"
+            variant="primary"
+            className="hw-pair-btn"
+          >
+            <States
+              value={s.status}
+              states={{
+                idle: <span>Connect</span>,
+                connecting: (
+                  <span className="hw-btn-row">
+                    <Spinner size={13} /> Connecting
+                  </span>
+                ),
+                connected: (
+                  <span className="hw-btn-row">
+                    <Check on size={13} /> Connected
+                  </span>
+                ),
+              }}
+            />
+          </Button>
+          <div data-target="rest" className="hw-rest" />
+        </Card>
+      )}
+    </Stage>
   );
 }
 
-const pairModes = [
-  { id: "Link", code: "7K2-QX9-41F", transport: "WebRTC · 12ms", host: "browcode.app/pair" },
-  { id: "QR", code: "QR · Mobile", transport: "Relay · E2EE", host: "Scan in terminal" },
-  { id: "Token", code: "12h session", transport: "Auto-reconnect", host: "Saved locally" },
-] as const;
-
-function PairCard({ beat }: { beat: number }) {
-  const modeIndex = beat % pairModes.length;
-  const mode = pairModes[modeIndex] ?? pairModes[0];
-
+function WorkStage() {
+  const theme = useTheme();
+  const script = useCallback(s3Script, []);
   return (
-    <div className="hw-card-inner hw-pair">
-      <div className="hw-tabs">
-        {pairModes.map((m, i) => (
-          <span className="hw-tab" key={m.id} data-active={i === modeIndex}>
-            {i === modeIndex && (
-              <motion.span
-                layoutId="hw-pair-tab"
-                className="hw-tab-bg"
-                transition={spring}
-              />
-            )}
-            <span className="hw-tab-text">{m.id}</span>
-          </span>
-        ))}
-      </div>
-
-      <div className="hw-pair-rows">
-        <div className="hw-kv">
-          <span className="hw-label-muted">Pairing</span>
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={mode.code}
-              className="hw-mono"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18 }}
-            >
-              {mode.code} <Copy size={11} />
-            </motion.span>
-          </AnimatePresence>
-        </div>
-        <div className="hw-kv">
-          <span className="hw-label-muted">Security</span>
-          <span className="hw-label-strong">
-            <Lock size={11} /> End-to-end
-          </span>
-        </div>
-      </div>
-
-      <div className="hw-pair-foot">
-        <div className="hw-kv">
-          <span className="hw-label-muted">Session</span>
-          <span className="hw-pill" data-tone="ok">
-            <Check size={11} /> Connected
-          </span>
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={mode.transport}
-            className="hw-big-stat"
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            transition={{ duration: 0.22 }}
-          >
-            {mode.transport}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
-  );
-}
-
-function WorkCard({ beat }: { beat: number }) {
-  const stage = beat % 4;
-  const progress = stage === 0 ? 0.28 : stage === 1 ? 0.65 : 1;
-  const labels = ["Editing cart.ts", "Running tests", "12 tests passed", "Synced to disk"];
-  const title = labels[stage];
-
-  return (
-    <div className="hw-card-inner hw-work">
-      <div className="hw-work-bar" />
-      <div className="hw-work-body">
-        <div className="hw-work-head">
-          <span className="hw-work-repo">
-            <FolderGit2 size={14} /> storefront
-          </span>
-          <span className="hw-pill" data-tone={stage >= 2 ? "ok" : "accent"}>
-            {stage >= 2 ? "✓ Synced" : "Active"}
-          </span>
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={title}
-            className="hw-big-stat hw-work-stat"
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            transition={{ duration: 0.2 }}
-          >
-            {title}
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="hw-track" aria-hidden="true">
-          <motion.div
-            className="hw-track-fill"
-            initial={false}
-            animate={{ scaleX: progress }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          />
-          <motion.span
-            className="hw-track-dot"
-            style={{ left: `${progress * 100}%` }}
-            layout
-            transition={spring}
-          />
-        </div>
-
-        <div className="hw-work-meta">
-          <div>
-            <span className="hw-skeleton hw-sk-lg" />
-            <span className="hw-skeleton hw-sk-sm" />
+    <Stage
+      width={348}
+      height={240}
+      initial={s3Init}
+      poster={s3Poster}
+      script={script}
+      play="loop"
+      theme={theme}
+      greys="cool"
+      fidelity="realistic"
+      className="hw-stage-box"
+    >
+      {(s) => (
+        <Window
+          className="hw-win"
+          title="cart.ts"
+          toolbar={
+            <States
+              value={s.saved ? "saved" : "editing"}
+              align="end"
+              states={{
+                editing: <Badge dot>Editing</Badge>,
+                saved: (
+                  <Badge dot tone="success">
+                    Saved
+                  </Badge>
+                ),
+              }}
+            />
+          }
+        >
+          <div className="hw-work-body">
+            <Code
+              start={14}
+              lines={[
+                "export function total(items) {",
+                "  return items.reduce((a, b) => a + b.price, 0);",
+                "}",
+              ]}
+            />
+            <Collapse open={s.tested}>
+              <div className="hw-work-foot">
+                <Row
+                  pad={8}
+                  lead={<CheckIcon size={13} />}
+                  title="12 tests passed"
+                  meta={
+                    <span className="hw-branch-meta">
+                      <GitBranch size={12} /> main
+                    </span>
+                  }
+                />
+              </div>
+            </Collapse>
           </div>
-          <div className="hw-work-right">
-            <span className="hw-label-muted">Latency</span>
-            <span className="hw-label-strong">12ms</span>
-          </div>
-        </div>
-      </div>
-    </div>
+        </Window>
+      )}
+    </Stage>
   );
 }
 
 export function SetupSteps() {
-  const reduced = useReducedMotion();
-  const [beat, setBeat] = useState(reduced ? 3 : 0);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = rootRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry?.isIntersecting ?? false),
-      { threshold: 0.15 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (reduced) {
-      setBeat(3);
-      return;
-    }
-    if (!visible) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) {
-        setBeat((prev) => (prev + 1) % 5);
-      }
-    }, 1150);
-    return () => window.clearInterval(id);
-  }, [reduced, visible]);
-
   return (
-    <div className="hw-grid" ref={rootRef}>
+    <div className="hw-grid">
       {steps.map(({ id, title, body, icon: Icon }, index) => (
         <div className="hw-col" key={id}>
           <div className="hw-node-row">
-            <span className="hw-node" data-active={!reduced && beat % 3 === index}>
+            <span className="hw-node">
               <Icon size={17} />
             </span>
             {index < steps.length - 1 && <span className="hw-connector" aria-hidden="true" />}
@@ -277,9 +294,9 @@ export function SetupSteps() {
           <h3 className="hw-title">{title}</h3>
           <p className="hw-body">{body}</p>
           <div className="hw-stage" aria-hidden="true">
-            {id === "start" && <BootCard beat={beat} />}
-            {id === "pair" && <PairCard beat={beat} />}
-            {id === "work" && <WorkCard beat={beat} />}
+            {id === "start" && <BootStage />}
+            {id === "pair" && <PairStage />}
+            {id === "work" && <WorkStage />}
           </div>
         </div>
       ))}
