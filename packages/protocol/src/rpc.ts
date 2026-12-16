@@ -75,6 +75,12 @@ import {
   PushSubscribeParamsSchema,
 } from "./push.js";
 import {
+  TunnelInfoSchema,
+  TunnelListResultSchema,
+  TunnelStartParamsSchema,
+  TunnelStopParamsSchema,
+} from "./tunnel.js";
+import {
   ReconnectTokenRotateResultSchema,
   SessionInfoResultSchema,
   WorkspaceInfoSchema,
@@ -198,6 +204,10 @@ export const RpcMethodSchemas = {
   "push.unsubscribe": { params: PushEndpointParamsSchema, result: OkResultSchema },
   "push.presence": { params: PushPresenceParamsSchema, result: OkResultSchema },
   "push.test": { params: PushEndpointParamsSchema, result: OkResultSchema },
+
+  "tunnel.list": { params: EmptyParamsSchema, result: TunnelListResultSchema },
+  "tunnel.start": { params: TunnelStartParamsSchema, result: TunnelInfoSchema },
+  "tunnel.stop": { params: TunnelStopParamsSchema, result: OkResultSchema },
 } as const;
 
 export type RpcMethod = keyof typeof RpcMethodSchemas;
@@ -221,6 +231,7 @@ export const EventTopicSchemas = {
   "agent.login.finished": AgentLoginFinishedEventSchema,
   "agent.providers.changed": AgentProvidersChangedEventSchema,
   "agent.mode.changed": z.object({ adapterId: z.string(), mode: AgentModeSchema }),
+  "tunnel.updated": TunnelInfoSchema,
 } as const;
 
 export type EventTopic = keyof typeof EventTopicSchemas;
