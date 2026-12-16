@@ -28,6 +28,7 @@ import { APP_ORIGIN, SITE_MODE } from "@/lib/site-config";
 import "./landing.css";
 
 const github = "https://github.com/the-sukhsingh/browcode";
+const portfolio = "https://sukhjitsingh.tech";
 const sections = [
   ["features", "Features"],
   ["how", "How it works"],
@@ -355,6 +356,9 @@ export function LandingPage() {
           <div className="lp-width lp-footnote">
             <span>© {new Date().getFullYear()} Browcode</span>
             <div className="lp-links">
+              <a href={portfolio} target="_blank" rel="noopener noreferrer">
+                Portfolio <ArrowUpRight size={13} />
+              </a>
               <a href={github + "/releases"} rel="noopener noreferrer">
                 Releases <ArrowUpRight size={13} />
               </a>
