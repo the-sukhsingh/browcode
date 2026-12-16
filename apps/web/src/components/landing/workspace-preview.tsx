@@ -1,8 +1,7 @@
 import {
   ArrowUpCircle,
+  Bot,
   Check,
-  CodeXml,
-  MessageSquare,
   FileCode2,
   ChevronDown,
   ChevronRight,
@@ -11,6 +10,8 @@ import {
   FolderOpen,
   GitBranch,
   History,
+  LayoutPanelLeft,
+  MessageSquare,
   PanelLeft,
   PanelRight,
   Plus,
@@ -292,8 +293,8 @@ function AgentView({ compact }: { compact: boolean }) {
 }
 
 const modes = [
-  ["Editor", CodeXml],
-  ["Agent", MessageSquare],
+  ["Editor", LayoutPanelLeft],
+  ["Agent", Bot],
 ] as const;
 type Mode = (typeof modes)[number][0];
 
