@@ -23,42 +23,46 @@ const fragment = `
 
   float spineAt(float x, float t) {
     float base = 0.09 + 0.59 * (1.0 - exp(-3.55 * x)) - 0.05 * compact;
-    return base + 0.016 * sin(x * 4.0 - t * 0.8);
+    return base + 0.018 * sin(x * 3.8 - t * 0.75);
   }
 
-  // Evaluates a triangulated geodesic wire mesh at cylinder coordinates (u, theta)
-  // Returns vec2(wireIntensity, nodeIntensity)
-  vec2 evalMesh(float u, float theta, float R, float cosTheta, float wireW, float t) {
-    float rings = 22.0;
-    float ribs = 12.0;
-    float spin = t * 0.22;
-    float flow = t * 0.14;
+  // Evaluates an aspect-correct triangulated geodesic wire mesh at (uMetric, theta)
+  // Returns vec3(wireCore, wireGlow, nodeIntensity)
+  vec3 evalMesh(float uMetric, float theta, float R, float cosTheta, float wireW, float t) {
+    // Keep triangle proportions consistent across desktop & mobile aspect ratios
+    float rings = 12.5;
+    float ribs = 14.0;
+    float spin = t * 0.20;
+    float flow = t * 0.16;
 
     float ang = (theta + spin) / (2.0 * PI);
-    float uCoord = u * rings - flow;
+    float uCoord = uMetric * rings - flow;
     float vCoord = ang * ribs;
 
-    // Three intersecting grid families form a real triangulated mesh:
-    // 1) Cross-sectional rings, 2) +helical diagonal, 3) -helical diagonal
+    // 1) Cross-sectional rings, 2) +helical spiral, 3) -helical spiral
     float dRing = abs(fract(uCoord + 0.5) - 0.5) / rings;
     float dDiagA = abs(fract((uCoord + vCoord) + 0.5) - 0.5) / (rings * 1.414);
     float dDiagB = abs(fract((uCoord - vCoord) + 0.5) - 0.5) / (rings * 1.414);
 
-    // Scale angular distance by local circumference & foreshortening
-    float wRing = smoothstep(wireW * 1.35, 0.0, dRing);
-    float wDiagA = smoothstep(wireW * 1.25, 0.0, dDiagA * (0.45 + 0.55 * cosTheta));
-    float wDiagB = smoothstep(wireW * 1.25, 0.0, dDiagB * (0.45 + 0.55 * cosTheta));
-
+    float fore = 0.42 + 0.58 * cosTheta;
+    float wRing = smoothstep(wireW * 1.15, 0.0, dRing);
+    float wDiagA = smoothstep(wireW * 1.10, 0.0, dDiagA * fore);
+    float wDiagB = smoothstep(wireW * 1.10, 0.0, dDiagB * fore);
     float wire = max(wRing, max(wDiagA, wDiagB));
 
-    // Bright vertex dots where rings and helices intersect
+    float gRing = smoothstep(wireW * 4.2, 0.0, dRing);
+    float gDiagA = smoothstep(wireW * 3.8, 0.0, dDiagA * fore);
+    float gDiagB = smoothstep(wireW * 3.8, 0.0, dDiagB * fore);
+    float glow = max(gRing, max(gDiagA, gDiagB));
+
+    // Crisp vertex nodes at ring/helix intersections
     float dNode = length(vec2(
       abs(fract(uCoord + 0.5) - 0.5) / rings,
       abs(fract(vCoord + 0.5) - 0.5) * (2.0 * PI * R / ribs) * cosTheta
     ));
-    float node = smoothstep(wireW * 2.4, 0.0, dNode);
+    float node = smoothstep(wireW * 2.1, 0.0, dNode);
 
-    return vec2(wire, node);
+    return vec3(wire, glow, node);
   }
 
   void main() {
@@ -75,57 +79,62 @@ const fragment = `
     float perpScale = inversesqrt(1.0 + slopeNorm * slopeNorm);
 
     float d = (y - sy) * perpScale;
-    float R = mix(0.095, 0.23, smoothstep(0.0, 1.0, x)) * (1.0 + 0.055 * sin(x * 4.2 - t));
+    float R = mix(0.095, 0.235, smoothstep(0.0, 1.0, x)) * (1.0 + 0.05 * sin(x * 4.0 - t));
 
-    float wireW = max(1.05 * px, 0.00125);
-    float accumAlpha = 0.0;
-    vec3 accumColor = vec3(0.0);
+    float wireW = max(0.95 * px, 0.00115);
+    float endFade = smoothstep(0.0, 0.05, x) * smoothstep(1.0, 0.84, x);
 
-    vec3 colDeep = mix(vec3(0.12, 0.36, 0.94), vec3(0.20, 0.50, 0.98), night);
-    vec3 colBright = mix(vec3(0.28, 0.76, 1.00), vec3(0.42, 0.88, 1.00), night);
-    vec3 colNode = mix(vec3(0.55, 0.88, 1.00), vec3(0.75, 0.94, 1.00), night);
+    // Traveling E2EE signal pulse gliding along the tunnel
+    float pulseWave = fract(x * 0.65 - t * 0.32);
+    float pulse = exp(-pow((pulseWave - 0.5) * 5.2, 2.0));
 
-    if (abs(d) <= R + wireW * 4.0) {
+    vec3 colDeep = mix(vec3(0.11, 0.35, 0.94), vec3(0.18, 0.48, 0.98), night);
+    vec3 colBright = mix(vec3(0.24, 0.72, 1.00), vec3(0.38, 0.86, 1.00), night);
+    vec3 colPulse = mix(vec3(0.45, 0.84, 1.00), vec3(0.68, 0.94, 1.00), night);
+
+    // Soft ambient aura around the tube
+    float aura = exp(-pow(d / (R * 1.45), 2.0)) * mix(0.05, 0.09, night) * endFade;
+    float accumAlpha = aura;
+    vec3 accumColor = colBright * aura;
+
+    if (abs(d) <= R + wireW * 5.0) {
       float s = clamp(d / R, -1.0, 1.0);
       float cosTheta = sqrt(max(0.0001, 1.0 - s * s));
       float theta = asin(s);
 
-      // Perspective tilt so rings curve naturally around the 3D cylinder
-      float tilt = 0.032 * mix(0.6, 1.15, x);
-      float uFront = x - tilt * cosTheta;
-      float uBack = x + tilt * cosTheta;
+      float tilt = 0.036 * mix(0.6, 1.15, x);
+      float uFront = (x - tilt * cosTheta) * aspect;
+      float uBack = (x + tilt * cosTheta) * aspect;
 
-      vec2 front = evalMesh(uFront, theta, R, cosTheta, wireW, t);
-      vec2 back = evalMesh(uBack, PI - theta, R, cosTheta, wireW, t);
+      vec3 front = evalMesh(uFront, theta, R, cosTheta, wireW, t);
+      vec3 back = evalMesh(uBack, PI - theta, R, cosTheta, wireW, t);
 
       float edgeMask = smoothstep(0.0, 0.14, cosTheta);
       float frontWire = front.x * edgeMask;
-      float backWire = back.x * edgeMask * 0.25;
-      float frontNode = front.y * edgeMask;
+      float frontGlow = front.y * edgeMask * (0.14 + 0.24 * pulse);
+      float backWire = back.x * edgeMask * 0.19;
+      float frontNode = front.z * edgeMask * (0.55 + 0.65 * pulse);
 
-      // Subtle Fresnel glass-tube sheen gives immediate 3D radius volume
-      float fresnel = pow(1.0 - cosTheta, 2.4) * smoothstep(1.0, 0.92, abs(s));
-      float sheen = fresnel * mix(0.10, 0.16, night);
-
-      // Soft silhouette rim
-      float rim = smoothstep(wireW * 1.6, 0.0, abs(abs(d) - R)) * 0.45;
+      // Fresnel glass-tube volume sheen + crisp outer silhouette rim
+      float fresnel = pow(1.0 - cosTheta, 2.5) * smoothstep(1.0, 0.90, abs(s));
+      float sheen = fresnel * mix(0.09, 0.15, night);
+      float rim = smoothstep(wireW * 1.5, 0.0, abs(abs(d) - R)) * (0.38 + 0.22 * pulse);
 
       float wireIntensity = max(max(frontWire, backWire), rim);
-      float endFade = smoothstep(0.0, 0.06, x) * smoothstep(1.0, 0.86, x);
 
-      float grad = clamp(0.45 + 0.35 * s + 0.25 * sin(x * 3.2 - t), 0.0, 1.0);
+      float grad = clamp(0.45 + 0.35 * s + 0.20 * sin(x * 3.0 - t), 0.0, 1.0);
       vec3 wireCol = mix(colDeep, colBright, grad);
-      vec3 finalCol = mix(wireCol, colNode, clamp(frontNode * 0.85, 0.0, 1.0));
+      wireCol = mix(wireCol, colPulse, clamp(pulse * 0.55 + frontNode * 0.6, 0.0, 1.0));
 
-      float alpha = clamp(wireIntensity * 0.82 + frontNode * 0.45 + sheen, 0.0, 1.0)
+      float tubeAlpha = clamp(wireIntensity * 0.86 + frontGlow + frontNode * 0.42 + sheen, 0.0, 1.0)
         * endFade
-        * mix(0.68, 0.84, night);
+        * mix(0.72, 0.88, night);
 
-      accumAlpha = alpha;
-      accumColor = finalCol * alpha;
+      accumAlpha = clamp(accumAlpha + tubeAlpha, 0.0, 0.94);
+      accumColor += wireCol * tubeAlpha;
     }
 
-    gl_FragColor = vec4(accumColor, clamp(accumAlpha, 0.0, 0.92));
+    gl_FragColor = vec4(accumColor, accumAlpha);
   }
 `;
 
