@@ -1,4 +1,4 @@
-import { Code2, Lock, QrCode, Terminal } from "lucide-react";
+import { Code2, GitBranch, Lock, QrCode, Terminal } from "lucide-react";
 import { useCallback } from "react";
 import { BrowcodeMark } from "@/components/BrowcodeLogo";
 import { useTheme } from "@/lib/theme";
@@ -8,7 +8,6 @@ import {
   Card,
   Caret,
   Check,
-  Code,
   Collapse,
   Field,
   Prompt,
@@ -41,15 +40,19 @@ const steps = [
   },
 ] as const;
 
-type S1 = { cmd: string; ready: boolean };
-const s1Init: S1 = { cmd: "", ready: false };
-const s1Poster: S1 = { cmd: "npx browcode .", ready: true };
+type S1 = { cmd: string; step: number };
+const s1Init: S1 = { cmd: "", step: 0 };
+const s1Poster: S1 = { cmd: "npx browcode .", step: 3 };
 async function s1Script(a: Act<S1>) {
-  await a.wait(360);
-  await a.type("cmd", "npx browcode .", { interval: 46 });
-  await a.wait(280);
-  await a.set({ ready: true });
-  await a.wait(2600);
+  await a.wait(320);
+  await a.type("cmd", "npx browcode .", { interval: 44 });
+  await a.wait(220);
+  await a.set({ step: 1 });
+  await a.wait(320);
+  await a.set({ step: 2 });
+  await a.wait(320);
+  await a.set({ step: 3 });
+  await a.wait(2400);
 }
 
 type S2 = { code: string; status: "idle" | "connecting" | "connected" };
@@ -70,17 +73,18 @@ async function s2Script(a: Act<S2>) {
   await a.wait(2400);
 }
 
-type S3 = { saved: boolean; tested: boolean };
-const s3Init: S3 = { saved: false, tested: false };
-const s3Poster: S3 = { saved: true, tested: true };
+type S3 = { phase: 0 | 1 | 2 };
+const s3Init: S3 = { phase: 0 };
+const s3Poster: S3 = { phase: 2 };
 async function s3Script(a: Act<S3>) {
-  await a.wait(560);
-  await a.set({ saved: true });
-  await a.wait(520);
-  await a.set({ tested: true });
-  await a.wait(2600);
+  await a.wait(550);
+  await a.set({ phase: 1 });
+  await a.wait(650);
+  await a.set({ phase: 2 });
+  await a.wait(2500);
 }
 
+/* Card 1: Dark CLI terminal bleeding right + bottom */
 function BootStage() {
   const script = useCallback(s1Script, []);
   return (
@@ -94,45 +98,39 @@ function BootStage() {
       theme="dark"
       greys="cool"
       fidelity="realistic"
-      className="hw-stage-box"
+      className="hw-stage-box hw-stage-dark"
     >
       {(s) => (
-        <Card className="hw-surface hw-term-surface" lift>
-          <div className="hw-surface-head">
-            <span className="hw-surface-title">~/storefront</span>
-            <States
-              value={s.ready ? "ready" : "boot"}
-              align="end"
-              states={{
-                boot: <Badge dot>Starting</Badge>,
-                ready: (
-                  <Badge dot tone="success">
-                    Ready
-                  </Badge>
-                ),
-              }}
-            />
+        <div className="hw-cli">
+          <div className="hw-cli-prompt">
+            <Prompt>
+              {s.cmd}
+              <Caret still={s.step > 0} />
+            </Prompt>
           </div>
-          <Prompt>
-            {s.cmd}
-            <Caret still={s.ready} />
-          </Prompt>
-          <Collapse open={s.ready}>
-            <div className="hw-surface-foot">
+          <div className="hw-cli-steps">
+            <Collapse open={s.step >= 1}>
+              <Row pad={8} lead={<Check on size={13} />} title="Daemon listening" />
+            </Collapse>
+            <Collapse open={s.step >= 2}>
+              <Row pad={8} lead={<Lock size={13} />} title="E2EE keys ready" />
+            </Collapse>
+            <Collapse open={s.step >= 3}>
               <Row
                 pad={8}
-                lead={<Lock size={14} />}
-                title="Encrypted room"
-                meta={<Badge>7K2-QX9-41F</Badge>}
+                lead={<QrCode size={13} />}
+                title="Room ready"
+                meta={<Badge tone="success">7K2-QX9</Badge>}
               />
-            </div>
-          </Collapse>
-        </Card>
+            </Collapse>
+          </div>
+        </div>
       )}
     </Stage>
   );
 }
 
+/* Card 2: Offset pairing card bleeding right + bottom with interactive cursor */
 function PairStage() {
   const theme = useTheme();
   const script = useCallback(s2Script, []);
@@ -151,24 +149,10 @@ function PairStage() {
       className="hw-stage-box"
     >
       {(s) => (
-        <Card className="hw-surface" lift>
-          <div className="hw-surface-head">
-            <div className="hw-brand-row">
-              <BrowcodeMark size={20} />
-              <span className="hw-surface-title">Pair workspace</span>
-            </div>
-            <States
-              value={s.status === "connected" ? "ok" : "wait"}
-              align="end"
-              states={{
-                wait: <Badge>Relay</Badge>,
-                ok: (
-                  <Badge dot tone="success">
-                    Encrypted
-                  </Badge>
-                ),
-              }}
-            />
+        <Card className="hw-pair-sheet" lift>
+          <div className="hw-pair-top">
+            <BrowcodeMark size={20} />
+            <span className="hw-surface-title">Pair browser</span>
           </div>
           <Field
             data-target="field"
@@ -205,6 +189,7 @@ function PairStage() {
   );
 }
 
+/* Card 3: Centered workspace receipt/confirmation card with animated progress track */
 function WorkStage() {
   const theme = useTheme();
   const script = useCallback(s3Script, []);
@@ -222,40 +207,46 @@ function WorkStage() {
       className="hw-stage-box"
     >
       {(s) => (
-        <Card className="hw-surface" lift>
-          <div className="hw-surface-head">
-            <span className="hw-surface-title">cart.ts</span>
+        <Card className="hw-receipt" lift>
+          <div className="hw-receipt-band" />
+          <div className="hw-receipt-head">
+            <span className="hw-branch-row">
+              <GitBranch size={14} /> storefront
+            </span>
             <States
-              value={s.saved ? "saved" : "editing"}
+              value={s.phase === 2 ? "synced" : "running"}
               align="end"
               states={{
-                editing: <Badge dot>Editing</Badge>,
-                saved: (
+                running: <Badge dot>Running</Badge>,
+                synced: (
                   <Badge dot tone="success">
-                    Saved
+                    Synced
                   </Badge>
                 ),
               }}
             />
           </div>
-          <Code
-            start={14}
-            lines={[
-              "export function total(items) {",
-              "  return items.reduce((a, b) => a + b.price, 0);",
-              "}",
-            ]}
-          />
-          <Collapse open={s.tested}>
-            <div className="hw-surface-foot">
-              <Row
-                pad={8}
-                lead={<Check on size={14} />}
-                title="12 tests passed"
-                meta={<Badge>main</Badge>}
-              />
-            </div>
-          </Collapse>
+          <div className="hw-receipt-stat">
+            <States
+              value={s.phase === 0 ? "edit" : s.phase === 1 ? "test" : "pass"}
+              states={{
+                edit: <span>cart.ts saved</span>,
+                test: <span>Running tests</span>,
+                pass: <span>12 tests passed</span>,
+              }}
+            />
+          </div>
+          <div className="hw-track" aria-hidden="true">
+            <div
+              className="hw-track-fill"
+              data-phase={s.phase}
+            />
+            <span className="hw-track-dot" data-phase={s.phase} />
+          </div>
+          <div className="hw-receipt-foot">
+            <span>Saved to local disk</span>
+            <span>main</span>
+          </div>
         </Card>
       )}
     </Stage>

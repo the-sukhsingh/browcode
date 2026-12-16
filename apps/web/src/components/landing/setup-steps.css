@@ -1,5 +1,5 @@
 /* hallmark · v2.0.0 · genre: modern-minimal · theme: browcode (preserved) · scope: component
- * critique: removed nested OS window chrome, skeleton blobs, and off-scale spacing; aligned to 4px grid and Stageshow cards.
+ * critique: gave each of the 3 stage cards a distinct silhouette (dark CLI, offset pairing sheet, centered receipt card).
  */
 
 .hw-grid {
@@ -81,43 +81,52 @@
   --ss-mono: var(--font-mono);
 }
 
-/* Single elevated card cropped cleanly at the bottom edge of the stage */
-.hw-surface {
+/* Card 1: Dark CLI terminal */
+.hw-stage-dark {
+  background: var(--ss-canvas);
+  border-color: var(--ss-line);
+}
+
+.hw-cli {
   position: absolute;
-  inset: 20px 20px -16px;
-  padding: 16px 16px 28px;
+  inset: 20px 16px 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hw-cli-prompt {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ss-line);
+  font-size: 13px;
+}
+
+.hw-cli-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Card 2: Offset pairing sheet bleeding right + bottom */
+.hw-pair-sheet {
+  position: absolute;
+  inset: 20px -16px -16px 24px;
+  padding: 20px 32px 24px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   background: var(--ss-surface);
 }
 
-.hw-term-surface {
-  font-size: 13px;
-}
-
-.hw-surface-head {
+.hw-pair-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
 .hw-surface-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ss-text-strong);
-}
-
-.hw-brand-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hw-surface-foot {
-  border-top: 1px solid var(--ss-line);
-  padding-top: 8px;
   color: var(--ss-text-strong);
 }
 
@@ -134,10 +143,110 @@
 
 .hw-rest {
   position: absolute;
-  right: 16px;
+  right: 28px;
   bottom: 24px;
   width: 1px;
   height: 1px;
+}
+
+/* Card 3: Centered workspace receipt card */
+.hw-receipt {
+  position: absolute;
+  inset: 24px 24px -16px;
+  padding: 20px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--ss-surface);
+  overflow: hidden;
+}
+
+.hw-receipt-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--primary);
+}
+
+.hw-receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hw-branch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ss-text-strong);
+}
+
+.hw-receipt-stat {
+  font-family: var(--font-wordmark);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ss-text-strong);
+}
+
+.hw-track {
+  position: relative;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--ss-line);
+}
+
+.hw-track-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 9999px;
+  background: var(--primary);
+  transform-origin: left;
+  transform: scaleX(0.3);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-track-fill[data-phase="1"] {
+  transform: scaleX(0.65);
+}
+
+.hw-track-fill[data-phase="2"] {
+  transform: scaleX(1);
+}
+
+.hw-track-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--ss-surface);
+  box-shadow: 0 0 0 1px var(--primary);
+  transform: translate(90px, -50%);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-track-dot[data-phase="1"] {
+  transform: translate(164px, -50%);
+}
+
+.hw-track-dot[data-phase="2"] {
+  transform: translate(250px, -50%);
+}
+
+.hw-receipt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ss-line);
+  font-size: 12px;
+  color: var(--ss-text);
 }
 
 @media (max-width: 890px) {
