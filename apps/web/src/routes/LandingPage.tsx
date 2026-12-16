@@ -10,7 +10,6 @@ import {
   Github,
   Menu,
   Moon,
-  RotateCcw,
   Terminal,
   X,
 } from "lucide-react";
@@ -18,7 +17,7 @@ import { motion, MotionConfig } from "motion/react";
 import { useReducedMotion } from "@/components/landing/stageshow/kit/reduced-motion";
 import { useEffect, useRef, useState } from "react";
 import { BrowcodeMark, BrowcodeWordmark } from "@/components/BrowcodeLogo";
-import { PairFilm, type SetupStep } from "@/components/landing/pair-film";
+import { SetupSteps } from "@/components/landing/setup-steps";
 import { SignalWave } from "@/components/landing/signal-wave";
 import { WorkspacePreview } from "@/components/landing/workspace-preview";
 import { toggleTheme, useTheme } from "@/lib/theme";
@@ -125,60 +124,15 @@ function Command() {
   );
 }
 
-const steps = [
-  { title: "Start in your project folder", body: "Run this command on your computer or VM." },
-  { title: "Pair your browser", body: "Open the link from your terminal or scan the QR code on your phone." },
-  { title: "Get to work", body: "Edit files, run tests and ask your agent questions from the same workspace." },
-] as const;
-
 function Setup() {
-  const [scene, setScene] = useState<{ start: SetupStep; run: number; single: boolean }>({
-    start: 0,
-    run: 0,
-    single: false,
-  });
-  const [active, setActive] = useState<SetupStep>(0);
-  const reduced = useReducedMotion();
-  function select(start: SetupStep, single = true) {
-    setActive(start);
-    setScene((prev) => ({ start, run: prev.run + 1, single }));
-  }
   return (
-    <section className="lp-width lp-section lp-tour" id="how" tabIndex={-1}>
-      <div className="lp-guide">
-        <div className="lp-guide-head">
-          <h2>How it works</h2>
-          {!reduced && (
-            <button
-              aria-label="Replay demo"
-              title="Replay demo"
-              className="lp-replay"
-              onClick={() => select(0, false)}
-            >
-              <RotateCcw size={16} />
-            </button>
-          )}
-        </div>
-        <ol className="lp-steps">
-          {steps.map(({ title, body }, i) => (
-            <li key={title}>
-              <button
-                aria-controls="setup-stage"
-                aria-pressed={active === i}
-                onClick={() => select(i as SetupStep)}
-              >
-                <span className="lp-number">{i + 1}</span>
-                <span className="lp-step-title">{title}</span>
-                <span className="lp-step-text">{body}</span>
-              </button>
-              {i === 0 && <Command />}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div id="setup-stage" className="lp-demo">
-        <PairFilm key={scene.run} start={scene.start} single={scene.single} onStep={setActive} />
-      </div>
+    <section className="lp-width lp-section" id="how" tabIndex={-1}>
+      <h2>
+        From terminal
+        <br />
+        to browser
+      </h2>
+      <SetupSteps />
     </section>
   );
 }
