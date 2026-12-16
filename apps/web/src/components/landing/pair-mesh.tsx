@@ -16,86 +16,93 @@ const fragment = `
   varying vec2 uv;
   uniform float time;
   uniform float night;
+  uniform float compact;
   uniform vec2 resolution;
 
-  // Curved 3D wireframe mesh surface with a gentle radial arch (radius R)
-  float surfY(vec2 xz, float t) {
-    float R = 2.6;
-    float xClamped = clamp(xz.x, -2.3, 2.3);
-    float arch = sqrt(max(0.01, R * R - xClamped * xClamped)) - R;
-    float wave =
-      0.11 * sin(xz.x * 1.55 + t * 0.65) * cos(xz.y * 1.2 - t * 0.4) +
-      0.045 * sin(xz.y * 2.1 + xz.x * 0.9 - t * 0.55);
-    return arch * 0.72 + wave - 0.12;
+  const float PI = 3.14159265;
+
+  float spineAt(float x, float t) {
+    float base = 0.09 + 0.59 * (1.0 - exp(-3.55 * x)) - 0.05 * compact;
+    return base + 0.014 * sin(x * 4.2 - t * 0.85);
   }
 
   void main() {
+    float x = uv.x;
+    float y = uv.y;
+    float px = 1.0 / max(resolution.y, 1.0);
+    float t = time * 0.38;
+
+    // Curve slope for perpendicular distance so the tube radius stays uniform
+    float eps = 0.002;
+    float sy = spineAt(x, t);
+    float dy = (spineAt(x + eps, t) - spineAt(x - eps, t)) / (2.0 * eps);
     float aspect = resolution.x / max(resolution.y, 1.0);
-    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-    float t = time * 0.45;
+    float slopeNorm = dy / max(aspect, 0.5);
+    float perpScale = inversesqrt(1.0 + slopeNorm * slopeNorm);
 
-    vec3 ro = vec3(0.0, 0.52, -1.75);
-    vec3 rd = normalize(vec3(p.x, p.y - 0.16, 1.28));
+    float d = (y - sy) * perpScale;
+    // Radius grows smoothly as the wire mesh sweeps from upper-left toward right
+    float R = mix(0.085, 0.195, smoothstep(0.0, 1.0, x)) * (1.0 + 0.05 * sin(x * 4.5 - t));
 
-    float dist = 0.25;
-    float hitDist = -1.0;
-    vec3 prevPos = ro + rd * dist;
+    float wireW = max(1.15 * px, 0.0014);
+    float accumAlpha = 0.0;
+    vec3 accumColor = vec3(0.0);
 
-    for (int i = 0; i < 34; i++) {
-      vec3 pos = ro + rd * dist;
-      float h = surfY(pos.xz, t);
-      if (pos.y <= h) {
-        // Binary refine intersection for crisp grid lines
-        float a = dist - 0.17;
-        float b = dist;
-        for (int j = 0; j < 4; j++) {
-          float mid = 0.5 * (a + b);
-          vec3 mp = ro + rd * mid;
-          if (mp.y <= surfY(mp.xz, t)) {
-            b = mid;
-          } else {
-            a = mid;
-          }
-        }
-        hitDist = 0.5 * (a + b);
-        break;
-      }
-      prevPos = pos;
-      dist += 0.17;
-      if (dist > 6.2) break;
+    vec3 colA = mix(vec3(0.16, 0.44, 0.98), vec3(0.24, 0.56, 1.00), night);
+    vec3 colB = mix(vec3(0.32, 0.78, 1.00), vec3(0.42, 0.86, 1.00), night);
+
+    if (abs(d) <= R + wireW * 3.0) {
+      float s = clamp(d / R, -1.0, 1.0);
+      float cosTheta = sqrt(max(0.0001, 1.0 - s * s));
+      float theta = asin(s);
+
+      // 1. Longitudinal wires wrapping around the tube circumference
+      float ribs = 14.0;
+      float rot = t * 0.28;
+
+      float fPhase = (theta + rot) * ribs / (2.0 * PI);
+      float fDist = abs(fract(fPhase + 0.5) - 0.5) * (2.0 * PI * R / ribs) * cosTheta;
+      float frontLong = smoothstep(wireW * 1.4, 0.0, fDist) * smoothstep(0.0, 0.18, cosTheta);
+
+      float bPhase = (PI - theta + rot) * ribs / (2.0 * PI);
+      float bDist = abs(fract(bPhase + 0.5) - 0.5) * (2.0 * PI * R / ribs) * cosTheta;
+      float backLong = smoothstep(wireW * 1.4, 0.0, bDist) * smoothstep(0.0, 0.18, cosTheta) * 0.34;
+
+      // 2. Cross-sectional radial rings curving around the tube radius
+      float ringFreq = 26.0;
+      float tilt = 0.028 * mix(0.65, 1.15, x);
+      float ringShift = t * 0.18;
+
+      float uFront = x - tilt * cosTheta;
+      float rFrontDist = abs(fract(uFront * ringFreq - ringShift + 0.5) - 0.5) / ringFreq;
+      float frontRing = smoothstep(wireW * 1.35, 0.0, rFrontDist) * smoothstep(0.0, 0.12, cosTheta);
+
+      float uBack = x + tilt * cosTheta;
+      float rBackDist = abs(fract(uBack * ringFreq - ringShift + 0.5) - 0.5) / ringFreq;
+      float backRing = smoothstep(wireW * 1.35, 0.0, rBackDist) * smoothstep(0.0, 0.12, cosTheta) * 0.28;
+
+      // Subtle outer silhouette rim for crisp tubular radius definition
+      float rimDist = abs(abs(d) - R);
+      float rim = smoothstep(wireW * 1.6, 0.0, rimDist) * 0.42;
+
+      float wire = max(max(frontLong, frontRing), max(max(backLong, backRing), rim));
+      float endFade = smoothstep(0.0, 0.07, x) * smoothstep(1.0, 0.84, x);
+
+      float grad = clamp(0.5 + 0.5 * s + 0.25 * sin(x * 3.0 - t), 0.0, 1.0);
+      vec3 col = mix(colA, colB, grad);
+
+      float alpha = wire * endFade * mix(0.62, 0.78, night);
+      accumAlpha = alpha;
+      accumColor = col * alpha;
     }
 
-    if (hitDist < 0.0) {
-      gl_FragColor = vec4(0.0);
-      return;
-    }
-
-    vec3 hit = ro + rd * hitDist;
-    float freq = 5.2;
-    vec2 cell = abs(fract(hit.xz * freq - 0.5) - 0.5) / freq;
-    float wireWidth = 0.0028 * (1.0 + hitDist * 0.72);
-
-    float gx = 1.0 - smoothstep(0.0, wireWidth, cell.x);
-    float gz = 1.0 - smoothstep(0.0, wireWidth, cell.y);
-    float wire = max(gx, gz);
-    float node = 1.0 - smoothstep(0.0, wireWidth * 2.2, length(cell));
-
-    float depthFade = exp(-hitDist * 0.34) * smoothstep(0.35, 1.05, hitDist);
-    float edgeFade = smoothstep(1.35, 0.25, length(p * vec2(0.68, 1.0)));
-    float intensity = clamp(wire * 0.75 + node * 0.35, 0.0, 1.0) * depthFade * edgeFade;
-
-    vec3 colA = mix(vec3(0.14, 0.42, 0.96), vec3(0.24, 0.56, 1.00), night);
-    vec3 colB = mix(vec3(0.26, 0.74, 0.98), vec3(0.38, 0.85, 1.00), night);
-    float grad = 0.5 + 0.5 * sin(hit.x * 0.85 - hit.z * 0.45 + t * 0.3);
-    vec3 col = mix(colA, colB, grad);
-
-    float alpha = intensity * mix(0.62, 0.78, night);
-    gl_FragColor = vec4(col * alpha, alpha);
+    gl_FragColor = vec4(accumColor, clamp(accumAlpha, 0.0, 0.9));
   }
 `;
 
 /**
- * Curved 3D wireframe mesh WebGL background for the `/pair` page.
+ * Sweeping 3D wireframe-tube WebGL background for the `/pair` page,
+ * following the original upper-left to right SignalWave trajectory.
  */
 export function PairMeshWave({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -147,6 +154,7 @@ export function PairMeshWave({ className }: { className?: string }) {
     gl.uniform1f(gl.getUniformLocation(program, "night"), theme === "dark" ? 1 : 0);
 
     const timeLoc = gl.getUniformLocation(program, "time");
+    const compactLoc = gl.getUniformLocation(program, "compact");
     const resLoc = gl.getUniformLocation(program, "resolution");
 
     let frame = 0;
@@ -181,6 +189,7 @@ export function PairMeshWave({ className }: { className?: string }) {
       canvas.height = Math.round(canvas.clientHeight * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(resLoc, canvas.width, canvas.height);
+      gl.uniform1f(compactLoc, canvas.clientWidth <= 890 ? 1 : 0);
       draw();
     });
 
