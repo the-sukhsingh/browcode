@@ -146,7 +146,7 @@ function PairStage() {
       theme={theme}
       greys="cool"
       fidelity="realistic"
-      className="hw-stage-box"
+      className="hw-stage-box hw-stage-pair"
     >
       {(s) => (
         <Card className="hw-pair-sheet" lift>
@@ -204,7 +204,7 @@ function WorkStage() {
       theme={theme}
       greys="cool"
       fidelity="realistic"
-      className="hw-stage-box"
+      className="hw-stage-box hw-stage-work"
     >
       {(s) => (
         <Card className="hw-receipt" lift>
