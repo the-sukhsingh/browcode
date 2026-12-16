@@ -14,6 +14,8 @@ import type {
   GitStatusResult,
   PtyInfo,
   SessionInfoResult,
+  TunnelInfo,
+  TunnelProtocol,
 } from "@browcode/protocol";
 import {
   BrowcodeClientTransport,
@@ -327,6 +329,13 @@ export interface BrowcodeState {
   setAgentMode: (mode: AgentMode) => Promise<void>;
   /** Choose the model for the open chat's agent. */
   setSelectedModel: (model: ModelRef | null) => void;
+
+  // Public port tunnels (cloudflared)
+  tunnels: TunnelInfo[];
+  cloudflaredAvailable: boolean | null;
+  refreshTunnels: () => Promise<void>;
+  startTunnel: (port: number, protocol?: TunnelProtocol) => Promise<TunnelInfo>;
+  stopTunnel: (port: number) => Promise<void>;
 }
 
 export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
@@ -364,6 +373,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   gitStatus: null,
   ptys: [],
   activePtyId: null,
+  tunnels: [],
+  cloudflaredAvailable: null,
 
   adapters: [],
   agentMode: "ask",
@@ -423,6 +434,7 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
         get().refreshGitStatus(),
         get().refreshAgentState(),
       ]);
+      void get().refreshTunnels().catch(() => {});
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       transport.close(msg);
@@ -466,6 +478,8 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
       gitStatus: null,
       ptys: [],
       activePtyId: null,
+      tunnels: [],
+      cloudflaredAvailable: null,
       agentSessions: [],
       activeAgentSessionId: null,
       messagesBySession: {},
@@ -782,6 +796,35 @@ export const useBrowcodeStore = create<BrowcodeState>((set, get) => ({
   },
 
   setActivePty: (activePtyId) => set({ activePtyId }),
+
+  async refreshTunnels() {
+    const transport = get().transport;
+    if (!transport) return;
+    const res = await transport.rpc.call("tunnel.list", {});
+    set({ cloudflaredAvailable: res.available, tunnels: res.tunnels });
+  },
+
+  async startTunnel(port, protocol = "http") {
+    const transport = get().transport;
+    if (!transport) throw new Error("Not connected");
+    const info = await transport.rpc.call("tunnel.start", { port, protocol }, 25_000);
+    set((s) => ({
+      cloudflaredAvailable: true,
+      tunnels: [...s.tunnels.filter((t) => t.port !== info.port), info].sort(
+        (a, b) => a.port - b.port,
+      ),
+    }));
+    return info;
+  },
+
+  async stopTunnel(port) {
+    const transport = get().transport;
+    if (!transport) return;
+    await transport.rpc.call("tunnel.stop", { port });
+    set((s) => ({
+      tunnels: s.tunnels.filter((t) => t.port !== port),
+    }));
+  },
 
   async refreshAgentState() {
     const transport = get().transport;
@@ -1224,6 +1267,17 @@ function bindTransportEvents(
         s.activePtyId === ptyId
           ? s.ptys.filter((p) => p.ptyId !== ptyId).at(-1)?.ptyId ?? null
           : s.activePtyId,
+    }));
+  });
+
+  transport.rpc.onEvent("tunnel.updated", (tunnel) => {
+    set((s) => ({
+      tunnels:
+        tunnel.status === "stopped"
+          ? s.tunnels.filter((t) => t.port !== tunnel.port)
+          : [...s.tunnels.filter((t) => t.port !== tunnel.port), tunnel].sort(
+              (a, b) => a.port - b.port,
+            ),
     }));
   });
 

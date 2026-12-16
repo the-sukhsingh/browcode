@@ -17,6 +17,7 @@ import { useIsDesktop } from "../hooks/use-is-desktop.js";
 import { useBrowcodeStore, type AppMode } from "../stores/browcode-store.js";
 import { BrowcodeMark, BrowcodeWordmark } from "./BrowcodeLogo.js";
 import { NotificationsMenu } from "./NotificationsMenu.js";
+import { PortsMenu } from "./PortsMenu.js";
 import { ThemeToggle } from "./ThemeToggle.js";
 import {
   BranchIcon,
@@ -193,6 +194,7 @@ export function TopBar() {
           <span className="h-4 w-px shrink-0 bg-border-strong" aria-hidden="true" />
 
           <div className="flex items-center">
+            <PortsMenu />
             <NotificationsMenu />
             <ThemeToggle />
             <Tooltip>
